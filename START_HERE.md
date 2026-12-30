@@ -1,440 +1,378 @@
-
 # Cyberpunk RED: Solo Companion
-## Start Here
 
-## 1. Project Identity
+## 1. Current Development Handoff
 
-Project: Cyberpunk RED: Solo Companion
+Last updated: 2026-12-30
+
+Application version: 0.1.0-dev.0
+
+Current milestone: Phase 1.1 - Campaign Requirements and Data Model.
+
+All nine Phase 0.4 implementation batches are accepted.
+
+Phase 1 implementation has not started.
+
+## 2. Project Purpose
+
+Build a local-first solo tabletop RPG companion for Cyberpunk RED.
+
+The application supports authored, emergent and hybrid campaigns,
+including single-protagonist and crew-based play.
+
+The initial release focuses on campaign organization and
+non-combat solo gameplay.
+
+Friday Night Firefight is a separate tactical combat application.
+
+Do not merge the two applications or duplicate tactical combat
+functionality without explicit authorization.
+
+## 3. Required Project Reading
+
+Read the following documents before substantial implementation:
+
+- AGENTS.md: development governance and workflow.
+- PROJECT_CONTEXT.md: product requirements and technical context.
+- ROADMAP.md: approved scope and implementation direction.
+- RULES_REFERENCE.md: mechanical provenance and verification.
+- DEVELOPMENT_LOG.md: historical decisions and acceptance records.
+
+Later dated amendments supersede conflicting earlier status
+and workflow instructions.
+
+Do not restart completed requirements gathering.
+
+## 4. Development Environment
 
 Repository:
 
 ~/Documents/Projects/cyberpunk-red-solo
 
-Initial release target: v0.1.0
+Technology stack:
 
-This application is a local-first solo tabletop RPG companion
-for Cyberpunk RED.
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Zustand.
+- Dexie and IndexedDB.
+- Zod.
+- React Router.
+- Lucide React.
+- Vitest.
+- ESLint.
+- Prettier.
 
-It focuses on campaign management, Gamemaster emulation,
-narrative gameplay and non-combat mechanical resolution.
+The package lockfile records the accepted dependency baseline.
 
-Friday Night Firefight (FNF) is a separate tactical combat
-application.
+TypeScript is intentionally pinned to version 5.9.3.
 
-Do not merge the two applications.
+## 5. Standard Commands
 
-## 2. Required Reading
+Install the locked dependencies when required:
 
-Before planning or implementing any changes, read:
+    npm ci
 
-| Order | Document | Purpose |
-| --- | --- | --- |
-| 1 | AGENTS.md | Development instructions |
-| 2 | PROJECT_CONTEXT.md | Product requirements |
-| 3 | ROADMAP.md | Implementation sequencing |
-| 4 | RULES_REFERENCE.md | Rules verification |
-| 5 | DEVELOPMENT_LOG.md | Development history |
-| 6 | START_HERE.md | Current development handoff |
+Start development:
 
-Inspect the actual repository after reading the documents.
+    npm run dev
 
-Do not assume documentation always reflects the current
-implementation.
+Development URL:
 
-Report any discrepancies.
+    http://127.0.0.1:5173
 
-## 3. Current Status
+Run complete verification:
 
-| Field | Value |
-| --- | --- |
-| Current Version | Pre-release |
-| Target Version | v0.1.0 |
-| Current Phase | Phase 0 |
-| Current Milestone | Phase 0.2 |
-| Architecture | Pending Planning |
-| Application Code | Not Started |
-| Next Milestone | Phase 0.3 |
+    npm run verify
 
-Completed:
+Build production:
 
-- Repository initialization.
-- Git initialization.
-- Private sourcebook preparation.
-- Git exclusion of private references.
+    npm run build
 
-In progress:
+Preview production:
 
-- Foundational documentation acceptance.
+    npm run preview
 
-Pending:
+Production preview URL:
 
-- Architectural planning.
-- Dependency initialization.
-- Application implementation.
-- Automated verification infrastructure.
+    http://127.0.0.1:4173
 
-## 4. Repository References
+Additional verification commands:
 
-Private sourcebooks are stored in:
+    npm run test:architecture
+    npm run test:integration
+    npm run test:presentation
+    npm run test:shell
+    npm run test:foundation
+    npm run test:startup
+    npm run format
+    npm run format:check
 
-references/
+Development and production preview use separate browser
+storage origins.
 
-Primary sourcebooks:
+Do not interpret an empty preview database as lost development
+data.
 
-- Cyberpunk RED Core Rulebook.
-- Cyberpunk RED Single Player Mode.
+## 6. Architecture
 
-Inspect actual filenames before accessing the files.
+The project uses a layer-first modular monolith.
 
-Do not commit private sourcebooks or extracted sourcebook dumps.
+    src/
+      application/
+      composition/
+      domain/
+      infrastructure/
+      presentation/
 
-Black Chrome is deferred.
+The content layer is reserved for future content pack work.
 
-## 5. Immediate Next Task
+    tests/
+      architecture/
+      fixtures/
+      integration/
+      unit/
 
-Phase 0.3 - Architectural Planning.
+    tooling/
 
-Before beginning:
+Domain logic remains framework-independent.
 
-- Confirm Phase 0.2 owner acceptance.
-- Inspect repository contents.
-- Inspect Git status.
-- Confirm private references remain ignored.
-- Read all foundational documents.
+Application services depend on domain contracts and ports.
 
-Prepare an architecture proposal covering:
+Infrastructure implements application-facing ports.
 
-- Dependency selection.
-- Directory structure.
-- Module boundaries.
-- Domain architecture.
-- Application architecture.
-- Presentation architecture.
-- Persistence architecture.
-- Content architecture.
-- State ownership.
-- Stable identifiers.
-- Versioned schemas.
-- Application commands.
-- Campaign events.
-- Testing strategy.
-- Error handling.
-- Application shell.
-- Navigation.
-- Phase 0 implementation batches.
-
-Identify unresolved decisions and technical risks.
-
-Do not initialize dependencies or implement source code until
-the project owner approves the architecture proposal.
-
-## 6. Development Workflow
-
-For every implementation batch:
-
-1. Inspect the repository.
-2. Identify the current milestone.
-3. Verify applicable sourcebook mechanics.
-4. Prepare a bounded implementation plan.
-5. Obtain owner approval.
-6. Implement approved changes.
-7. Run automated verification.
-8. Report implementation results.
-9. Request owner manual acceptance.
-10. Wait for acceptance and commit authorization.
-
-Do not proceed automatically to the next batch.
-
-## 7. Codex Operating Guidance
-
-Use Plan Mode for:
-
-- Architectural planning.
-- Complex feature planning.
-- Cross-module changes.
-- Persistence changes.
-- Mechanically complex systems.
-- Significant refactoring.
-
-Disable Plan Mode only when an implementation plan has been
-approved and implementation is authorized.
+Presentation consumes application-facing contracts.
 
-Recommended reasoning effort:
+Composition connects concrete implementations.
 
-- Low: Simple administrative tasks.
-- Medium: Routine implementation and testing.
-- High: Architecture, complex mechanics and difficult debugging.
+Preserve the automated architecture dependency policy.
 
-These are workflow recommendations rather than repository
-requirements.
+## 7. Implemented Foundation
 
-Keep routine prompts and reports concise.
+The current application contains:
 
-Provide additional detail when correctness, architectural
-decisions or debugging require it.
+- Shared domain primitives.
+- Typed domain and application errors.
+- Command and query contracts.
+- Execution contexts.
+- Dependency ports.
+- Campaign event contracts.
+- System clock, identifier and random source adapters.
+- IndexedDB persistence.
+- Runtime persistence validation.
+- Transactions and rollback.
+- Campaign event repository.
+- Database startup and retry.
+- Shared design system.
+- Responsive workspace shell.
+- Hash routing.
+- Module navigation.
+- Temporary workspace preferences.
+- Automated architecture and integration tests.
 
-## 8. Non-Negotiable Constraints
+Database name:
 
-- Preserve Cyberpunk RED rules fidelity.
-- Verify mechanics against actual sourcebooks.
-- Preserve player narrative authority.
-- Support authored, emergent and hybrid campaigns.
-- Support single protagonists and crews.
-- Support automatic and manual dice resolution.
-- Keep gameplay mechanics independent of presentation.
-- Maintain local-first operation.
-- Maintain versioned persistence.
-- Protect private sourcebook files.
-- Keep FNF independent.
-- Exclude Quick and Dirty Combat.
-- Do not implement deferred features prematurely.
-- Do not introduce unapproved house rules.
-- Do not commit without authorization.
+    cyberpunk-red-solo
 
-## 9. Initial Release Roadmap
+Database schema version:
 
-| Phase | Focus |
-| --- | --- |
-| 0 | Project Foundations |
-| 1 | Campaign Management |
-| 2 | Dice, Skill Checks and Closed Questions |
-| 3 | Random Tables, Open Questions and Content Packs |
-| 4 | Mission Builder and Beat Charts |
-| 5 | World Database |
-| 6 | Investigations, Social Challenges and Clocks |
-| 7 | Campaign Journal and Live Play Workspace |
-| 8 | Backup, Recovery and Release Stabilization |
+    1
 
-Refer to ROADMAP.md for detailed requirements and acceptance
-criteria.
+Current tables:
 
-## 10. Resuming Development
+    metadata
+    campaignEvents
 
-When starting a new development session:
+Actual campaign management and gameplay mechanics are not
+implemented yet.
 
-1. Read the foundational documents.
-2. Inspect the latest DEVELOPMENT_LOG.md entries.
-3. Inspect Git status.
-4. Inspect relevant repository files.
-5. Identify the last accepted milestone.
-6. Identify incomplete or unaccepted changes.
-7. Identify the next proposed action.
-8. Report any discrepancies or blockers.
-9. Wait for approval before implementing new work.
+## 8. Development Workflow
 
-Do not restart requirements gathering when the necessary
-requirements are already documented.
-
-Do not repeat completed implementation work.
-
-Do not treat an unfinished implementation as accepted.
-
-## 11. Current Verification Baseline
-
-Application verification is not configured.
-
-- Tests: Not configured.
-- Lint: Not configured.
-- Type checking: Not configured.
-- Production build: Not configured.
-- Manual application acceptance: Not started.
-
-Consult DEVELOPMENT_LOG.md for the latest actual verification
-results once implementation begins.
-
-## 12. Maintenance
-
-Update this document when:
-
-- The current phase changes.
-- The current milestone changes.
-- The next approved action changes.
-- The development workflow changes.
-- A significant blocker affects project resumption.
-
-Keep this document concise.
-
-Detailed requirements belong in PROJECT_CONTEXT.md.
-
-Detailed implementation sequencing belongs in ROADMAP.md.
-
-Detailed rules references belong in RULES_REFERENCE.md.
-
-Detailed development history belongs in DEVELOPMENT_LOG.md.
-
-Persistent development instructions belong in AGENTS.md.
-
-## 13. Current Authorization
-
-Foundational documentation preparation is authorized.
-
-Phase 0.3 architectural planning requires owner confirmation.
-
-Application implementation is not yet authorized.
-
-Git commits are not yet authorized.
-
-
-# Cyberpunk RED: Solo Companion
-## Start Here
-
-## 1. Project Identity
-
-Repository: ~/Documents/Projects/cyberpunk-red-solo
-
-Target release: v0.1.0
-
-A local-first solo tabletop RPG companion for Cyberpunk RED.
-
-Friday Night Firefight remains a separate tactical combat
-application.
-
-## 2. Required Reading
-
-- AGENTS.md: Development governance.
-- PROJECT_CONTEXT.md: Product requirements.
-- ROADMAP.md: Implementation sequencing.
-- RULES_REFERENCE.md: Mechanical provenance.
-- DEVELOPMENT_LOG.md: Development history.
-- START_HERE.md: Current handoff.
-
-Read applicable dated amendments.
-
-Inspect actual repository contents before making changes.
-
-## 3. Current Status
-
-| Field | Value |
-| --- | --- |
-| Version | Pre-release |
-| Target | v0.1.0 |
-| Phase | 0 |
-| Milestone | 0.4.1 |
-| Architecture | Approved |
-| Application Initialization | Authorized |
-| Next Batch | 0.4.2 |
-
-Accepted milestones:
-
-- Phase 0.1: Repository Preparation.
-- Phase 0.2: Foundational Documentation.
-- Phase 0.3: Architectural Planning.
-
-Outstanding sourcebook verification is recorded in
-DEVELOPMENT_LOG.md.
-
-## 4. Current Authorized Task
-
-Phase 0.4.1 - Project Initialization.
-
-Scope:
-
-- Initialize package configuration.
-- Initialize React and TypeScript.
-- Configure Vite.
-- Establish a minimal application entry point.
-- Verify TypeScript compilation.
-- Verify production build.
-- Verify development server.
-
-Do not implement gameplay modules.
-
-Do not begin Phase 0.4.2 without owner approval.
-
-## 5. Primary Development Workflow
-
-Use ChatGPT, Nano and owner-operated terminal commands.
+ChatGPT and owner-operated terminal commands are the primary
+development workflow.
 
 For each implementation batch:
 
-1. Establish bounded scope.
-2. Verify relevant requirements.
-3. Prepare implementation instructions.
-4. Create or modify approved files.
-5. Run applicable verification commands.
-6. Review actual terminal results.
-7. Resolve failures.
-8. Perform manual acceptance.
-9. Record accepted development outcomes.
-10. Wait for authorization before proceeding.
+1. Inspect relevant existing files.
+2. Define the bounded implementation scope.
+3. Verify relevant sourcebook mechanics.
+4. Present the implementation approach.
+5. Obtain owner authorization.
+6. Provide one copy-paste command block per action.
+7. Use quoted heredocs for new files and replacements.
+8. Use guarded patches for targeted modifications.
+9. Run applicable automated verification.
+10. Request owner manual acceptance.
+11. Record the accepted milestone.
+12. Obtain separate authorization before committing.
 
-Provide nano commands before new files.
+Do not use Nano as the default editing workflow.
 
-Codex is optional and should be used selectively.
+Codex remains optional.
 
-## 6. Approved Architecture
+Do not implement unrelated future features.
 
-Modular monolith with the following layers:
+Do not automatically commit or tag releases.
 
-- Domain.
-- Application.
-- Infrastructure.
-- Content.
-- Presentation.
+"Weak Kingsley" is the owner's shorthand for confirming
+successful automated verification and applicable manual
+acceptance of the current batch.
 
-Approved foundational principles:
+It does not authorize subsequent batches or Git operations.
 
-- Framework-independent gameplay mechanics.
-- Stable UUID identifiers.
-- Explicit campaign ownership.
-- Versioned persistence schemas.
-- Versioned exchange contracts.
-- Typed application commands.
-- Typed campaign events.
-- Dexie and IndexedDB persistence.
-- Zustand for temporary application-facing state.
-- Zod runtime validation.
+## 9. Sourcebook References
 
-Avoid speculative implementation of deferred features.
+Private references:
 
-## 7. Rules and References
+    references/Cyberpunk RED Core Rulebook.pdf
+    references/Cyberpunk RED Single Player Mode.pdf
 
-Private sourcebooks are stored in references/.
+Verify relevant mechanics before implementing them.
 
-Primary references:
+Distinguish:
 
-- Cyberpunk RED Core Rulebook.
-- Cyberpunk RED Single Player Mode.
+- Official rules.
+- Official optional rules.
+- Application conventions.
+- House rules.
 
-Verify sourcebook mechanics before implementation.
+Sourcebook edition, revision and pagination verification
+remain outstanding.
 
-Preserve distinctions between official mechanics, official
-optional mechanics, application conventions and house rules.
-
-Preserve player narrative authority.
+Never commit private sourcebook files or extracted dumps.
 
 Quick and Dirty Combat is excluded.
 
-Black Chrome and Netrunning are deferred.
+Netrunning and Black Chrome remain deferred.
 
-Do not commit private sourcebook material.
+## 10. Confirmed Verification Baseline
 
-## 8. Verification Baseline
+Date: 2026-12-30
 
-- Automated tests: Not configured.
-- Lint: Not configured.
-- Type checking: Not configured.
-- Production build: Not configured.
-- Manual application acceptance: Not started.
+- Test files: 40 passed.
+- Tests: 564 passed.
+- TypeScript: passed.
+- ESLint: passed with zero errors and warnings.
+- Production build: passed.
+- Formatting: passed.
+- npm audit: zero reported vulnerabilities.
 
-Update after actual verification.
+All Phase 0.4 implementation batches received owner acceptance.
 
-## 9. Current Authorization
+These results describe the accepted foundation baseline.
+Run verification again after subsequent changes.
 
-Phase 0.4.1 implementation is authorized.
+Do not impose arbitrary test-count targets.
 
-Subsequent implementation batches are not authorized.
+## 11. Known Limitations
 
-Git commits are not authorized.
+- Campaign entities and repositories are not implemented.
+- Active campaign selection is not persistent.
+- Campaign referential integrity is not implemented.
+- Database schema migrations beyond version 1 are pending.
+- Backup and restoration are not implemented.
+- Browser storage eviction remains a risk.
+- Comprehensive browser end-to-end testing is pending.
+- Comprehensive accessibility review is pending.
+- Sourcebook verification remains incomplete.
+- PWA installation is not implemented.
 
-## 10. Maintenance
+See PROJECT_CONTEXT.md for the technical debt register.
 
-Keep this document current.
+Never silently reset the database.
 
-Record detailed implementation history in DEVELOPMENT_LOG.md.
+## 12. Next Major Phase
 
-Record detailed product requirements in PROJECT_CONTEXT.md.
+Phase 1 - Campaign Management.
 
-Record mechanical verification in RULES_REFERENCE.md.
+The approved first batch is:
 
-Do not restart completed requirements gathering.
+    Phase 1.1 - Campaign Requirements and Data Model
+
+Phase 1 must support:
+
+- Multiple independent campaigns.
+- Authored, emergent and hybrid modes.
+- Single-protagonist and crew support.
+- Lightweight participants.
+- Optional chapters.
+- Missions.
+- Objectives.
+- Scenes.
+- Sessions.
+- Persistent campaign selection.
+- Campaign archiving and controlled deletion.
+
+The thirteen-batch implementation sequence is approved.
+The precise data model requires Phase 1.1 owner approval.
+
+Do not start dice, Oracle, procedural generation, combat,
+Netrunning or economic systems during Phase 1.
+
+## 13. Current Authorization
+
+Authorized:
+
+- Final Phase 0 documentation checkpoint commit.
+- Phase 1.1 requirements and data model planning.
+- Relevant repository and sourcebook inspection.
+- Documentation of proposed campaign requirements.
+
+Not authorized:
+
+- Phase 1 source-code implementation.
+- Unrelated refactoring.
+- Speculative gameplay implementation.
+- Destructive database operations.
+- Dependency upgrades without justification.
+- Additional Git commits or release tags without approval.
+
+Complete Phase 1.1 requirements planning and obtain owner
+approval before implementing the campaign domain.
+
+## 14. Handoff Rule
+
+When continuing development in another conversation, use this
+document and the current repository as the starting point.
+
+Do not assume that historical plans describe implemented code.
+
+Verify the relevant source files and latest acceptance records.
+
+The repository and observed verification results remain the
+authoritative implementation evidence.
+
+## Formal Phase 0 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 0.5 is accepted. All Phase 0 milestones are complete.
+
+The owner has approved the thirteen-batch Phase 1 roadmap
+and authorized the final Phase 0 documentation checkpoint commit.
+
+Confirmed foundation baseline:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passed.
+- ESLint passed with zero errors and warnings.
+- Production build passed.
+- Formatting verification passed.
+- Git whitespace validation passed.
+- npm audit reported zero vulnerabilities.
+- Applicable manual acceptance was confirmed by the owner.
+
+Application version remains 0.1.0-dev.0.
+
+This is a foundation milestone, not the v0.1.0 release.
+
+The next milestone is Phase 1.1 - Campaign Requirements
+and Data Model.
+
+Phase 1 source-code implementation requires subsequent
+approval of the relevant requirements and implementation batch.
+
+Known technical limitations and outstanding sourcebook
+verification remain documented and are not waived by acceptance.

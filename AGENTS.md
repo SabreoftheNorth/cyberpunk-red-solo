@@ -361,3 +361,115 @@ scope boundaries, automated testing, manual acceptance, repository
 hygiene and commit authorization remain applicable.
 
 The project owner retains final decision-making authority.
+
+## Foundation Acceptance Workflow Amendment
+
+Effective date: 2026-12-30
+
+This amendment supersedes conflicting earlier workflow,
+implementation-status and authorization instructions.
+
+### Primary Development Workflow
+
+- ChatGPT and owner-operated terminal commands are the primary
+  development workflow.
+- Provide one copy-paste shell block per implementation action.
+- Use quoted heredocs for new files and complete replacements.
+- Explicitly identify complete file replacements.
+- Use guarded Python scripts for targeted modifications.
+- Do not use Nano as the default file-editing workflow.
+- Codex remains optional and requires owner authorization.
+- Preserve incremental implementation and verification checkpoints.
+
+### Acceptance Protocol
+
+The owner uses "Weak Kingsley" as shorthand for confirming
+successful automated verification and applicable manual
+acceptance for the current implementation batch.
+
+This confirmation constitutes owner acceptance of that batch.
+It does not authorize unrelated implementation, Git commits,
+release tags or destructive operations.
+
+Distinguish between:
+
+- Verification output directly supplied by the owner.
+- Owner-confirmed manual acceptance.
+- Expected results that have not yet been verified.
+
+Do not report projected test counts as observed results.
+
+### Current Foundation Status
+
+All Phase 0.4 implementation batches have been accepted.
+
+The confirmed regression baseline is:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passes.
+- ESLint passes with zero errors and warnings.
+- Production build passes.
+- Formatting verification passes.
+- npm audit reports zero known vulnerabilities at the audit date.
+
+Phase 0.5 documentation reconciliation and final repository
+acceptance are complete.
+
+### Implementation Governance
+
+- Run npm run verify before requesting batch acceptance.
+- Preserve test isolation unless a justified change is approved.
+- Do not upgrade dependencies merely because updates exist.
+- Do not introduce new dependencies without a demonstrated need.
+- Do not implement future gameplay modules speculatively.
+- Preserve existing campaign data during schema migrations.
+- Never silently reset the database.
+- Never commit private sourcebook material.
+- Obtain explicit authorization before Git commits and tags.
+
+### Documentation Maintenance
+
+Update documentation at meaningful implementation milestones.
+
+Keep START_HERE.md synchronized with the current handoff.
+Preserve DEVELOPMENT_LOG.md as historical evidence.
+
+Record rules verification separately from application conventions.
+
+The deferred documentation policy used during Phase 0.4 has
+ended. Documentation maintenance resumes from Phase 0.5 onward.
+
+## Formal Phase 0 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 0.5 is accepted. All Phase 0 milestones are complete.
+
+The owner has approved the thirteen-batch Phase 1 roadmap
+and authorized the final Phase 0 documentation checkpoint commit.
+
+Confirmed foundation baseline:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passed.
+- ESLint passed with zero errors and warnings.
+- Production build passed.
+- Formatting verification passed.
+- Git whitespace validation passed.
+- npm audit reported zero vulnerabilities.
+- Applicable manual acceptance was confirmed by the owner.
+
+Application version remains 0.1.0-dev.0.
+
+This is a foundation milestone, not the v0.1.0 release.
+
+The next milestone is Phase 1.1 - Campaign Requirements
+and Data Model.
+
+Phase 1 source-code implementation requires subsequent
+approval of the relevant requirements and implementation batch.
+
+Known technical limitations and outstanding sourcebook
+verification remain documented and are not waived by acceptance.

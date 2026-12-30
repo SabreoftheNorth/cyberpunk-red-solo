@@ -737,3 +737,273 @@ START_HERE.md provides the current development entry point.
 
 Changes to established product scope or architectural constraints
 require owner approval.
+
+## Phase 0 Foundation Implementation Snapshot
+
+Snapshot date: 2026-12-30
+
+Application version: 0.1.0-dev.0
+
+All nine Phase 0.4 implementation batches are accepted.
+Phase 0.5 final foundation acceptance is complete.
+
+This snapshot supersedes earlier descriptions of the repository
+as uninitialized or containing documentation only.
+
+### Verified Technology Baseline
+
+| Technology | Installed Version |
+| --- | --- |
+| Node.js | 26.15.1 |
+| npm | 12.2.3 |
+| React | 19.3.1 |
+| React DOM | 19.3.1 |
+| TypeScript | 5.9.3 |
+| Vite | 8.4.6 |
+| Tailwind CSS | 4.3.5 |
+| Zustand | 5.1.1 |
+| Dexie | 4.4.7 |
+| Zod | 4.6.7 |
+| React Router DOM | 7.18.8 |
+| Lucide React | 1.97.0 |
+| Vitest | 5.1.2 |
+| ESLint | 9.39.5 |
+| Prettier | 3.10.3 |
+
+The package lockfile remains the authoritative dependency
+resolution record.
+
+TypeScript 5.9.3 is intentionally pinned because the original
+TypeScript 7 installation was incompatible with the selected
+TypeScript ESLint tooling.
+
+### Implemented Architecture
+
+The application uses a layer-first modular monolith.
+
+- Domain: shared framework-independent domain primitives.
+- Application: commands, queries, execution contexts, ports,
+  application errors and campaign events.
+- Infrastructure: IndexedDB persistence, Dexie repositories,
+  runtime schemas, transactions and system adapters.
+- Content: reserved architectural layer for future content packs.
+- Presentation: React components, routes, features, layouts,
+  workspace state and styles.
+- Composition: dependency construction and application startup.
+
+The composition layer is responsible for connecting concrete
+infrastructure implementations to application-facing contracts.
+
+Architecture policy is enforced through ESLint restrictions
+and automated source dependency inspection.
+
+### Implemented Domain Foundation
+
+- Branded UUID entity identifiers.
+- Canonical UTC timestamps.
+- Entity metadata and revision tracking.
+- Campaign ownership validation.
+- Typed domain errors.
+- Result-based operation outcomes.
+- Shared text, number and choice validation.
+
+### Implemented Application Foundation
+
+- Command and query contracts.
+- Typed application errors and results.
+- Operation and campaign execution contexts.
+- Clock, identifier and randomness ports.
+- Transaction port.
+- Versioned campaign event envelopes.
+- Campaign event construction and repository contracts.
+- Deterministic dependency fixtures for automated tests.
+
+### Implemented Persistence Foundation
+
+Database name: cyberpunk-red-solo
+
+Database schema version: 1
+
+Current tables:
+
+- metadata
+- campaignEvents
+
+Implemented capabilities:
+
+- Runtime record validation.
+- Database initialization and status inspection.
+- Transactional operations and rollback.
+- Campaign event persistence and retrieval.
+- Typed persistence failure reporting.
+- Startup failure handling and retry.
+
+No campaign entity repository exists yet.
+
+No backup, restoration or external campaign import workflow
+exists yet.
+
+### Implemented Presentation Foundation
+
+The visual identity uses charcoal surfaces, restrained signal-red
+accents, amber warnings and muted semantic status colors.
+
+The interface is desktop-oriented with responsive navigation.
+
+Implemented presentation capabilities:
+
+- Shared design tokens.
+- Reusable buttons, panels, badges and status indicators.
+- Accessible form controls and validation feedback.
+- Progress indicators.
+- Empty, loading and error states.
+- Native dialog-based overlays.
+- Responsive application shell.
+- Collapsible desktop sidebar.
+- Mobile navigation.
+- Hash-based application routing.
+- Unknown-route recovery.
+- Temporary workspace display preferences.
+- Development-only design system showcase.
+
+The application shell contains module entry points for:
+
+- Overview.
+- Campaign Manager.
+- Missions.
+- Live Play.
+- Journal.
+- World Database.
+- Oracle.
+- Dice and Checks.
+- Random Tables.
+- Challenges.
+- Clocks.
+- Settings.
+
+Planned gameplay modules remain explicit placeholders.
+
+The Overview and Settings interfaces are functional foundation
+interfaces, not evidence of implemented campaign gameplay.
+
+### Development and Production Environments
+
+Development server:
+
+http://127.0.0.1:5173
+
+Production preview:
+
+http://127.0.0.1:4173
+
+IndexedDB is origin-specific. Development and preview databases
+are independent because their ports differ.
+
+The application is local-first but does not yet provide
+service-worker-based offline installation.
+
+### Confirmed Quality Baseline
+
+Audit date: 2026-12-30
+
+- Automated tests: 564 passed.
+- Test files: 40 passed.
+- TypeScript: passed.
+- ESLint: passed with zero warnings and errors.
+- Production build: passed.
+- Formatting: passed.
+- npm audit: zero reported vulnerabilities.
+
+Repository measurements before documentation reconciliation:
+
+- Application source: 5,304 lines.
+- Tests and fixtures: 5,617 lines.
+- Foundational documentation: 3,870 lines.
+- Production output: approximately 504 KB on disk.
+
+These measurements are historical snapshots, not development
+targets or guarantees of future security.
+
+### Technical Debt and Known Limitations
+
+| ID | Limitation | Proposed Resolution |
+| --- | --- | --- |
+| TD-001 | Campaign entity and repository absent | Phase 1 |
+| TD-002 | Persistent active campaign selection absent | Phase 1 |
+| TD-003 | Campaign referential integrity absent | Phase 1 |
+| TD-004 | Entity revisions do not enforce concurrent update protection | Phase 1 |
+| TD-005 | Transactions currently include all database tables | Review in Phase 1 |
+| TD-006 | Only the initial database schema exists | First schema expansion |
+| TD-007 | Backup and restoration absent | Phase 8 |
+| TD-008 | IndexedDB storage eviction risk | Phase 8 |
+| TD-009 | Complete browser end-to-end suite absent | Before v0.1.0 |
+| TD-010 | Architecture scanner has incomplete static-analysis coverage | Incremental |
+| TD-011 | Comprehensive accessibility audit outstanding | Before v0.1.0 |
+| TD-012 | Sourcebook edition and pagination verification incomplete | Before relevant rules implementation |
+| TD-013 | JSON event validation has edge cases | Before external imports |
+| TD-014 | Identical event timestamps do not guarantee causal ordering | Before ordered event consumers |
+| TD-015 | PWA and service-worker installation absent | Future expansion |
+
+Additional implementation boundaries:
+
+- Workspace display preferences are temporary.
+- Campaign event records do not yet have enforced campaign
+  foreign-key relationships.
+- Integration tests use simulated IndexedDB where applicable.
+- DOM-based tests do not replace real-browser verification.
+- Database readiness indicators reflect startup initialization,
+  not continuous storage health monitoring.
+- Application version display is currently maintained manually.
+
+These limitations must not be represented as completed features.
+
+Resolution targets are proposed planning guidance and remain
+subject to approval during the relevant implementation phase.
+
+### Product Scope Preservation
+
+Friday Night Firefight remains an independent application.
+
+The Solo Companion does not currently implement tactical combat,
+Quick and Dirty Combat, Netrunning, full character sheets,
+inventory, economy or Black Chrome content.
+
+No campaign-specific narrative or character data is hardcoded.
+
+Authored, emergent and hybrid campaigns remain supported
+product requirements rather than implemented campaign features.
+
+## Formal Phase 0 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 0.5 is accepted. All Phase 0 milestones are complete.
+
+The owner has approved the thirteen-batch Phase 1 roadmap
+and authorized the final Phase 0 documentation checkpoint commit.
+
+Confirmed foundation baseline:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passed.
+- ESLint passed with zero errors and warnings.
+- Production build passed.
+- Formatting verification passed.
+- Git whitespace validation passed.
+- npm audit reported zero vulnerabilities.
+- Applicable manual acceptance was confirmed by the owner.
+
+Application version remains 0.1.0-dev.0.
+
+This is a foundation milestone, not the v0.1.0 release.
+
+The next milestone is Phase 1.1 - Campaign Requirements
+and Data Model.
+
+Phase 1 source-code implementation requires subsequent
+approval of the relevant requirements and implementation batch.
+
+Known technical limitations and outstanding sourcebook
+verification remain documented and are not waived by acceptance.

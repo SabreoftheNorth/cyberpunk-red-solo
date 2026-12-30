@@ -856,3 +856,118 @@ Do not duplicate large portions of sourcebook text.
 
 Maintain traceability between rules references, implementation
 behavior, automated tests and owner acceptance.
+
+## Phase 0 Foundation Acceptance Reference Update
+
+Date: 2026-12-30
+
+### Current Private Reference Inventory
+
+The following files were confirmed in the local references
+directory during the repository audit:
+
+- references/Cyberpunk RED Core Rulebook.pdf
+- references/Cyberpunk RED Single Player Mode.pdf
+
+These filenames supersede earlier local filename references.
+
+File presence does not establish edition, revision, errata
+status or printed-to-PDF pagination correspondence.
+
+Both files remain excluded from Git.
+
+### Mechanical Implementation Status
+
+Phase 0 establishes application infrastructure only.
+
+No Cyberpunk RED gameplay mechanic has been implemented
+as part of the accepted foundation.
+
+In particular:
+
+- The random source adapter is not a Cyberpunk RED dice engine.
+- Campaign event envelopes are application infrastructure.
+- Entity revision tracking is an application convention.
+- Campaign ownership validation is an application convention.
+- Database transactions are application infrastructure.
+- Workspace navigation is an application convention.
+
+The existence of a module route does not establish implementation
+or verification of the corresponding sourcebook procedure.
+
+### Outstanding Source Verification
+
+Before implementing relevant sourcebook-dependent mechanics:
+
+1. Identify the sourcebook edition and revision.
+2. Establish printed and PDF page correspondence.
+3. Identify applicable errata where necessary.
+4. Locate the relevant mechanical procedure.
+5. Distinguish mandatory and optional mechanics.
+6. Identify application conventions and house rules separately.
+7. Record implementation assumptions and edge cases.
+8. Establish appropriate rules regression tests.
+
+Previously recorded research remains useful but must not be
+represented as newly verified during Phase 0 acceptance.
+
+### Phase 1 Rules Boundary
+
+Campaign organization, entity ownership, persistence and
+interface behavior are primarily application-level concerns.
+
+Sourcebook-dependent assumptions must still be verified
+when they influence campaign behavior.
+
+Do not invent mandatory campaign structures or narrative
+progression rules unsupported by the applicable sourcebooks.
+
+Preserve player authority over narrative outcomes.
+
+### Deferred Mechanics
+
+Quick and Dirty Combat remains excluded.
+
+Tactical combat remains the responsibility of the independent
+Friday Night Firefight application.
+
+Netrunning, Black Chrome content and other deferred expansions
+remain outside the current implementation scope.
+
+No private sourcebook text or extracted content may be
+committed as part of documentation reconciliation.
+
+## Formal Phase 0 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 0.5 is accepted. All Phase 0 milestones are complete.
+
+The owner has approved the thirteen-batch Phase 1 roadmap
+and authorized the final Phase 0 documentation checkpoint commit.
+
+Confirmed foundation baseline:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passed.
+- ESLint passed with zero errors and warnings.
+- Production build passed.
+- Formatting verification passed.
+- Git whitespace validation passed.
+- npm audit reported zero vulnerabilities.
+- Applicable manual acceptance was confirmed by the owner.
+
+Application version remains 0.1.0-dev.0.
+
+This is a foundation milestone, not the v0.1.0 release.
+
+The next milestone is Phase 1.1 - Campaign Requirements
+and Data Model.
+
+Phase 1 source-code implementation requires subsequent
+approval of the relevant requirements and implementation batch.
+
+Known technical limitations and outstanding sourcebook
+verification remain documented and are not waived by acceptance.

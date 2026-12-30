@@ -24,13 +24,13 @@ to implement every listed feature immediately.
 
 ## 2. Current Status
 
-Current version: Pre-release
-Current phase: Phase 0
-Current milestone: Phase 0.2
+Current version: 0.1.0-dev.0
+Current phase: Phase 1
+Current milestone: Phase 1.1 - Requirements Planning
 
 | Phase | Description | Status |
 | --- | --- | --- |
-| 0 | Project Foundations | In Progress |
+| 0 | Project Foundations | Complete |
 | 1 | Campaign Management | Pending |
 | 2 | Dice, Skill Checks and Closed Questions | Pending |
 | 3 | Random Tables, Open Questions and Content Packs | Pending |
@@ -63,7 +63,7 @@ Status: Complete
 
 ### Phase 0.2 - Foundational Documentation
 
-Status: In Progress
+Status: Accepted
 
 Prepare and accept:
 
@@ -76,9 +76,9 @@ Prepare and accept:
 
 ### Phase 0.3 - Architectural Planning
 
-Status: Pending
+Status: Accepted
 
-Use Codex Plan Mode to inspect the repository and propose:
+Architectural planning established:
 
 - Dependency selection and version compatibility.
 - Repository and source directory structure.
@@ -102,7 +102,7 @@ during architectural planning.
 
 ### Phase 0.4 - Foundation Implementation
 
-Status: Pending
+Status: Accepted
 
 Implement the approved architectural foundation incrementally.
 
@@ -129,7 +129,7 @@ Do not implement Phase 1 gameplay functionality prematurely.
 
 ### Phase 0.5 - Foundation Acceptance
 
-Status: Pending
+Status: Accepted
 
 Acceptance criteria:
 
@@ -731,8 +731,8 @@ Status: Owner Approved
 Phase 0.1: Accepted.
 Phase 0.2: Accepted.
 Phase 0.3: Architecture approved.
-Phase 0.4: In progress.
-Phase 0.5: Pending.
+Phase 0.4: Accepted.
+Phase 0.5: Accepted.
 
 Phase 0.4 is divided into the following implementation batches:
 
@@ -748,8 +748,8 @@ Phase 0.4 is divided into the following implementation batches:
 | 0.4.8 | Application Shell |
 | 0.4.9 | Foundation Integration |
 
-The primary development workflow is ChatGPT, Nano and
-owner-operated terminal commands.
+The primary development workflow is ChatGPT and owner-operated
+terminal commands using quoted heredocs and guarded patches.
 
 Codex is optional rather than mandatory.
 
@@ -762,3 +762,156 @@ relevant sourcebook-dependent implementation.
 
 This amendment supersedes conflicting earlier Phase 0 status
 and workflow instructions.
+
+## 18. Foundation Acceptance and Phase 1 Planning Amendment
+
+Date: 2026-12-30
+
+### Phase 0.4 Implementation Acceptance
+
+| Batch | Description | Status |
+| --- | --- | --- |
+| 0.4.1 | Project Initialization | Accepted |
+| 0.4.2 | Development Tooling | Accepted |
+| 0.4.3 | Architecture Foundation | Accepted |
+| 0.4.4 | Shared Domain Primitives | Accepted |
+| 0.4.5 | Application Foundation | Accepted |
+| 0.4.6 | Persistence Foundation | Accepted |
+| 0.4.7 | Presentation Foundation | Accepted |
+| 0.4.8 | Application Shell | Accepted |
+| 0.4.9 | Foundation Integration | Accepted |
+
+Confirmed final implementation regression baseline:
+
+564 passing tests across 40 test files.
+
+### Phase 0.5 Acceptance Activities
+
+| Activity | Description |
+| --- | --- |
+| 0.5.1 | Repository and dependency audit |
+| 0.5.2 | Architecture and technical debt review |
+| 0.5.3 | Deferred documentation reconciliation |
+| 0.5.4 | Phase 1 requirements and implementation planning |
+| 0.5.5 | Final verification and checkpoint approval |
+
+### Proposed Phase 1 Implementation Batches
+
+Status: Approved by the owner.
+
+| Batch | Description |
+| --- | --- |
+| 1.1 | Campaign Requirements and Data Model |
+| 1.2 | Campaign Domain |
+| 1.3 | Campaign Persistence |
+| 1.4 | Campaign Application Services |
+| 1.5 | Campaign Management UI |
+| 1.6 | Campaign Participants |
+| 1.7 | Chapters |
+| 1.8 | Missions |
+| 1.9 | Objectives |
+| 1.10 | Scenes |
+| 1.11 | Sessions |
+| 1.12 | Campaign Workspace Integration |
+| 1.13 | Campaign Management Acceptance |
+
+### Proposed Phase 1 Requirements
+
+Campaign management must preserve:
+
+- Multiple independent campaigns.
+- Authored, emergent and hybrid campaign modes.
+- Single-protagonist and crew support.
+- Lightweight participant records without full character sheets.
+- Optional chapters.
+- Missions that do not require chapter assignment.
+- Independent mission and session lifecycles.
+- Objectives and scenes.
+- Campaign creation, editing, archiving and resumption.
+- Explicitly confirmed destructive operations.
+- Persistent active campaign selection.
+- Campaign-specific ownership and relationship validation.
+- Stable identifiers and transactional persistence.
+
+Sessions should be campaign-level records capable of referencing
+multiple narrative developments.
+
+Exact entity fields, lifecycle transitions, relationship
+cardinalities and deletion policies require Phase 1.1 approval.
+
+### Proposed Persistence Strategy
+
+The first campaign persistence expansion is expected to introduce
+database schema version 2.
+
+Preserve existing version 1 records.
+
+Subsequent schema expansions must use explicit migrations.
+
+The exact table definitions and migration strategy remain subject
+to implementation planning.
+
+No destructive database reset is permitted.
+
+### Scope Boundaries
+
+Phase 1 must not implement:
+
+- Dice resolution.
+- Skill Check resolution.
+- Oracle mechanics.
+- Random table engines.
+- Procedural mission generation.
+- Beat Chart generation.
+- Tactical combat.
+- Quick and Dirty Combat.
+- Netrunning.
+- Full character sheets.
+- Inventory or economy systems.
+
+Phase 1 must preserve the approved modular architecture.
+
+No campaign-specific story data may be hardcoded.
+
+### Authorization
+
+This amendment records a proposed implementation sequence.
+It does not authorize Phase 1 source-code implementation.
+
+Phase 0.5 acceptance and owner approval of Phase 1.1 are required
+before Phase 1 implementation begins.
+
+## Formal Phase 0 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 0.5 is accepted. All Phase 0 milestones are complete.
+
+The owner has approved the thirteen-batch Phase 1 roadmap
+and authorized the final Phase 0 documentation checkpoint commit.
+
+Confirmed foundation baseline:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passed.
+- ESLint passed with zero errors and warnings.
+- Production build passed.
+- Formatting verification passed.
+- Git whitespace validation passed.
+- npm audit reported zero vulnerabilities.
+- Applicable manual acceptance was confirmed by the owner.
+
+Application version remains 0.1.0-dev.0.
+
+This is a foundation milestone, not the v0.1.0 release.
+
+The next milestone is Phase 1.1 - Campaign Requirements
+and Data Model.
+
+Phase 1 source-code implementation requires subsequent
+approval of the relevant requirements and implementation batch.
+
+Known technical limitations and outstanding sourcebook
+verification remain documented and are not waived by acceptance.

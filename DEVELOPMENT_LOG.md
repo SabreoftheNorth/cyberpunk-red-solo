@@ -704,3 +704,399 @@ No Git commit is authorized.
 
 This entry supersedes earlier current-status and handoff entries
 where they conflict.
+
+## 14. Phase 0.4 Foundation Implementation Record
+
+Date: 2026-12-30
+
+Status: All implementation batches accepted by the owner.
+
+### Phase 0.4.1 - Project Initialization
+
+Implemented:
+
+- React, TypeScript and Vite application initialization.
+- Strict TypeScript configuration.
+- Initial application entry point.
+- Development server and production build configuration.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.2 - Development Tooling
+
+Implemented:
+
+- Vitest.
+- ESLint.
+- Prettier.
+- Tailwind CSS.
+- Automated verification commands.
+- Initial tooling smoke tests.
+
+TypeScript was pinned to version 5.9.3 after identifying
+incompatibility between the initially installed TypeScript 7
+version and the selected TypeScript ESLint tooling.
+
+Dependency compatibility was resolved without forced peer
+dependency installation.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.3 - Architecture Foundation
+
+Implemented:
+
+- Layer-first source architecture.
+- Composition layer.
+- TypeScript and build-time source aliases.
+- Architecture dependency policy.
+- Static source import inspection.
+- ESLint layer restrictions.
+- Domain platform restrictions.
+- Architecture regression tests.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.4 - Shared Domain Primitives
+
+Implemented:
+
+- Branded entity identifiers.
+- Campaign identifiers.
+- Canonical timestamps.
+- Entity metadata and revisions.
+- Campaign ownership validation.
+- Typed domain errors.
+- Result utilities.
+- Shared validation utilities.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.5 - Application Foundation
+
+Implemented:
+
+- Application errors and results.
+- Command and query contracts.
+- Execution contexts and context construction.
+- Clock, identifier, randomness and transaction ports.
+- JSON-compatible event data contracts.
+- Versioned campaign events.
+- Campaign event factory.
+- Campaign event repository port.
+- Deterministic dependency fixtures.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.6 - Persistence Foundation
+
+Implemented:
+
+- Dexie and IndexedDB integration.
+- Zod persistence schemas.
+- Database schema version 1.
+- Metadata and campaignEvents tables.
+- Database lifecycle management.
+- Typed persistence errors.
+- Transaction rollback.
+- Campaign event repository.
+- System clock.
+- UUID generator.
+- Cryptographic random source.
+- Production dependency construction.
+- Initial application startup integration.
+
+Persistence tests use simulated IndexedDB where appropriate.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.7 - Presentation Foundation
+
+Implemented:
+
+- Shared visual design tokens.
+- Reusable interface components.
+- Accessible form controls.
+- Loading, empty and error feedback.
+- Native dialog overlays.
+- Progress and status indicators.
+- Interactive design system showcase.
+- Presentation regression tests.
+
+Confirmed regression milestone:
+
+433 passing tests.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.8 - Application Shell
+
+Implemented:
+
+- Hash-based routing.
+- Module registry.
+- Workspace layout.
+- Application header and status bar.
+- Desktop sidebar.
+- Responsive mobile navigation.
+- Campaign context placeholder.
+- Overview interface.
+- Campaign Manager placeholder.
+- Planned module interfaces.
+- Settings interface.
+- Unknown-route recovery.
+- Temporary Zustand workspace state.
+
+No gameplay functionality was introduced.
+
+Owner acceptance: Passed.
+
+### Phase 0.4.9 - Foundation Integration
+
+Implemented:
+
+- Dedicated application startup lifecycle hook.
+- Startup exception handling.
+- Startup retry integration.
+- Production dependency integration tests.
+- Application root integration tests.
+- Workspace landmark tests.
+- Hash routing regression tests.
+- Domain platform boundary tests.
+- Design token verification.
+- Consolidated verification commands.
+- Production preview configuration.
+
+Owner acceptance: Passed.
+
+Final confirmed regression baseline:
+
+564 passing tests across 40 test files.
+
+### Development Workflow Amendment
+
+ADR-011 is amended to replace Nano-based editing with
+quoted heredocs and guarded terminal-based file modifications.
+
+ChatGPT remains the primary development assistant.
+
+The project owner executes terminal commands and performs
+manual acceptance.
+
+Codex remains optional.
+
+The owner uses "Weak Kingsley" as shorthand for successful
+automated verification and manual batch acceptance.
+
+This shorthand does not authorize Git commits or subsequent
+implementation batches.
+
+### ADR-012 - Composition Layer
+
+Status: Implemented and accepted within Phase 0.4.
+
+Decision:
+
+Use a dedicated composition layer for concrete dependency
+construction and application startup.
+
+Rationale:
+
+Preserve dependency direction and avoid importing concrete
+infrastructure directly into domain or presentation modules.
+
+### ADR-013 - Hash-Based Routing
+
+Status: Implemented and accepted within Phase 0.4.
+
+Decision:
+
+Use hash-based client routing for the initial application.
+
+Rationale:
+
+Support static hosting and direct module navigation without
+requiring server-side route fallback configuration.
+
+### ADR-014 - Non-Destructive Startup Recovery
+
+Status: Implemented and accepted within Phase 0.4.
+
+Decision:
+
+Gate workspace availability on successful database startup.
+
+Display recoverable initialization errors and provide retry.
+
+Never automatically delete or reset the local database.
+
+### ADR-015 - Temporary Workspace Preferences
+
+Status: Implemented and accepted within Phase 0.4.
+
+Decision:
+
+Use Zustand for temporary workspace presentation state.
+
+Keep authoritative persistent campaign data in repositories
+backed by IndexedDB.
+
+Do not introduce duplicate authoritative campaign state in
+presentation stores.
+
+## 15. Phase 0.5 Repository Audit
+
+Date: 2026-12-30
+
+Status: Acceptance activities in progress.
+
+### Automated Verification
+
+Observed owner-supplied verification results:
+
+- Test files: 40 passed.
+- Tests: 564 passed.
+- Test duration: 4.09 seconds.
+- TypeScript compilation: passed.
+- ESLint: passed with zero errors and warnings.
+- Production build: passed.
+- Production build duration: 383 milliseconds.
+- Formatting verification: passed.
+
+### Production Output
+
+- HTML: approximately 0.58 KB.
+- CSS: approximately 26.19 KB.
+- JavaScript: approximately 472.72 KB.
+- Gzipped JavaScript: approximately 146.16 KB.
+- Build directory: approximately 504 KB on disk.
+
+### Repository Measurements
+
+Before documentation reconciliation:
+
+- Application source: 5,304 lines.
+- Tests and fixtures: 5,617 lines.
+- Foundational documentation: 3,870 lines.
+
+### Dependency Security Audit
+
+npm audit reported zero vulnerabilities across all reported
+severity categories.
+
+This is a point-in-time registry audit result, not a guarantee
+that the application has no security defects.
+
+No dependency upgrade is required solely by this audit.
+
+### Repository Hygiene
+
+Confirmed:
+
+- references/ is ignored.
+- node_modules/ is ignored.
+- dist/ is ignored.
+- No matching private sourcebooks or generated artifacts
+  appeared in the tracked-file inspection.
+- No matching source maintenance markers were reported.
+
+Initial Git history and whitespace checks were interrupted
+because the configured less pager was unavailable.
+
+Repeat these checks using git --no-pager before final acceptance.
+
+### Documentation Reconciliation
+
+The six foundational documents are being synchronized with
+the implemented repository.
+
+Original product scope and future expansion requirements
+remain preserved.
+
+Known technical limitations are recorded in PROJECT_CONTEXT.md.
+
+Sourcebook verification remains outstanding where applicable.
+
+### Current Handoff
+
+Current milestone: Phase 0.5 - Foundation Acceptance.
+
+Phase 0.4 implementation is accepted.
+
+Remaining acceptance activities:
+
+- Complete Git audit.
+- Verify reconciled documentation.
+- Approve the proposed Phase 1 implementation sequence.
+- Perform final verification.
+- Review and authorize the foundation Git checkpoint.
+
+No Phase 1 implementation is authorized by this entry.
+
+No Git commit or release tag is authorized by this entry.
+
+This handoff supersedes conflicting earlier current-status
+and authorization entries.
+
+## Formal Phase 0 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 0.5 is accepted. All Phase 0 milestones are complete.
+
+The owner has approved the thirteen-batch Phase 1 roadmap
+and authorized the final Phase 0 documentation checkpoint commit.
+
+Confirmed foundation baseline:
+
+- 564 passing tests across 40 test files.
+- TypeScript compilation passed.
+- ESLint passed with zero errors and warnings.
+- Production build passed.
+- Formatting verification passed.
+- Git whitespace validation passed.
+- npm audit reported zero vulnerabilities.
+- Applicable manual acceptance was confirmed by the owner.
+
+Application version remains 0.1.0-dev.0.
+
+This is a foundation milestone, not the v0.1.0 release.
+
+The next milestone is Phase 1.1 - Campaign Requirements
+and Data Model.
+
+Phase 1 source-code implementation requires subsequent
+approval of the relevant requirements and implementation batch.
+
+Known technical limitations and outstanding sourcebook
+verification remain documented and are not waived by acceptance.
+
+### Final Acceptance Verification
+
+The final owner-supplied verification completed with:
+
+- Test files: 40 passed.
+- Tests: 564 passed.
+- Test duration: 4.37 seconds.
+- Production build duration: 389 milliseconds.
+
+The Git pager issue was resolved using git --no-pager.
+
+Repository checkpoint before documentation reconciliation:
+
+- Branch: main.
+- Commit: c0f91c8.
+- Tracked files: 149.
+
+The documentation reconciliation modified exactly the six
+foundational Markdown files.
+
+Documentation line count before formal closure: 4,616.
+
+No application source changes were required for acceptance.
+
+The final documentation checkpoint commit is authorized.
+Its execution and resulting commit identifier remain to be
+confirmed by the owner.
