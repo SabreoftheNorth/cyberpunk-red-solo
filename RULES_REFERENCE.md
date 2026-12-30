@@ -1,0 +1,858 @@
+
+# Cyberpunk RED: Solo Companion
+## Rules Reference and Mechanical Provenance
+
+## 1. Purpose
+
+This document establishes the authoritative rules references,
+mechanical verification procedures and rules provenance conventions
+for Cyberpunk RED: Solo Companion.
+
+It is not a replacement for the original sourcebooks.
+
+Do not reproduce entire sourcebooks, chapters or extensive
+copyrighted passages in this document.
+
+Record concise mechanical interpretations, source references,
+implementation decisions and verification status.
+
+## 2. Authoritative Sourcebooks
+
+### CRB - Cyberpunk RED Core Rulebook
+
+Source ID: CRB
+
+Publisher: R. Talsorian Games
+
+Local reference:
+
+references/Cyberpunk RED Core Compressed.pdf
+
+Primary responsibilities:
+
+- General Cyberpunk RED rules.
+- Dice resolution.
+- Skill Checks.
+- Difficulty Values.
+- Opposed Checks.
+- Critical roll behavior.
+- Applicable modifiers.
+- Luck.
+- General gameplay mechanics.
+- Mission and adventure structure.
+- Beat Charts where applicable.
+
+The exact edition, revision and printing must be inspected and
+recorded before relevant mechanical implementation.
+
+### SPM - Cyberpunk RED Single Player Mode
+
+Source ID: SPM
+
+Publisher: R. Talsorian Games
+
+Local reference:
+
+references/Cyberpunk Red Singleplayer mode (Mike Pondsmith) (z-library.sk, 1lib.sk, z-lib.sk).pdf
+
+Primary responsibilities:
+
+- Solo gameplay procedures.
+- Check Questions.
+- Closed Questions.
+- Open Questions.
+- Oracle resolution.
+- Random lists and tables.
+- Solo mission preparation.
+- Beat Chart procedures where applicable.
+- Investigations.
+- Social Challenges.
+- Solo Play Clocks.
+- Other applicable solo gameplay guidance.
+
+Verify the exact title, edition, revision and printed pagination
+from the document itself.
+
+### BC - Black Chrome
+
+Source ID: BC
+
+Status: Deferred
+
+Black Chrome is available for future expansion.
+
+It is not an active mechanical dependency of v0.1.0.
+
+Do not introduce Black Chrome mechanics or content without
+explicit owner approval.
+
+## 3. Source Authority
+
+Use the Core Rulebook as the baseline Cyberpunk RED ruleset.
+
+Use Single Player Mode for applicable solo gameplay procedures.
+
+When Single Player Mode explicitly provides a specialized or
+alternative procedure, document its relationship to the relevant
+Core Rulebook mechanic.
+
+Do not assume that every solo procedure replaces the corresponding
+standard Cyberpunk RED rule.
+
+Do not silently combine conflicting procedures.
+
+When sourcebooks appear to conflict:
+
+1. Inspect the relevant passages in context.
+2. Verify the applicable editions and revisions.
+3. Determine whether the procedures serve different purposes.
+4. Identify any explicit exceptions or alternative rules.
+5. Document the unresolved interpretation.
+6. Request owner approval before implementing ambiguous behavior.
+
+Official errata may be consulted when necessary and authorized.
+
+Record the errata source and its relationship to the local edition.
+
+Do not silently change the project's rules baseline.
+
+## 4. Rules Classification
+
+Every implemented gameplay mechanic must have an identifiable
+classification.
+
+### OFFICIAL
+
+A mechanic directly established by an approved official sourcebook.
+
+Examples:
+
+- Standard Skill Check resolution.
+- Sourcebook-defined Oracle resolution.
+- Sourcebook-defined Solo Play Clock resolution.
+
+### OFFICIAL_OPTIONAL
+
+An official alternative or optional procedure.
+
+Its optional status must be verified from the sourcebook.
+
+Do not classify every Single Player Mode mechanic as optional
+merely because it is intended for solo gameplay.
+
+### APPLICATION_CONVENTION
+
+Behavior introduced to make the application practical without
+changing the underlying tabletop mechanic.
+
+Examples:
+
+- Stable entity identifiers.
+- Saved roll history.
+- Mission status labels.
+- Journal entry organization.
+- Generated result acceptance workflows.
+- Campaign archiving.
+- User interface navigation.
+
+Application conventions must not be presented as official
+Cyberpunk RED rules.
+
+### HOUSE_RULE
+
+An intentional addition, replacement or modification of an
+official gameplay mechanic.
+
+House rules require explicit owner approval.
+
+Document:
+
+- The original mechanic.
+- The modified mechanic.
+- The reason for modification.
+- The affected gameplay systems.
+- Any compatibility implications.
+- Applicable configuration or activation behavior.
+
+Do not silently enable house rules.
+
+### USER_CONTENT
+
+Player-authored campaign material or reusable content.
+
+Examples:
+
+- Custom NPCs.
+- Custom factions.
+- Custom missions.
+- Custom random tables.
+- Custom narrative prompts.
+
+User content does not automatically constitute a house rule.
+
+If user content modifies mechanical resolution, the relevant
+mechanical modification must be classified separately.
+
+## 5. Rules Verification Status
+
+Use the following statuses in the mechanical verification registry.
+
+### UNVERIFIED
+
+The mechanic is identified as relevant but has not been inspected
+against the actual sourcebook.
+
+### VERIFIED
+
+The sourcebook procedure has been inspected and its relevant
+mechanical behavior has been documented.
+
+### NEEDS_CLARIFICATION
+
+The mechanic contains unresolved ambiguity, conflicting guidance
+or an implementation decision requiring owner approval.
+
+### IMPLEMENTED
+
+The verified mechanic has been implemented and its applicable
+automated tests pass.
+
+### ACCEPTED
+
+The implementation has completed owner manual acceptance.
+
+### DEFERRED
+
+The mechanic is outside the currently approved implementation scope.
+
+A mechanic must not be marked VERIFIED solely because its behavior
+is familiar from another application or previous development work.
+
+## 6. Source Citation Convention
+
+Use concise source references with the following information:
+
+- Source ID.
+- Sourcebook title.
+- Edition or revision, when identifiable.
+- Chapter or section.
+- Printed page number or page range.
+- PDF page number when useful for locating the passage.
+
+Example format:
+
+CRB | Section: [section title] | Printed p. [number]
+
+SPM | Section: [section title] | Printed pp. [range]
+
+When printed and PDF page numbers differ, record both explicitly.
+
+Never invent page numbers.
+
+Never use a PDF page index as a printed page number without
+verifying the document's pagination.
+
+If a source has no printed page number, identify the PDF page
+and relevant section heading.
+
+## 7. Mechanical Verification Workflow
+
+Before implementing a sourcebook-dependent mechanic:
+
+1. Identify the gameplay mechanic.
+2. Locate the relevant sourcebook section.
+3. Read the complete applicable procedure.
+4. Inspect relevant tables, diagrams and examples.
+5. Identify required inputs.
+6. Identify applicable dice.
+7. Identify resolution order.
+8. Identify modifiers and restrictions.
+9. Identify success and failure conditions.
+10. Identify special cases and boundary conditions.
+11. Identify player-controlled decisions.
+12. Record the source reference.
+13. Classify the mechanic.
+14. Identify unresolved interpretation questions.
+15. Propose implementation behavior.
+16. Obtain required owner approval.
+17. Implement the approved behavior.
+18. Verify it through automated tests.
+19. Complete owner manual acceptance.
+
+Do not implement mechanical behavior from memory alone.
+
+Do not rely on unofficial summaries when the actual sourcebook
+is available.
+
+If PDF extraction is incomplete or a table cannot be interpreted
+reliably, request the relevant sourcebook page from the owner.
+
+Do not guess missing values.
+
+## 8. Mechanical Verification Registry
+
+The following registry identifies planned verification work.
+
+All official mechanics are initially UNVERIFIED unless an actual
+sourcebook inspection has been completed and recorded.
+
+Source assignments below are preliminary lookup directions, not
+claims of completed mechanical verification.
+
+### 8.1 Dice and Skill Checks
+
+Target phase: Phase 2
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| DICE-001 | General dice notation and resolution | CRB | UNVERIFIED |
+| DICE-002 | Applicable critical success behavior | CRB | UNVERIFIED |
+| DICE-003 | Applicable critical failure behavior | CRB | UNVERIFIED |
+| CHECK-001 | Standard Skill Checks | CRB | UNVERIFIED |
+| CHECK-002 | Difficulty Value resolution | CRB | UNVERIFIED |
+| CHECK-003 | Opposed Checks | CRB | UNVERIFIED |
+| CHECK-004 | Skill Check modifiers | CRB | UNVERIFIED |
+| CHECK-005 | Luck expenditure | CRB | UNVERIFIED |
+| CHECK-006 | Applicable check restrictions | CRB | UNVERIFIED |
+
+Verification considerations:
+
+- Exact dice expressions.
+- Applicable critical roll procedures.
+- Whether additional dice can trigger further critical rolls.
+- Modifier application order.
+- Difficulty Value comparison behavior.
+- Opposed Check comparison behavior.
+- Tie resolution.
+- Luck expenditure timing.
+- Invalid or unsupported input handling.
+
+Do not assume that every d10 roll follows Skill Check critical
+roll behavior.
+
+### 8.2 Solo Oracle
+
+Target phases: Phase 2 and Phase 3
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| ORACLE-001 | Question classification | SPM | UNVERIFIED |
+| ORACLE-002 | Check Questions | SPM / CRB | UNVERIFIED |
+| ORACLE-003 | Closed Questions | SPM | UNVERIFIED |
+| ORACLE-004 | Probability categories | SPM | UNVERIFIED |
+| ORACLE-005 | Oracle dice resolution | SPM | UNVERIFIED |
+| ORACLE-006 | Oracle result categories | SPM | UNVERIFIED |
+| ORACLE-007 | Applicable Oracle modifiers | SPM | UNVERIFIED |
+| ORACLE-008 | Open Questions | SPM | UNVERIFIED |
+| ORACLE-009 | Interpretation of generated prompts | SPM | UNVERIFIED |
+
+Verification considerations:
+
+- When each question category is appropriate.
+- Exact probability terminology.
+- Required dice and roll procedure.
+- Exact result categories.
+- Applicable modifiers or special conditions.
+- Whether any follow-up rolls are required.
+- Player authority over generated results.
+
+Do not substitute a generic Yes/No Oracle from another solo
+roleplaying system.
+
+Do not invent exceptional results or probability thresholds.
+
+### 8.3 Random Tables and Content Generation
+
+Target phase: Phase 3
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| TABLE-001 | Sourcebook table resolution | SPM / CRB | UNVERIFIED |
+| TABLE-002 | Open Question random lists | SPM | UNVERIFIED |
+| TABLE-003 | Applicable multi-table procedures | SPM / CRB | UNVERIFIED |
+| TABLE-004 | Generated result interpretation | SPM | UNVERIFIED |
+
+Verification considerations:
+
+- Dice required by each table.
+- Roll ranges and result mapping.
+- Multiple-roll procedures.
+- Table dependencies.
+- Conditional table selection.
+- Interpretation guidance.
+- Whether repeated results are allowed.
+- Whether results may be selected manually.
+
+Table schema validation, content pack versioning and circular
+reference prevention are application conventions.
+
+Do not assume every sourcebook table uses the same dice or
+selection procedure.
+
+### 8.4 Mission Builder
+
+Target phase: Phase 4
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| MISSION-001 | Solo mission preparation | SPM | UNVERIFIED |
+| MISSION-002 | Random mission generation | SPM | UNVERIFIED |
+| MISSION-003 | Mission generation components | SPM | UNVERIFIED |
+| MISSION-004 | Applicable mission complications | SPM / CRB | UNVERIFIED |
+| MISSION-005 | Mission preparation guidance | SPM / CRB | UNVERIFIED |
+
+Verification considerations:
+
+- Required mission generation steps.
+- Optional generation steps.
+- Required tables and dependencies.
+- Generated mission components.
+- Player-authored alternatives.
+- Narrative interpretation.
+- Whether generation order affects subsequent results.
+
+Do not impose a universal mission template unless it is explicitly
+identified as an application convention.
+
+### 8.5 Beat Charts
+
+Target phase: Phase 4
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| BEAT-001 | Beat Chart structure | CRB / SPM | UNVERIFIED |
+| BEAT-002 | Beat classifications | CRB / SPM | UNVERIFIED |
+| BEAT-003 | Solo Beat generation | SPM | UNVERIFIED |
+| BEAT-004 | Beat sequence guidance | CRB / SPM | UNVERIFIED |
+| BEAT-005 | Applicable Beat progression | CRB / SPM | UNVERIFIED |
+
+Verification considerations:
+
+- Official Beat terminology.
+- Required and optional Beat categories.
+- Beat generation procedures.
+- Applicable sequence constraints.
+- Narrative preparation guidance.
+- Differences between authored and solo-generated Beat Charts.
+
+Distinguish official Beat Chart guidance from application-level
+mission and scene organization.
+
+Branching, completion labels and editing workflows must not be
+presented as official mechanics unless verified.
+
+### 8.6 World Database
+
+Target phase: Phase 5
+
+Most World Database behavior is an application convention.
+
+Verify sourcebook-dependent classifications where applicable.
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| WORLD-001 | NPC classifications | SPM / CRB | UNVERIFIED |
+| WORLD-002 | Applicable NPC generation | SPM / CRB | UNVERIFIED |
+| WORLD-003 | Relevant world generation procedures | SPM / CRB | UNVERIFIED |
+
+The following are application conventions:
+
+- Persistent NPC records.
+- Persistent faction records.
+- Persistent location records.
+- Relationship references.
+- Clue records.
+- Entity identifiers.
+- Campaign ownership.
+- Search and filtering.
+- Cross-module references.
+
+Do not invent numerical relationship, loyalty or reputation
+mechanics and classify them as official.
+
+### 8.7 Investigations
+
+Target phase: Phase 6
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| INVEST-001 | Investigation setup | SPM | UNVERIFIED |
+| INVEST-002 | Investigation resolution | SPM / CRB | UNVERIFIED |
+| INVEST-003 | Applicable Skill Checks | SPM / CRB | UNVERIFIED |
+| INVEST-004 | Investigation success conditions | SPM | UNVERIFIED |
+| INVEST-005 | Investigation failure conditions | SPM | UNVERIFIED |
+| INVEST-006 | Clue discovery procedures | SPM | UNVERIFIED |
+| INVEST-007 | Applicable complications | SPM | UNVERIFIED |
+| INVEST-008 | Failure and narrative continuation guidance | SPM | UNVERIFIED |
+
+Verification considerations:
+
+- Investigation initialization.
+- Required mechanical inputs.
+- Applicable checks.
+- Success and failure tracking.
+- Clue discovery conditions.
+- Consequences of failure.
+- Investigation completion conditions.
+- Player-controlled narrative decisions.
+
+Do not introduce an arbitrary investigation progress system
+without classifying it appropriately.
+
+### 8.8 Social Challenges
+
+Target phase: Phase 6
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| SOCIAL-001 | Character interaction classifications | SPM | UNVERIFIED |
+| SOCIAL-002 | Background Character interactions | SPM | UNVERIFIED |
+| SOCIAL-003 | Supporting Character interactions | SPM | UNVERIFIED |
+| SOCIAL-004 | Key Character interactions | SPM | UNVERIFIED |
+| SOCIAL-005 | Applicable social Skill Checks | SPM / CRB | UNVERIFIED |
+| SOCIAL-006 | Social Challenge resolution | SPM | UNVERIFIED |
+| SOCIAL-007 | Social Challenge outcomes | SPM | UNVERIFIED |
+
+Verification considerations:
+
+- Character classification criteria.
+- Interaction complexity.
+- Required checks.
+- Applicable modifiers.
+- Success and failure conditions.
+- Challenge progression.
+- Challenge termination.
+- Narrative interpretation.
+
+Do not introduce a universal persuasion meter or relationship
+score unless explicitly approved as an application convention
+or house rule, as appropriate.
+
+### 8.9 Solo Play Clocks
+
+Target phase: Phase 6
+
+| ID | Mechanic | Candidate Source | Status |
+| --- | --- | --- | --- |
+| CLOCK-001 | Clock initialization | SPM | UNVERIFIED |
+| CLOCK-002 | Clock triggering conditions | SPM | UNVERIFIED |
+| CLOCK-003 | Clock dice resolution | SPM | UNVERIFIED |
+| CLOCK-004 | Clock state transitions | SPM | UNVERIFIED |
+| CLOCK-005 | Clock completion conditions | SPM | UNVERIFIED |
+| CLOCK-006 | Clock consequences | SPM | UNVERIFIED |
+| CLOCK-007 | Applicable clock lifecycle rules | SPM | UNVERIFIED |
+
+Verification considerations:
+
+- Initial clock state.
+- Required dice.
+- Triggering conditions.
+- Exact resolution procedure.
+- State transition rules.
+- Completion conditions.
+- Consequence application.
+- Whether clocks may reset, repeat or terminate early.
+
+Do not substitute generic segmented progress clocks from
+Blades in the Dark or other unrelated tabletop systems.
+
+A visual representation of a clock is an application convention.
+
+Its mechanical behavior must follow the verified sourcebook.
+
+## 9. Application Convention Registry
+
+The following conventions are established for the application.
+
+| ID | Convention | Target Phase |
+| --- | --- | --- |
+| APP-001 | Stable entity identifiers | 0 |
+| APP-002 | Versioned persistence schemas | 0 |
+| APP-003 | Explicit application commands | 0 |
+| APP-004 | Shared campaign events | 0 |
+| APP-005 | Campaign-specific data ownership | 1 |
+| APP-006 | Optional chapter organization | 1 |
+| APP-007 | Independent mission and session lifecycles | 1 |
+| APP-008 | Lightweight participant records | 1 |
+| APP-009 | Automatic and manual dice input | 2 |
+| APP-010 | Mechanical result history | 2 |
+| APP-011 | Generated suggestion acceptance workflow | 2 |
+| APP-012 | Versioned content packs | 3 |
+| APP-013 | Editable mission drafts | 4 |
+| APP-014 | Persistent world entity references | 5 |
+| APP-015 | Journal and mechanical history separation | 7 |
+| APP-016 | Markdown journal export | 7 |
+| APP-017 | Versioned import and export contracts | 8 |
+| APP-018 | Backup and recovery workflows | 8 |
+
+These conventions do not establish additional official gameplay
+mechanics.
+
+Implementation details remain subject to architectural planning
+and owner approval.
+
+## 10. Detailed Mechanic Record Template
+
+Create a detailed record when a mechanic is verified for
+implementation.
+
+### Mechanic ID: [ID]
+
+Name:
+
+Classification:
+
+Verification status:
+
+Target phase:
+
+Source ID:
+
+Sourcebook edition or revision:
+
+Sourcebook section:
+
+Printed page:
+
+PDF page:
+
+#### Mechanical Purpose
+
+Describe what the mechanic resolves.
+
+#### Inputs
+
+Identify required values and their permitted ranges.
+
+#### Resolution Procedure
+
+Summarize the verified mechanical steps in implementation-oriented
+language.
+
+#### Modifiers and Restrictions
+
+Identify applicable conditions, modifiers and limitations.
+
+#### Outcomes
+
+Describe possible mechanical results.
+
+#### Boundary Conditions
+
+Describe ties, exceptional rolls, invalid inputs and relevant
+edge cases.
+
+#### Player Authority
+
+Identify decisions that remain under player control.
+
+#### Application Conventions
+
+Describe application behavior that is not an official mechanic.
+
+#### Implementation References
+
+Record relevant source files after implementation.
+
+#### Verification Tests
+
+Record relevant automated test files or test groups.
+
+#### Open Questions
+
+Record unresolved sourcebook or implementation ambiguities.
+
+#### Acceptance Record
+
+Record owner acceptance or reference DEVELOPMENT_LOG.md.
+
+## 11. Randomness and Mechanical Transparency
+
+Automatic and manual dice resolution must use the same verified
+mechanical evaluation procedures.
+
+The random source determines rolled values.
+
+The mechanical resolver determines their meaning.
+
+Keep these responsibilities separate.
+
+Record relevant information where applicable:
+
+- Dice expression.
+- Individual die results.
+- Base values.
+- Modifiers.
+- Critical roll behavior.
+- Final mechanical result.
+- Difficulty Value or opposing result.
+- Source mechanic identifier.
+- Automatic or manual input origin.
+
+Deterministic random sources must be available for automated tests.
+
+Manual input must be validated against the applicable dice range.
+
+Do not silently reroll inconvenient results.
+
+Do not allow presentation components to reinterpret authoritative
+mechanical results independently.
+
+## 12. Narrative Interpretation and Player Agency
+
+Mechanical outcomes and narrative outcomes are distinct.
+
+A mechanical result may provide:
+
+- Success.
+- Failure.
+- A generated prompt.
+- A complication.
+- A triggered consequence.
+- Another sourcebook-defined result.
+
+The player determines how applicable results are interpreted
+within the campaign.
+
+Preserve the original mechanical result when the player chooses
+a different narrative interpretation.
+
+Where appropriate, record:
+
+- Original result.
+- Player interpretation.
+- Acceptance or rejection.
+- Applied campaign changes.
+
+Do not automatically convert every generated suggestion into
+persistent campaign facts.
+
+Do not silently modify previously accepted campaign information.
+
+## 13. Content Pack Provenance
+
+Content pack definitions must identify their provenance.
+
+Recommended metadata:
+
+- Stable content pack identifier.
+- Content pack name.
+- Content pack version.
+- Schema version.
+- Applicable ruleset.
+- Source references.
+- Content origin.
+- Applicable permissions or license information.
+- Dependencies where required.
+
+Distinguish between:
+
+- Official sourcebook-derived content.
+- Original application content.
+- User-authored content.
+- Approved third-party content.
+
+A source citation does not itself grant permission to redistribute
+copyrighted content.
+
+Keep private sourcebook files and extracted sourcebook dumps
+outside version control.
+
+Do not assume that a complete official random table may be
+distributed merely because it is implemented as JSON.
+
+Where distribution permissions are uncertain, use original or
+synthetic fixtures and defer distribution decisions.
+
+The content loading architecture must support user-provided
+content without requiring private sourcebook files to be committed.
+
+## 14. Deferred Rules
+
+The following systems are not approved for v0.1.0 implementation:
+
+- Full character creation.
+- Full character progression.
+- Complete Role Ability systems.
+- Inventory and equipment management.
+- Economy and banking.
+- Fixer and Gig Manager.
+- Shops and Night Markets.
+- Ripperdoc services.
+- Housing and lifestyle systems.
+- Black Chrome mechanics.
+- Netrunning.
+- Quick and Dirty Netrunning.
+- FNF interoperability.
+
+Quick and Dirty Combat is deliberately excluded rather than
+scheduled as a future Solo Companion combat module.
+
+Tactical combat remains the responsibility of FNF.
+
+## 15. House Rule Registry
+
+No house rules are approved for the initial release at the time
+of this document's creation.
+
+Campaign-specific modifications must not become global
+application behavior without explicit owner approval.
+
+Use the following record format for future approved house rules:
+
+| Field | Value |
+| --- | --- |
+| House Rule ID | HR-[number] |
+| Name | |
+| Original mechanic | |
+| Source reference | |
+| Modified procedure | |
+| Reason | |
+| Affected modules | |
+| Activation behavior | |
+| Owner approval | |
+| Implementation status | |
+
+The application is not required to implement a generalized house
+rule engine in v0.1.0.
+
+## 16. Initial Rules Verification Tasks
+
+During Phase 0 architectural planning:
+
+- Confirm both primary sourcebook files exist.
+- Confirm private sourcebooks remain ignored by Git.
+- Inspect title and publication information.
+- Identify available editions or revisions.
+- Determine printed and PDF page numbering conventions.
+- Confirm that relevant text and tables can be inspected.
+- Establish a practical sourcebook consultation workflow.
+- Identify relevant sections for future implementation phases.
+
+Do not attempt to implement or exhaustively verify every gameplay
+mechanic during Phase 0.
+
+Detailed mechanical verification occurs immediately before the
+relevant implementation batch.
+
+## 17. Rules Reference Maintenance
+
+Update this document when:
+
+- A mechanic is verified.
+- A mechanical interpretation is approved.
+- An official optional procedure is adopted.
+- A house rule is approved.
+- A relevant sourcebook revision changes.
+- A mechanical implementation is accepted.
+- An unresolved rules question is discovered.
+
+Keep detailed records proportional to implementation complexity.
+
+Related mechanics may share a detailed verification record when
+their source references and behavior remain unambiguous.
+
+Do not duplicate large portions of sourcebook text.
+
+Maintain traceability between rules references, implementation
+behavior, automated tests and owner acceptance.
