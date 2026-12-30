@@ -1026,3 +1026,21 @@ Campaign commands, queries, revision protection, event
 recording and workspace selection are application policies.
 
 No official Cyberpunk RED gameplay mechanics were modified.
+
+## Participant Management Conventions
+
+Participant classifications (protagonist, crew-member, companion)
+and statuses (active, inactive, retired) are application conventions.
+
+These statuses do not represent Cyberpunk RED health, death,
+combat conditions or official mechanical classifications.
+
+Participant role text does not implement Role Abilities.
+
+## Chapter Management Conventions
+
+Chapter statuses, numeric positions, deterministic ordering
+and reversible status transitions are application conventions.
+
+Chapter completion does not automatically advance campaign
+progress or associated narrative entities.

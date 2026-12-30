@@ -558,3 +558,29 @@ Implementation reference:
 `docs/phase-1/CAMPAIGN_MANAGEMENT_UI.md`
 
 Next batch: Phase 1.6 — Campaign Participants.
+
+## Latest Accepted Checkpoint — Phase 1.6
+
+Campaign Participants completed and accepted.
+
+- Database version: 3.
+- Tests: 1,130 across 63 files.
+- Next batch: Phase 1.7 Chapters.
+- Continue using terminal heredocs and guarded Python patches.
+- Export substantial inspection output and failure logs to /tmp.
+- Do not commit without owner authorization.
+
+Reference: docs/phase-1/CAMPAIGN_PARTICIPANTS.md.
+
+## Latest Accepted Checkpoint — Phase 1.7
+
+Campaign Chapters completed and accepted.
+
+- Database version: 4.
+- Tests: 1,217 across 68 files.
+- Next batch: Phase 1.8 Missions.
+- Continue using terminal heredocs and guarded Python patches.
+- Export substantial inspection output and failure logs to /tmp.
+- Do not commit without owner authorization.
+
+Reference: docs/phase-1/CAMPAIGN_CHAPTERS.md.

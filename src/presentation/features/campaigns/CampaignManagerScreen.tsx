@@ -36,6 +36,9 @@ import { CampaignCard } from './CampaignCard';
 import { CampaignForm } from './CampaignForm';
 import { useCampaignWorkspace } from './workspace/use-campaign-workspace';
 
+import { ParticipantRoster } from './participants/ParticipantRoster';
+import { ChapterRoster } from './chapters/ChapterRoster';
+
 import './campaigns.css';
 
 type EditorState =
@@ -58,6 +61,10 @@ export function CampaignManagerScreen() {
   const [sort, setSort] = useState<CampaignSortOption>('updated-descending');
 
   const [editor, setEditor] = useState<EditorState>(null);
+  const [rosterCampaign, setRosterCampaign] = useState<Campaign | null>(null);
+  const [rosterBusy, setRosterBusy] = useState(false);
+  const [chapterCampaign, setChapterCampaign] = useState<Campaign | null>(null);
+  const [chapterBusy, setChapterBusy] = useState(false);
   const [pending, setPending] = useState<PendingTransition | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -70,7 +77,8 @@ export function CampaignManagerScreen() {
   });
 
   const campaigns = filtered.ok ? filtered.value : [];
-  const disabled = workspace.busy || workspace.loading;
+  const disabled =
+    workspace.busy || workspace.loading || rosterBusy || chapterBusy;
 
   async function selectCampaign(campaign: Campaign) {
     setError(null);
@@ -338,6 +346,8 @@ export function CampaignManagerScreen() {
               disabled={disabled}
               onSelect={() => void selectCampaign(campaign)}
               onEdit={() => setEditor({ mode: 'edit', campaign })}
+              onParticipants={() => setRosterCampaign(campaign)}
+              onChapters={() => setChapterCampaign(campaign)}
               onTransition={(type, label) =>
                 setPending({ campaign, type, label })
               }
@@ -345,6 +355,44 @@ export function CampaignManagerScreen() {
           ))}
         </div>
       )}
+
+      <Dialog
+        open={rosterCampaign !== null}
+        title={
+          rosterCampaign
+            ? `Participants: ${rosterCampaign.name}`
+            : 'Participants'
+        }
+        onClose={() => {
+          if (!rosterBusy) setRosterCampaign(null);
+        }}
+      >
+        {rosterCampaign && (
+          <ParticipantRoster
+            key={rosterCampaign.id}
+            campaign={rosterCampaign}
+            onBusyChange={setRosterBusy}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={chapterCampaign !== null}
+        title={
+          chapterCampaign ? `Chapters: ${chapterCampaign.name}` : 'Chapters'
+        }
+        onClose={() => {
+          if (!chapterBusy) setChapterCampaign(null);
+        }}
+      >
+        {chapterCampaign && (
+          <ChapterRoster
+            key={chapterCampaign.id}
+            campaign={chapterCampaign}
+            onBusyChange={setChapterBusy}
+          />
+        )}
+      </Dialog>
 
       <Dialog
         open={editor !== null}

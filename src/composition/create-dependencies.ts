@@ -20,6 +20,12 @@ import { createCampaignServices } from '@application/campaign/create-campaign-se
 
 import { DexieWorkspaceSelectionRepository } from '@infrastructure/persistence/repositories/dexie-workspace-selection-repository';
 
+import { DexieParticipantRepository } from '@infrastructure/persistence/repositories/dexie-participant-repository';
+import { DexieChapterRepository } from '@infrastructure/persistence/repositories/dexie-chapter-repository';
+
+import { createParticipantServices } from '@application/campaign/participants/create-participant-services';
+import { createChapterServices } from '@application/campaign/chapters/create-chapter-services';
+
 export function createDependencies(databaseName?: string) {
   const clock = new SystemClock();
   const ids = new UuidGenerator();
@@ -31,6 +37,9 @@ export function createDependencies(databaseName?: string) {
   const transaction = new DexieTransaction(database);
 
   const campaigns = new DexieCampaignRepository(database);
+
+  const participants = new DexieParticipantRepository(database);
+  const chapters = new DexieChapterRepository(database);
 
   const campaignEvents = new DexieCampaignEventRepository(database);
 
@@ -56,7 +65,30 @@ export function createDependencies(databaseName?: string) {
     workspaceSelection,
   });
 
+  const participantServices = createParticipantServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    participants,
+    campaignEvents,
+    eventFactory,
+  });
+  const chapterServices = createChapterServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    chapters,
+    campaignEvents,
+    eventFactory,
+  });
+
   return {
+    participants,
+    participantServices,
+    chapters,
+    chapterServices,
     workspaceSelection,
     campaignServices,
     clock,

@@ -77,19 +77,21 @@ function createFixture() {
 }
 
 describe('Campaign database migration', () => {
-  it('declares database version two', () => {
-    expect(DATABASE_VERSION).toBe(2);
+  it('declares database version three', () => {
+    expect(DATABASE_VERSION).toBe(4);
   });
 
   it('creates all required tables in a fresh database', async () => {
     const database = await openCurrentDatabase();
 
-    expect(database.verno).toBe(2);
+    expect(database.verno).toBe(4);
 
     expect(database.tables.map((table) => table.name).sort()).toEqual([
       'campaignEvents',
       'campaigns',
+      'chapters',
       'metadata',
+      'participants',
     ]);
   });
 
@@ -102,7 +104,7 @@ describe('Campaign database migration', () => {
 
     const database = await openCurrentDatabase();
 
-    expect(database.verno).toBe(2);
+    expect(database.verno).toBe(4);
     expect(await database.campaigns.count()).toBe(0);
   });
 
@@ -210,7 +212,7 @@ describe('Campaign database migration', () => {
 
     expect(await reopened.campaigns.get(campaign.id)).toEqual(campaign);
 
-    expect(reopened.verno).toBe(2);
+    expect(reopened.verno).toBe(4);
   });
 
   it('supports querying campaigns by indexed status', async () => {
@@ -225,7 +227,7 @@ describe('Campaign database migration', () => {
     ).toEqual([campaign]);
   });
 
-  it('does not recreate records when reopening version two', async () => {
+  it('does not recreate records when reopening version three', async () => {
     const database = await openCurrentDatabase();
 
     await database.campaigns.add(createFixture());

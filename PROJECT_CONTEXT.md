@@ -1128,3 +1128,29 @@ Implementation reference:
 `docs/phase-1/CAMPAIGN_MANAGEMENT_UI.md`
 
 Next batch: Phase 1.6 — Campaign Participants.
+
+## Phase 1.6 Acceptance
+
+Campaign participants are implemented and accepted.
+
+Database version: 3.
+Verification baseline: 1,130 tests across 63 files.
+
+Participant records are campaign-scoped, revisioned and managed
+through the Campaign Manager roster dialog. Archived campaigns
+remain readable but reject participant mutations.
+
+See docs/phase-1/CAMPAIGN_PARTICIPANTS.md for implementation
+details and known limitations.
+
+## Phase 1.7 Acceptance
+
+Campaign chapters are implemented and accepted.
+
+Database version: 4.
+Verification baseline: 1,217 tests across 68 files.
+
+Chapters are optional, campaign-scoped, revisioned and explicitly
+ordered. Narrative status changes remain under player control.
+
+See docs/phase-1/CAMPAIGN_CHAPTERS.md.

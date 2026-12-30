@@ -1308,3 +1308,36 @@ Implementation reference:
 `docs/phase-1/CAMPAIGN_MANAGEMENT_UI.md`
 
 Next batch: Phase 1.6 — Campaign Participants.
+
+## Phase 1.6 — Campaign Participants
+
+Accepted after full automated verification and owner manual
+acceptance.
+
+- Database migrated additively from version 2 to version 3.
+- Participant domain, repositories, commands, queries and events.
+- Transactional participant mutations and revision checks.
+- Campaign Manager participant roster and editing.
+- Archived campaign read-only protection.
+- 107 additional automated tests.
+- Final baseline: 1,130 tests across 63 files.
+- All ten manual acceptance checks passed.
+
+No Git commit authorized at this checkpoint.
+
+## Phase 1.7 — Chapters
+
+Accepted after full automated verification and owner manual
+acceptance.
+
+- Additive database migration from version 3 to version 4.
+- Chapter domain, repositories, commands, queries and events.
+- Transactional mutations and revision checks.
+- Canonical chapter identifiers in event payloads.
+- Campaign Manager chapter management interface.
+- Explicit ordering and reversible status transitions.
+- 87 additional automated tests.
+- Final baseline: 1,217 tests across 68 files.
+- All ten manual acceptance checks passed.
+
+No Git commit authorized at this checkpoint.

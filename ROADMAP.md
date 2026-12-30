@@ -1052,3 +1052,17 @@ Implementation reference:
 `docs/phase-1/CAMPAIGN_MANAGEMENT_UI.md`
 
 Next batch: Phase 1.6 — Campaign Participants.
+
+## Phase 1.6 Acceptance
+
+- Phase 1.6 Campaign Participants: accepted.
+- Domain, persistence, application and presentation completed.
+- Automated verification and manual browser acceptance passed.
+- Next: Phase 1.7 Chapters.
+
+## Phase 1.7 Acceptance
+
+- Phase 1.7 Chapters: accepted.
+- Domain, persistence, application and presentation completed.
+- Automated verification and manual browser acceptance passed.
+- Next: Phase 1.8 Missions.
