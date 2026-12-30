@@ -971,3 +971,49 @@ approval of the relevant requirements and implementation batch.
 
 Known technical limitations and outstanding sourcebook
 verification remain documented and are not waived by acceptance.
+
+## Phase 1.1 Campaign Rules Boundary
+
+Campaign entity schemas, lifecycle states, narrative ordering,
+workspace selection and persistence behavior are classified
+as APPLICATION_CONVENTION.
+
+Relevant narrative guidance is recorded in:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
+
+No gameplay mechanics are implemented by Phase 1.1.
+
+Previously outstanding sourcebook verification remains
+outstanding.
+
+## Phase 1.2 Campaign Domain Conventions
+
+Classification: APPLICATION_CONVENTION
+
+Implemented conventions:
+
+- Campaign descriptive field validation.
+- Authored, emergent and hybrid approaches.
+- Explicit campaign lifecycle transitions.
+- Archive and restoration policies.
+- Entity revision and timestamp handling.
+
+These conventions organize solo campaign records.
+
+They do not modify official Cyberpunk RED gameplay
+mechanics or automatically resolve narrative outcomes.
+
+Implementation contract:
+
+    docs/phase-1/CAMPAIGN_DOMAIN.md
+
+## Phase 1.3 Campaign Persistence Implementation
+
+Classification: APPLICATION_CONVENTION.
+
+Campaign persistence, revision conflict protection,
+database migration and transactional storage are
+application infrastructure conventions.
+
+No official gameplay mechanics are modified.

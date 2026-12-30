@@ -1007,3 +1007,55 @@ approval of the relevant requirements and implementation batch.
 
 Known technical limitations and outstanding sourcebook
 verification remain documented and are not waived by acceptance.
+
+## Phase 1.1 Campaign Architecture Specification
+
+The proposed campaign data model and integrity requirements
+are documented in:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
+
+The specification covers campaign ownership, narrative
+organization, lifecycle management, workspace selection,
+persistence and migration requirements.
+
+Status: Accepted by the owner.
+
+## Phase 1.2 Campaign Domain Implementation
+
+Status: Accepted by the owner.
+
+Implementation contract:
+
+    docs/phase-1/CAMPAIGN_DOMAIN.md
+
+The campaign domain now provides typed entity contracts,
+validation, creation, editing, lifecycle transitions,
+archiving and restoration.
+
+All operations preserve domain independence and use
+caller-supplied identifiers and timestamps.
+
+Persistent campaign storage, repository conflict
+detection and workspace selection remain outstanding.
+
+Database schema version remains 1.
+
+## Phase 1.3 Campaign Persistence Implementation
+
+Status: Implemented, pending final acceptance.
+
+Implementation contract:
+
+    docs/phase-1/CAMPAIGN_PERSISTENCE.md
+
+Database version 2 introduces persistent campaigns.
+
+Campaign repository operations and optimistic revision
+protection are implemented.
+
+Production transaction integration supports atomic
+campaign and event writes.
+
+Application services and workspace selection remain
+outstanding.

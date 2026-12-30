@@ -26,7 +26,7 @@ to implement every listed feature immediately.
 
 Current version: 0.1.0-dev.0
 Current phase: Phase 1
-Current milestone: Phase 1.1 - Requirements Planning
+Current milestone: Phase 1.3 - Campaign Persistence
 
 | Phase | Description | Status |
 | --- | --- | --- |
@@ -915,3 +915,80 @@ approval of the relevant requirements and implementation batch.
 
 Known technical limitations and outstanding sourcebook
 verification remain documented and are not waived by acceptance.
+
+## Phase 1.1 Requirements Specification
+
+Detailed proposed requirements:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
+
+The approved thirteen-batch implementation sequence remains
+unchanged.
+
+Permanent campaign deletion is deferred until appropriate
+dependency handling and backup safeguards exist.
+
+The owner has approved this scope amendment.
+
+## Phase 1.2 Implementation Checkpoint
+
+Status: Functional implementation complete.
+
+Checkpoints A, B and C are accepted by the owner.
+
+Checkpoint D covers final domain verification,
+documentation and milestone acceptance.
+
+Owner-confirmed test baseline: 731 passing tests.
+
+Phase 1.3 remains unauthorized until Phase 1.2
+receives final acceptance and explicit authorization
+for campaign persistence.
+
+## Phase 1.2 Acceptance and Phase 1.3 Authorization
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 1.2 Campaign Domain is accepted.
+
+Accepted verification baseline:
+
+- 731 passing tests across 44 test files.
+- 51 passing architecture tests.
+- Full verification and whitespace checks passed.
+- Database schema version 1.
+
+Phase 1.3 Campaign Persistence is authorized.
+
+Authorized scope:
+
+- Campaign persistence schema and repository port.
+- Database version 2 migration.
+- Dexie campaign repository.
+- Persistent revision conflict detection.
+- Composition integration and persistence tests.
+
+Existing database records must be preserved.
+
+Permanent deletion remains deferred.
+
+Phase 1.4 and subsequent milestones require separate
+authorization.
+
+No additional Git commit is authorized.
+
+This entry supersedes earlier conflicting milestone
+and authorization statements.
+
+## Phase 1.3 Campaign Persistence Implementation
+
+Status: Functional implementation complete.
+
+Checkpoints A through D passed automated verification.
+
+Checkpoint E covers identifier integrity, browser
+acceptance, documentation and final verification.
+
+Phase 1.4 remains unauthorized until final acceptance.

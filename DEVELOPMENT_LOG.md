@@ -1100,3 +1100,146 @@ No application source changes were required for acceptance.
 The final documentation checkpoint commit is authorized.
 Its execution and resulting commit identifier remain to be
 confirmed by the owner.
+
+## Phase 1.1 Requirements Planning
+
+Date: 2026-12-30
+
+Confirmed foundation checkpoint: 1f107ad.
+
+The owner-supplied repository inspection confirmed that HEAD
+and origin/main referenced the foundation checkpoint.
+
+The working tree was clean apart from expected ignored
+directories.
+
+Database schema version 1 and the accepted dependency
+baseline remain unchanged.
+
+The accepted foundation baseline is 564 passing tests
+across 40 test files.
+
+The detailed Phase 1 specification is recorded in:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
+
+Proposed decisions include:
+
+- Seven principal campaign entities.
+- Optional chapters and standalone missions.
+- Independent sessions and narrative lifecycles.
+- Persistent workspace selection.
+- Explicit campaign ownership validation.
+- Incremental database migrations.
+- Revision conflict detection.
+- Deferred permanent campaign deletion.
+
+Status: Pending owner acceptance.
+
+No Phase 1 source-code implementation has started.
+
+## Phase 1.1 Acceptance
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+The owner accepted the campaign requirements and data model
+and confirmed applicable Phase 1.1 verification.
+
+The permanent campaign deletion scope amendment is approved.
+
+The thirteen-batch implementation sequence remains unchanged.
+
+The owner authorized Phase 1.2 Campaign Domain implementation.
+
+The accepted foundation baseline remains 564 tests across
+40 test files.
+
+Database schema version remains 1.
+
+No additional Git commit is authorized.
+
+## Phase 1.2 Campaign Domain Implementation
+
+Date: 2026-12-30
+
+Owner-confirmed checkpoint results:
+
+- A: 613 passing tests.
+- B: 671 passing tests.
+- C: 731 passing tests.
+
+Added 167 campaign-specific tests relative to the
+accepted Phase 0 baseline.
+
+Implemented six campaign domain source modules and
+four campaign test modules.
+
+Resolved TS2375 in the validation test fixture by
+narrowing its return type to the draft lifecycle state.
+
+Strict optional-property handling and the discriminated
+campaign lifecycle union remain intact.
+
+No new dependencies or database migrations introduced.
+
+Checkpoint D is pending final acceptance.
+
+## Phase 1.2 Acceptance and Phase 1.3 Authorization
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 1.2 Campaign Domain is accepted.
+
+Accepted verification baseline:
+
+- 731 passing tests across 44 test files.
+- 51 passing architecture tests.
+- Full verification and whitespace checks passed.
+- Database schema version 1.
+
+Phase 1.3 Campaign Persistence is authorized.
+
+Authorized scope:
+
+- Campaign persistence schema and repository port.
+- Database version 2 migration.
+- Dexie campaign repository.
+- Persistent revision conflict detection.
+- Composition integration and persistence tests.
+
+Existing database records must be preserved.
+
+Permanent deletion remains deferred.
+
+Phase 1.4 and subsequent milestones require separate
+authorization.
+
+No additional Git commit is authorized.
+
+This entry supersedes earlier conflicting milestone
+and authorization statements.
+
+## Phase 1.3 Campaign Persistence Implementation
+
+Checkpoint results:
+
+- A: 794 passing tests.
+- B: 806 passing tests.
+- C: 845 passing tests.
+- D: 858 passing tests.
+
+Updated the legacy database table assertion for version 2.
+
+Resolved strict discriminated union fixture typing
+without weakening production types.
+
+Implemented additive migration, repository operations,
+concurrent revision protection and transaction integration.
+
+Checkpoint E remains pending final acceptance.
+
+No new dependencies introduced.

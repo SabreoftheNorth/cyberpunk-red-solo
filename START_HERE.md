@@ -6,11 +6,12 @@ Last updated: 2026-12-30
 
 Application version: 0.1.0-dev.0
 
-Current milestone: Phase 1.1 - Campaign Requirements and Data Model.
+Current milestone: Phase 1.3 - Campaign Persistence.
 
 All nine Phase 0.4 implementation batches are accepted.
 
-Phase 1 implementation has not started.
+Phase 1.1 requirements are accepted.
+Phase 1.2 domain implementation is authorized.
 
 ## 2. Project Purpose
 
@@ -304,7 +305,11 @@ Phase 1 must support:
 - Campaign archiving and controlled deletion.
 
 The thirteen-batch implementation sequence is approved.
-The precise data model requires Phase 1.1 owner approval.
+The campaign requirements and data model are accepted.
+
+Detailed proposed requirements:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
 
 Do not start dice, Oracle, procedural generation, combat,
 Netrunning or economic systems during Phase 1.
@@ -376,3 +381,113 @@ approval of the relevant requirements and implementation batch.
 
 Known technical limitations and outstanding sourcebook
 verification remain documented and are not waived by acceptance.
+
+## Phase 1.1 Acceptance and Phase 1.2 Authorization
+
+Date: 2026-12-30
+
+Phase 1.1 is accepted.
+
+The authoritative detailed campaign requirements are in:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
+
+Permanent campaign deletion is deferred under the approved
+scope amendment.
+
+Current authorized implementation:
+
+    Phase 1.2 - Campaign Domain
+
+Scope:
+
+- Campaign types and constants.
+- Campaign validation.
+- Campaign creation and editing.
+- Campaign lifecycle transitions.
+- Campaign archive and restore behavior.
+- Domain unit tests.
+
+Database migrations, application services, UI implementation
+and subsequent Phase 1 batches are not authorized yet.
+
+No additional Git commit is authorized.
+
+This entry supersedes earlier conflicting milestone and
+authorization statements.
+
+## Phase 1.2 Final Acceptance Handoff
+
+Current checkpoint: D - Final Verification and Acceptance.
+
+Checkpoints A, B and C are accepted.
+
+Owner-confirmed baseline: 731 passing tests.
+
+Campaign implementation contract:
+
+    docs/phase-1/CAMPAIGN_DOMAIN.md
+
+Campaign requirements:
+
+    docs/phase-1/CAMPAIGN_REQUIREMENTS.md
+
+Next proposed milestone:
+
+    Phase 1.3 - Campaign Persistence
+
+Do not begin Phase 1.3 without explicit owner approval.
+
+No additional Git commit is authorized.
+
+## Phase 1.2 Acceptance and Phase 1.3 Authorization
+
+Date: 2026-12-30
+
+Owner confirmation: Weak Kingsley.
+
+Phase 1.2 Campaign Domain is accepted.
+
+Accepted verification baseline:
+
+- 731 passing tests across 44 test files.
+- 51 passing architecture tests.
+- Full verification and whitespace checks passed.
+- Database schema version 1.
+
+Phase 1.3 Campaign Persistence is authorized.
+
+Authorized scope:
+
+- Campaign persistence schema and repository port.
+- Database version 2 migration.
+- Dexie campaign repository.
+- Persistent revision conflict detection.
+- Composition integration and persistence tests.
+
+Existing database records must be preserved.
+
+Permanent deletion remains deferred.
+
+Phase 1.4 and subsequent milestones require separate
+authorization.
+
+No additional Git commit is authorized.
+
+This entry supersedes earlier conflicting milestone
+and authorization statements.
+
+## Phase 1.3 Campaign Persistence Implementation
+
+Current checkpoint: E - Final Verification and Acceptance.
+
+Implementation contract:
+
+    docs/phase-1/CAMPAIGN_PERSISTENCE.md
+
+Database version: 2.
+
+Checkpoints A through D passed automated verification.
+
+Complete final regression checks and browser acceptance
+before requesting Phase 1.4 authorization.

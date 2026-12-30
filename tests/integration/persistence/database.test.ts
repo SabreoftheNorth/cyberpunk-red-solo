@@ -44,6 +44,7 @@ describe('Database lifecycle', () => {
 
     expect(database.tables.map((table) => table.name).sort()).toEqual([
       'campaignEvents',
+      'campaigns',
       'metadata',
     ]);
   });

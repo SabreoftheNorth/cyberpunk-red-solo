@@ -12,6 +12,8 @@ import { SoloDatabase } from '@infrastructure/persistence/database/solo-database
 
 import { DexieTransaction } from '@infrastructure/persistence/database/dexie-transaction';
 
+import { DexieCampaignRepository } from '@infrastructure/persistence/repositories/dexie-campaign-repository';
+
 import { DexieCampaignEventRepository } from '@infrastructure/persistence/repositories/dexie-campaign-event-repository';
 
 export function createDependencies(databaseName?: string) {
@@ -23,6 +25,8 @@ export function createDependencies(databaseName?: string) {
   const database = new SoloDatabase(databaseName);
 
   const transaction = new DexieTransaction(database);
+
+  const campaigns = new DexieCampaignRepository(database);
 
   const campaignEvents = new DexieCampaignEventRepository(database);
 
@@ -42,6 +46,7 @@ export function createDependencies(databaseName?: string) {
     random,
     database,
     transaction,
+    campaigns,
     campaignEvents,
     executionContexts,
     eventFactory,

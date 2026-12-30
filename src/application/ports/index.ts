@@ -3,3 +3,4 @@ export * from './id-generator.port';
 export * from './random-source.port';
 export * from './transaction.port';
 export * from './campaign-event-repository.port';
+export * from './campaign-repository.port';
