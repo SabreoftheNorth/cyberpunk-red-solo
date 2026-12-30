@@ -1,0 +1,82 @@
+:root {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --color-void: #101215;
+  --color-surface: #191c21;
+  --color-elevated: #22262c;
+  --color-hover: #2b3037;
+
+  /* Borders */
+  --color-border: #34383e;
+  --color-border-strong: #555b64;
+
+  /* Typography */
+  --color-text: #e7e5e1;
+  --color-text-secondary: #a5a9af;
+  --color-text-muted: #9298a1;
+
+  /* Identity */
+  --color-accent: #d94a4a;
+  --color-accent-hover: #ed6262;
+  --color-accent-soft: #382124;
+  --color-on-accent: #101215;
+
+  /* Semantic colors */
+  --color-success: #8daf9d;
+  --color-success-soft: #20332b;
+
+  --color-warning: #d5aa61;
+  --color-warning-soft: #382e20;
+
+  --color-danger: #f08080;
+  --color-danger-soft: #392326;
+
+  --color-info: #91b5d1;
+  --color-info-soft: #22313d;
+
+  --color-focus: #d5aa61;
+
+  /* Typography */
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --font-mono:
+    'JetBrains Mono', 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Geometry */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  --control-height-sm: 32px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+
+  /* Elevation */
+  --shadow-overlay: 0 16px 48px rgb(0 0 0 / 45%);
+
+  /* Motion */
+  --duration-fast: 100ms;
+  --duration-normal: 180ms;
+
+  --ease-standard: ease-out;
+}

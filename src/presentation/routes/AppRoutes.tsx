@@ -1,0 +1,47 @@
+import { Route, Routes } from 'react-router-dom';
+
+import { WorkspaceLayout } from '@presentation/layouts/WorkspaceLayout';
+
+import { OverviewScreen } from '@presentation/features/overview/OverviewScreen';
+
+import { CampaignManagerScreen } from '@presentation/features/campaigns/CampaignManagerScreen';
+
+import { SettingsScreen } from '@presentation/features/system/SettingsScreen';
+
+import { PlannedModuleScreen } from '@presentation/features/system/PlannedModuleScreen';
+
+import { NotFoundScreen } from '@presentation/features/system/NotFoundScreen';
+
+import { DesignSystemShowcase } from '@presentation/features/design-system/DesignSystemShowcase';
+
+import { MODULES } from './module-registry';
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<WorkspaceLayout />}>
+        <Route index element={<OverviewScreen />} />
+
+        <Route path="/campaigns" element={<CampaignManagerScreen />} />
+
+        <Route path="/settings" element={<SettingsScreen />} />
+
+        {MODULES.filter(
+          (module) => module.status === 'planned' && module.id !== 'campaigns',
+        ).map((module) => (
+          <Route
+            key={module.id}
+            path={module.path}
+            element={<PlannedModuleScreen module={module} />}
+          />
+        ))}
+
+        {import.meta.env.DEV && (
+          <Route path="/design-system" element={<DesignSystemShowcase />} />
+        )}
+
+        <Route path="*" element={<NotFoundScreen />} />
+      </Route>
+    </Routes>
+  );
+}
