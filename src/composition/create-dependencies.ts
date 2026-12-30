@@ -22,9 +22,15 @@ import { DexieWorkspaceSelectionRepository } from '@infrastructure/persistence/r
 
 import { DexieParticipantRepository } from '@infrastructure/persistence/repositories/dexie-participant-repository';
 import { DexieChapterRepository } from '@infrastructure/persistence/repositories/dexie-chapter-repository';
+import { DexieMissionRepository } from '@infrastructure/persistence/repositories/dexie-mission-repository';
+import { DexieObjectiveRepository } from '@infrastructure/persistence/repositories/dexie-objective-repository';
+import { DexieSceneRepository } from '@infrastructure/persistence/repositories/dexie-scene-repository';
 
 import { createParticipantServices } from '@application/campaign/participants/create-participant-services';
 import { createChapterServices } from '@application/campaign/chapters/create-chapter-services';
+import { createMissionServices } from '@application/campaign/missions/create-mission-services';
+import { createObjectiveServices } from '@application/campaign/objectives/create-objective-services';
+import { createSceneServices } from '@application/campaign/scenes/create-scene-services';
 
 export function createDependencies(databaseName?: string) {
   const clock = new SystemClock();
@@ -40,6 +46,9 @@ export function createDependencies(databaseName?: string) {
 
   const participants = new DexieParticipantRepository(database);
   const chapters = new DexieChapterRepository(database);
+  const missions = new DexieMissionRepository(database);
+  const objectives = new DexieObjectiveRepository(database);
+  const scenes = new DexieSceneRepository(database);
 
   const campaignEvents = new DexieCampaignEventRepository(database);
 
@@ -84,11 +93,47 @@ export function createDependencies(databaseName?: string) {
     eventFactory,
   });
 
+  const missionServices = createMissionServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    missions,
+    campaignEvents,
+    eventFactory,
+  });
+
+  const objectiveServices = createObjectiveServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    objectives,
+    campaignEvents,
+    eventFactory,
+  });
+
+  const sceneServices = createSceneServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    scenes,
+    campaignEvents,
+    eventFactory,
+  });
+
   return {
     participants,
     participantServices,
     chapters,
     chapterServices,
+    missions,
+    missionServices,
+    objectives,
+    objectiveServices,
+    scenes,
+    sceneServices,
     workspaceSelection,
     campaignServices,
     clock,

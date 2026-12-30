@@ -1044,3 +1044,31 @@ and reversible status transitions are application conventions.
 
 Chapter completion does not automatically advance campaign
 progress or associated narrative entities.
+
+### Phase 1.8 — Missions acceptance (2026-12-31)
+
+Phase 1.8 is accepted. Mission domain, persistence, application
+services and management UI are implemented and verified.
+
+Baseline: 1386 passing tests across 73 files, database version 5.
+All ten owner manual acceptance checks passed.
+
+Mission lifecycle and organization are application conventions.
+Procedural mission generation remains deferred to Phase 4.
+
+Reference: `docs/phase-1/CAMPAIGN_MISSIONS.md`.
+
+Next: Phase 1.9 — Objectives.
+
+## Phase 1.9 - Objective management
+
+Objective records, required/optional classification, ordering,
+status transitions and persistence are application conventions.
+Objective completion does not automatically advance missions
+or campaigns. Narrative decisions remain player-controlled.
+
+### Scene management classification
+
+Phase 1.10 scene lifecycle, ordering, location text and
+mission associations are application conventions.
+They do not introduce or replace official Cyberpunk RED rules.

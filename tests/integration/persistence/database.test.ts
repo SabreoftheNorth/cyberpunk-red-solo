@@ -47,7 +47,10 @@ describe('Database lifecycle', () => {
       'campaigns',
       'chapters',
       'metadata',
+      'missions',
+      'objectives',
       'participants',
+      'scenes',
     ]);
   });
 

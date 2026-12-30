@@ -55,7 +55,7 @@ async function openCurrent() {
 }
 
 describe('Participant database migration', () => {
-  it('upgrades version two to version three', async () => {
+  it('upgrades version two to the current database version', async () => {
     const legacy = await openLegacy();
 
     expect(legacy.verno).toBe(2);
@@ -64,7 +64,7 @@ describe('Participant database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(4);
+    expect(current.verno).toBe(7);
     expect(await current.participants.count()).toBe(0);
   });
 

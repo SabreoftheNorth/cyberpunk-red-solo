@@ -38,6 +38,9 @@ import { useCampaignWorkspace } from './workspace/use-campaign-workspace';
 
 import { ParticipantRoster } from './participants/ParticipantRoster';
 import { ChapterRoster } from './chapters/ChapterRoster';
+import { MissionRoster } from './missions/MissionRoster';
+import { SceneRoster } from './scenes/SceneRoster';
+import { ObjectiveRoster } from './objectives/ObjectiveRoster';
 
 import './campaigns.css';
 
@@ -64,7 +67,15 @@ export function CampaignManagerScreen() {
   const [rosterCampaign, setRosterCampaign] = useState<Campaign | null>(null);
   const [rosterBusy, setRosterBusy] = useState(false);
   const [chapterCampaign, setChapterCampaign] = useState<Campaign | null>(null);
+  const [missionCampaign, setMissionCampaign] = useState<Campaign | null>(null);
+  const [sceneCampaign, setSceneCampaign] = useState<Campaign | null>(null);
+  const [objectiveCampaign, setObjectiveCampaign] = useState<Campaign | null>(
+    null,
+  );
   const [chapterBusy, setChapterBusy] = useState(false);
+  const [missionBusy, setMissionBusy] = useState(false);
+  const [sceneBusy, setSceneBusy] = useState(false);
+  const [objectiveBusy, setObjectiveBusy] = useState(false);
   const [pending, setPending] = useState<PendingTransition | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -78,7 +89,13 @@ export function CampaignManagerScreen() {
 
   const campaigns = filtered.ok ? filtered.value : [];
   const disabled =
-    workspace.busy || workspace.loading || rosterBusy || chapterBusy;
+    workspace.busy ||
+    workspace.loading ||
+    rosterBusy ||
+    chapterBusy ||
+    missionBusy ||
+    sceneBusy ||
+    objectiveBusy;
 
   async function selectCampaign(campaign: Campaign) {
     setError(null);
@@ -348,6 +365,9 @@ export function CampaignManagerScreen() {
               onEdit={() => setEditor({ mode: 'edit', campaign })}
               onParticipants={() => setRosterCampaign(campaign)}
               onChapters={() => setChapterCampaign(campaign)}
+              onMissions={() => setMissionCampaign(campaign)}
+              onScenes={() => setSceneCampaign(campaign)}
+              onObjectives={() => setObjectiveCampaign(campaign)}
               onTransition={(type, label) =>
                 setPending({ campaign, type, label })
               }
@@ -390,6 +410,60 @@ export function CampaignManagerScreen() {
             key={chapterCampaign.id}
             campaign={chapterCampaign}
             onBusyChange={setChapterBusy}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={missionCampaign !== null}
+        title={
+          missionCampaign ? `Missions: ${missionCampaign.name}` : 'Missions'
+        }
+        onClose={() => {
+          if (!missionBusy) setMissionCampaign(null);
+        }}
+      >
+        {missionCampaign && (
+          <MissionRoster
+            key={missionCampaign.id}
+            campaign={missionCampaign}
+            onBusyChange={setMissionBusy}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={sceneCampaign !== null}
+        title={sceneCampaign ? `Scenes: ${sceneCampaign.name}` : 'Scenes'}
+        onClose={() => {
+          if (!sceneBusy) setSceneCampaign(null);
+        }}
+      >
+        {sceneCampaign && (
+          <SceneRoster
+            key={sceneCampaign.id}
+            campaign={sceneCampaign}
+            onBusyChange={setSceneBusy}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={objectiveCampaign !== null}
+        title={
+          objectiveCampaign
+            ? `Objectives: ${objectiveCampaign.name}`
+            : 'Objectives'
+        }
+        onClose={() => {
+          if (!objectiveBusy) setObjectiveCampaign(null);
+        }}
+      >
+        {objectiveCampaign && (
+          <ObjectiveRoster
+            key={objectiveCampaign.id}
+            campaign={objectiveCampaign}
+            onBusyChange={setObjectiveBusy}
           />
         )}
       </Dialog>

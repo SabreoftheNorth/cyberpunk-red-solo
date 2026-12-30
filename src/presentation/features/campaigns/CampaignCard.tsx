@@ -14,6 +14,9 @@ interface CampaignCardProps {
   readonly onEdit: () => void;
   readonly onParticipants: () => void;
   readonly onChapters: () => void;
+  readonly onMissions: () => void;
+  readonly onScenes: () => void;
+  readonly onObjectives: () => void;
   readonly onTransition: (
     type: CampaignLifecycleCommand['type'],
     label: string,
@@ -28,6 +31,9 @@ export function CampaignCard({
   onEdit,
   onParticipants,
   onChapters,
+  onMissions,
+  onScenes,
+  onObjectives,
   onTransition,
 }: CampaignCardProps) {
   const archived = campaign.status === 'archived';
@@ -82,6 +88,15 @@ export function CampaignCard({
 
           <Button disabled={disabled} onClick={onChapters}>
             Chapters
+          </Button>
+          <Button disabled={disabled} onClick={onMissions}>
+            Missions
+          </Button>
+          <Button disabled={disabled} onClick={onScenes}>
+            Scenes
+          </Button>
+          <Button disabled={disabled} onClick={onObjectives}>
+            Objectives
           </Button>
 
           {!archived && (

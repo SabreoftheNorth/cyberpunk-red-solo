@@ -1154,3 +1154,34 @@ Chapters are optional, campaign-scoped, revisioned and explicitly
 ordered. Narrative status changes remain under player control.
 
 See docs/phase-1/CAMPAIGN_CHAPTERS.md.
+
+### Phase 1.8 — Missions acceptance (2026-12-31)
+
+Phase 1.8 is accepted. Mission domain, persistence, application
+services and management UI are implemented and verified.
+
+Baseline: 1386 passing tests across 73 files, database version 5.
+All ten owner manual acceptance checks passed.
+
+Mission lifecycle and organization are application conventions.
+Procedural mission generation remains deferred to Phase 4.
+
+Reference: `docs/phase-1/CAMPAIGN_MISSIONS.md`.
+
+Next: Phase 1.9 — Objectives.
+
+## Phase 1.9 - Objectives acceptance
+
+Accepted on 2026-12-31.
+Database version 6. All 1514 tests across 78 files passed.
+Owner manual acceptance completed successfully.
+See docs/phase-1/CAMPAIGN_OBJECTIVES.md.
+
+Next batch: Phase 1.10 - Scenes.
+
+### Scene management baseline
+
+Phase 1.10 accepted. Scenes support optional mission assignment,
+optional location, explicit ordering and reversible lifecycle
+transitions. Scene resolution does not automatically advance
+missions. Database schema version 7 is the current baseline.

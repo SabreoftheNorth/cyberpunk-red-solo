@@ -8,3 +8,9 @@ export * from './workspace-selection-repository.port';
 export * from './participant-repository.port';
 
 export * from './chapter-repository.port';
+
+export * from './mission-repository.port';
+
+export * from './objective-repository.port';
+
+export * from './scene-repository.port';

@@ -1341,3 +1341,38 @@ acceptance.
 - All ten manual acceptance checks passed.
 
 No Git commit authorized at this checkpoint.
+
+### Phase 1.8 — Missions acceptance (2026-12-31)
+
+Phase 1.8 is accepted. Mission domain, persistence, application
+services and management UI are implemented and verified.
+
+Baseline: 1386 passing tests across 73 files, database version 5.
+All ten owner manual acceptance checks passed.
+
+Mission lifecycle and organization are application conventions.
+Procedural mission generation remains deferred to Phase 4.
+
+Reference: `docs/phase-1/CAMPAIGN_MISSIONS.md`.
+
+Next: Phase 1.9 — Objectives.
+
+## Phase 1.9 - Objectives acceptance
+
+Accepted on 2026-12-31.
+Database version 6. All 1514 tests across 78 files passed.
+Owner manual acceptance completed successfully.
+See docs/phase-1/CAMPAIGN_OBJECTIVES.md.
+
+Next batch: Phase 1.10 - Scenes.
+
+## 2026-12-31 - Phase 1.10 accepted
+
+- Scene domain and persistence: 84 new tests.
+- Scene application services: 30 new tests.
+- Scene presentation and integration: 19 new tests.
+- Full verification: 1647 tests across 83 files.
+- Production build: 510 ms.
+- Manual acceptance: 11/11, owner confirmed.
+- Database schema: version 7.
+- Next batch: Phase 1.11 Sessions.

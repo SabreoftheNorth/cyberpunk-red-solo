@@ -4,6 +4,9 @@ import type { Table } from 'dexie';
 
 import type { Campaign } from '@domain/campaign';
 import type { Chapter, ChapterId } from '@domain/narrative/chapters';
+import type { Mission, MissionId } from '@domain/narrative/missions';
+import type { Objective, ObjectiveId } from '@domain/narrative/objectives';
+import type { Scene, SceneId } from '@domain/narrative/scenes';
 import type {
   CampaignParticipant,
   ParticipantId,
@@ -21,6 +24,9 @@ import { registerVersion1 } from '../migrations/version-1';
 import { registerVersion2 } from '../migrations/version-2';
 import { registerVersion3 } from '../migrations/version-3';
 import { registerVersion4 } from '../migrations/version-4';
+import { registerVersion5 } from '../migrations/version-5';
+import { registerVersion6 } from '../migrations/version-6';
+import { registerVersion7 } from '../migrations/version-7';
 
 import { DATABASE_NAME } from './database-config';
 
@@ -33,6 +39,9 @@ export class SoloDatabase extends Dexie {
 
   declare participants: Table<CampaignParticipant, ParticipantId>;
   declare chapters: Table<Chapter, ChapterId>;
+  declare missions: Table<Mission, MissionId>;
+  declare objectives: Table<Objective, ObjectiveId>;
+  declare scenes: Table<Scene, SceneId>;
 
   constructor(name = DATABASE_NAME) {
     super(name);
@@ -41,5 +50,8 @@ export class SoloDatabase extends Dexie {
     registerVersion2(this);
     registerVersion3(this);
     registerVersion4(this);
+    registerVersion5(this);
+    registerVersion6(this);
+    registerVersion7(this);
   }
 }
