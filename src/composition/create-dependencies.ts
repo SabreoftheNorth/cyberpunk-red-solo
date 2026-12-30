@@ -16,6 +16,10 @@ import { DexieCampaignRepository } from '@infrastructure/persistence/repositorie
 
 import { DexieCampaignEventRepository } from '@infrastructure/persistence/repositories/dexie-campaign-event-repository';
 
+import { createCampaignServices } from '@application/campaign/create-campaign-services';
+
+import { DexieWorkspaceSelectionRepository } from '@infrastructure/persistence/repositories/dexie-workspace-selection-repository';
+
 export function createDependencies(databaseName?: string) {
   const clock = new SystemClock();
   const ids = new UuidGenerator();
@@ -40,7 +44,21 @@ export function createDependencies(databaseName?: string) {
     ids,
   });
 
+  const workspaceSelection = new DexieWorkspaceSelectionRepository(database);
+
+  const campaignServices = createCampaignServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    campaignEvents,
+    eventFactory,
+    workspaceSelection,
+  });
+
   return {
+    workspaceSelection,
+    campaignServices,
     clock,
     ids,
     random,

@@ -1,33 +1,44 @@
 import { FolderOpen } from 'lucide-react';
-
 import { useNavigate } from 'react-router-dom';
 
 import {
+  Badge,
   Button,
   Panel,
   SectionHeading,
   StatusIndicator,
 } from '@presentation/components/ui/index';
 
-import { EmptyState } from '@presentation/components/feedback/EmptyState';
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from '@presentation/components/feedback/index';
 
-const CONTEXT_ITEMS = [
-  {
-    label: 'Campaign',
-    description: 'No active campaign',
-  },
-  {
-    label: 'Mission',
-    description: 'No active mission',
-  },
-  {
-    label: 'Session',
-    description: 'No active session',
-  },
-] as const;
+import { useCampaignWorkspace } from '@presentation/features/campaigns/workspace/use-campaign-workspace';
 
 export function OverviewScreen() {
   const navigate = useNavigate();
+  const workspace = useCampaignWorkspace();
+  const campaign = workspace.selectedCampaign;
+
+  const contextItems = [
+    {
+      label: 'Campaign',
+      value: campaign?.name ?? '—',
+      description: campaign?.status ?? 'No campaign selected',
+    },
+    {
+      label: 'Mission',
+      value: '—',
+      description: 'No active mission',
+    },
+    {
+      label: 'Session',
+      value: '—',
+      description: 'No active session',
+    },
+  ];
 
   return (
     <div className="workspace-page">
@@ -38,12 +49,17 @@ export function OverviewScreen() {
       />
 
       <div className="workspace-context-grid">
-        {CONTEXT_ITEMS.map((item) => (
+        {contextItems.map((item) => (
           <Panel key={item.label}>
             <div className="workspace-context-card">
               <span className="ui-eyebrow">{item.label}</span>
 
-              <strong className="workspace-context-card__value">—</strong>
+              <strong
+                className="workspace-context-card__value"
+                style={{ overflowWrap: 'anywhere' }}
+              >
+                {item.value}
+              </strong>
 
               <span className="workspace-muted">{item.description}</span>
             </div>
@@ -52,16 +68,68 @@ export function OverviewScreen() {
       </div>
 
       <Panel accent>
-        <EmptyState
-          title="No active campaign"
-          description="Create or select a campaign to begin your journey."
-          icon={<FolderOpen size={28} />}
-          action={
-            <Button variant="primary" onClick={() => navigate('/campaigns')}>
+        {workspace.loading ? (
+          <LoadingState title="Loading campaign workspace" />
+        ) : workspace.selectionError ? (
+          <div className="workspace-stack">
+            <ErrorState
+              title="Campaign selection unavailable"
+              description={workspace.selectionError.message}
+              onRetry={() => void workspace.refresh()}
+            />
+
+            <Button onClick={() => navigate('/campaigns')}>
               Campaign manager
             </Button>
-          }
-        />
+          </div>
+        ) : campaign ? (
+          <div className="workspace-stack">
+            <span className="ui-eyebrow">Selected campaign</span>
+
+            <h2 style={{ overflowWrap: 'anywhere' }}>{campaign.name}</h2>
+
+            <div className="campaign-card__metadata">
+              <Badge tone="accent">{campaign.approach}</Badge>
+              <Badge>{campaign.status}</Badge>
+            </div>
+
+            <p className="workspace-muted">
+              {[campaign.setting, campaign.settingYear]
+                .filter(Boolean)
+                .join(' / ') || 'Setting not specified'}
+            </p>
+
+            {campaign.startingLocation && (
+              <p>Starting location: {campaign.startingLocation}</p>
+            )}
+
+            <p
+              style={{
+                whiteSpace: 'pre-wrap',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {campaign.description || 'No campaign description.'}
+            </p>
+
+            <div>
+              <Button variant="primary" onClick={() => navigate('/campaigns')}>
+                Manage campaign
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <EmptyState
+            title="No active campaign"
+            description="Create or select a campaign to begin your journey."
+            icon={<FolderOpen size={28} />}
+            action={
+              <Button variant="primary" onClick={() => navigate('/campaigns')}>
+                Campaign manager
+              </Button>
+            }
+          />
+        )}
       </Panel>
 
       <Panel heading="Workspace status">
@@ -69,6 +137,15 @@ export function OverviewScreen() {
           <StatusIndicator label="Local database initialized" tone="success" />
 
           <StatusIndicator label="Offline-first workspace" tone="success" />
+
+          {campaign ? (
+            <StatusIndicator
+              label={`Campaign selected: ${campaign.status}`}
+              tone="success"
+            />
+          ) : (
+            <StatusIndicator label="No campaign selected" />
+          )}
 
           <StatusIndicator label="No active session" />
         </div>

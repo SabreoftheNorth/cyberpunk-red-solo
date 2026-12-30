@@ -149,7 +149,7 @@ export const MODULES = [
     description: 'Create, select and manage local campaigns.',
     group: 'system',
     icon: FolderOpen,
-    status: 'planned',
+    status: 'available',
     targetPhase: 1,
     requiresCampaign: false,
   },

@@ -12,6 +12,8 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AppRoutes } from '@presentation/routes/AppRoutes';
 
+import { TestCampaignWorkspaceProvider } from '../../../fixtures/campaign-workspace-fixtures';
+
 import { MODULES } from '@presentation/routes/module-registry';
 
 import { useWorkspaceStore } from '@presentation/stores/workspace-store';
@@ -19,7 +21,9 @@ import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 function renderWorkspace(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
+      <TestCampaignWorkspaceProvider>
+        <AppRoutes />
+      </TestCampaignWorkspaceProvider>
     </MemoryRouter>,
   );
 }
@@ -283,7 +287,7 @@ describe('Application shell', () => {
 
 describe('Planned modules', () => {
   const plannedModules = MODULES.filter(
-    (module) => module.status === 'planned' && module.id !== 'campaigns',
+    (module) => module.status === 'planned',
   );
 
   it.each(plannedModules)('provides a dedicated $label workspace', (module) => {

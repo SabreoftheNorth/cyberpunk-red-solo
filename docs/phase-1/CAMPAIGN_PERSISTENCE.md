@@ -4,7 +4,7 @@
 
 Milestone: Phase 1.3 - Campaign Persistence
 
-Status: Implemented, pending final acceptance.
+Status: Accepted by owner.
 
 ## 2. Architecture
 

@@ -1017,3 +1017,12 @@ database migration and transactional storage are
 application infrastructure conventions.
 
 No official gameplay mechanics are modified.
+
+## Phase 1.4 Campaign Application Services Implementation
+
+Classification: APPLICATION_CONVENTION.
+
+Campaign commands, queries, revision protection, event
+recording and workspace selection are application policies.
+
+No official Cyberpunk RED gameplay mechanics were modified.

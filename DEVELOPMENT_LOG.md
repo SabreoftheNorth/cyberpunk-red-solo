@@ -1243,3 +1243,68 @@ concurrent revision protection and transaction integration.
 Checkpoint E remains pending final acceptance.
 
 No new dependencies introduced.
+
+## Phase 1.3 Acceptance and Phase 1.4 Authorization
+
+Phase 1.3 Campaign Persistence is formally accepted
+by the owner.
+
+Final verification:
+
+- 860 passing tests across 48 test files.
+- Type checking, linting, build and formatting passed.
+- Git whitespace validation passed.
+- Database logical version 2.
+- All seven manual browser acceptance checks completed.
+
+Phase 1.4 Campaign Application Services is authorized.
+
+Campaign domain operations, repository contracts and
+transactional integrity must be preserved.
+
+Permanent deletion remains deferred.
+
+No Git commit has been authorized.
+
+## Phase 1.4 Campaign Application Services Implementation
+
+Phase 1.4 implementation checkpoints:
+
+- A: Application contracts - 860 tests, 48 files.
+- B: Creation and editing - 898 tests, 50 files.
+- C: Lifecycle services - 918 tests, 51 files.
+- D: Campaign queries - 958 tests, 53 files.
+- E: Workspace selection - 990 tests, 55 files.
+- F: Composition integration - 1000 tests, 56 files.
+- G: Final verification and acceptance pending.
+
+140 tests added across eight new test files.
+
+No new dependencies, database migrations or Git commits.
+
+## Phase 1.4 Acceptance and Phase 1.5 Authorization
+
+Phase 1.4 accepted by the owner.
+
+Final verification:
+- 1000 passing tests across 56 test files.
+- All seven manual regression checks passed.
+- Database version remains 2.
+- No new dependencies or Git commits.
+
+Phase 1.5 Campaign Management UI is authorized.
+
+## Phase 1.5 Acceptance
+
+Phase 1.5 (Campaign Management UI) is accepted.
+
+Campaign creation, editing, lifecycle management, library filtering,
+persistent selection, and shell integration are operational.
+
+Verification: 1023 passing tests across 58 files.
+Full verification and owner browser acceptance passed.
+
+Implementation reference:
+`docs/phase-1/CAMPAIGN_MANAGEMENT_UI.md`
+
+Next batch: Phase 1.6 — Campaign Participants.

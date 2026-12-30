@@ -10,6 +10,8 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AppRoutes } from '@presentation/routes/AppRoutes';
 
+import { TestCampaignWorkspaceProvider } from '../../fixtures/campaign-workspace-fixtures';
+
 import { MODULES } from '@presentation/routes/module-registry';
 
 import { useWorkspaceStore } from '@presentation/stores/workspace-store';
@@ -41,7 +43,9 @@ describe('Workspace landmark integration', () => {
   it.each(MODULES)('provides unique page landmarks for $label', (module) => {
     render(
       <MemoryRouter initialEntries={[module.path]}>
-        <AppRoutes />
+        <TestCampaignWorkspaceProvider>
+          <AppRoutes />
+        </TestCampaignWorkspaceProvider>
       </MemoryRouter>,
     );
 

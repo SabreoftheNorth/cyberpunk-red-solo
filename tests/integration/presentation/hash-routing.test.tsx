@@ -2,6 +2,8 @@
 
 import '@testing-library/jest-dom/vitest';
 
+import { TestCampaignWorkspaceProvider } from '../../fixtures/campaign-workspace-fixtures';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -41,7 +43,11 @@ afterEach(() => {
 
 describe('Production hash routing', () => {
   it('renders the root workspace', () => {
-    render(<App />);
+    render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -54,7 +60,11 @@ describe('Production hash routing', () => {
   it('supports direct module URLs', () => {
     window.history.replaceState(null, '', '/#/missions');
 
-    render(<App />);
+    render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -67,7 +77,11 @@ describe('Production hash routing', () => {
   it('updates the URL when navigating', async () => {
     const user = userEvent.setup();
 
-    render(<App />);
+    render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     const sidebar = within(
       screen.getByRole('complementary', {
@@ -87,11 +101,19 @@ describe('Production hash routing', () => {
   it('preserves a route across remounting', () => {
     window.history.replaceState(null, '', '/#/journal');
 
-    const first = render(<App />);
+    const first = render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     first.unmount();
 
-    render(<App />);
+    render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -104,7 +126,11 @@ describe('Production hash routing', () => {
   it('handles unknown hash routes', () => {
     window.history.replaceState(null, '', '/#/unknown-workspace');
 
-    render(<App />);
+    render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -119,7 +145,11 @@ describe('Production hash routing', () => {
 
     window.history.replaceState(null, '', '/#/unknown-workspace');
 
-    render(<App />);
+    render(
+      <TestCampaignWorkspaceProvider>
+        <App />
+      </TestCampaignWorkspaceProvider>,
+    );
 
     await user.click(
       screen.getByRole('button', {

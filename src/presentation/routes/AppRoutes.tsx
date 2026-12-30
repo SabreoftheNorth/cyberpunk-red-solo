@@ -26,15 +26,15 @@ export function AppRoutes() {
 
         <Route path="/settings" element={<SettingsScreen />} />
 
-        {MODULES.filter(
-          (module) => module.status === 'planned' && module.id !== 'campaigns',
-        ).map((module) => (
-          <Route
-            key={module.id}
-            path={module.path}
-            element={<PlannedModuleScreen module={module} />}
-          />
-        ))}
+        {MODULES.filter((module) => module.status === 'planned').map(
+          (module) => (
+            <Route
+              key={module.id}
+              path={module.path}
+              element={<PlannedModuleScreen module={module} />}
+            />
+          ),
+        )}
 
         {import.meta.env.DEV && (
           <Route path="/design-system" element={<DesignSystemShowcase />} />

@@ -2,6 +2,8 @@
 
 import '@testing-library/jest-dom/vitest';
 
+import { TestCampaignWorkspaceProvider } from '../../../fixtures/campaign-workspace-fixtures';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -80,7 +82,9 @@ afterEach(() => {
 function renderWorkspace() {
   render(
     <MemoryRouter>
-      <AppRoutes />
+      <TestCampaignWorkspaceProvider>
+        <AppRoutes />
+      </TestCampaignWorkspaceProvider>
     </MemoryRouter>,
   );
 }

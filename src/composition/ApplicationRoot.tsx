@@ -1,3 +1,7 @@
+import { ApplicationProvider } from '@presentation/providers/ApplicationProvider';
+
+import { CampaignWorkspaceProvider } from '@presentation/features/campaigns/workspace/CampaignWorkspaceProvider';
+
 import { App } from '@presentation/app/App';
 
 import { Panel } from '@presentation/components/ui/Panel';
@@ -55,5 +59,11 @@ export function ApplicationRoot() {
     );
   }
 
-  return <App />;
+  return (
+    <ApplicationProvider dependencies={dependencies}>
+      <CampaignWorkspaceProvider>
+        <App />
+      </CampaignWorkspaceProvider>
+    </ApplicationProvider>
+  );
 }

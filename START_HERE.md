@@ -491,3 +491,70 @@ Checkpoints A through D passed automated verification.
 
 Complete final regression checks and browser acceptance
 before requesting Phase 1.4 authorization.
+
+## Phase 1.3 Acceptance and Phase 1.4 Authorization
+
+Phase 1.3 Campaign Persistence is formally accepted
+by the owner.
+
+Final verification:
+
+- 860 passing tests across 48 test files.
+- Type checking, linting, build and formatting passed.
+- Git whitespace validation passed.
+- Database logical version 2.
+- All seven manual browser acceptance checks completed.
+
+Phase 1.4 Campaign Application Services is authorized.
+
+Campaign domain operations, repository contracts and
+transactional integrity must be preserved.
+
+Permanent deletion remains deferred.
+
+No Git commit has been authorized.
+
+## Phase 1.4 Campaign Application Services Implementation
+
+Current checkpoint: Phase 1.4 Checkpoint G.
+
+Latest verified baseline: 1000 passing tests across
+56 test files.
+
+Database logical version: 2.
+
+Implementation reference:
+
+docs/phase-1/CAMPAIGN_APPLICATION_SERVICES.md
+
+Next authorized work: final Phase 1.4 verification.
+
+After owner acceptance and authorization, proceed to
+Phase 1.5 Campaign Management UI.
+
+## Phase 1.4 Acceptance and Phase 1.5 Authorization
+
+Phase 1.4 accepted by the owner.
+
+Final verification:
+- 1000 passing tests across 56 test files.
+- All seven manual regression checks passed.
+- Database version remains 2.
+- No new dependencies or Git commits.
+
+Phase 1.5 Campaign Management UI is authorized.
+
+## Phase 1.5 Acceptance
+
+Phase 1.5 (Campaign Management UI) is accepted.
+
+Campaign creation, editing, lifecycle management, library filtering,
+persistent selection, and shell integration are operational.
+
+Verification: 1023 passing tests across 58 files.
+Full verification and owner browser acceptance passed.
+
+Implementation reference:
+`docs/phase-1/CAMPAIGN_MANAGEMENT_UI.md`
+
+Next batch: Phase 1.6 — Campaign Participants.
