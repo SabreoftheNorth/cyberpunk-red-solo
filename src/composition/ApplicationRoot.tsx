@@ -19,8 +19,10 @@ import { useApplicationStartup } from './startup/use-application-startup';
 
 const dependencies = createDependencies();
 
-function initializeApplication() {
-  return openDatabase(dependencies.database);
+async function initializeApplication() {
+  const opened = await openDatabase(dependencies.database);
+  if (!opened.ok) return opened;
+  return dependencies.contentPersistence.restore();
 }
 
 export function ApplicationRoot() {

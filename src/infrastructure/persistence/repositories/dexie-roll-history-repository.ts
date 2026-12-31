@@ -1,3 +1,4 @@
+import { interpretationOf } from '@application/gameplay/roll-history';
 import { parseEntityId, parseTimestamp, parseCampaignId } from '@domain/shared';
 import type { CampaignId } from '@domain/shared';
 import { resolveDice } from '@domain/dice/index';
@@ -15,6 +16,9 @@ import {
 import { createApplicationError } from '@application/shared/application-error';
 import type { SoloDatabase } from '../database/solo-database';
 import { toPersistenceError } from '../database/persistence-error';
+import { resolveTable } from '@domain/tables/index';
+import type { TableResult } from '@domain/tables/index';
+import type { OpenQuestionResult } from '@application/oracle/open-question-service';
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (value !== null && typeof value === 'object')
@@ -27,6 +31,68 @@ function canonical(value: unknown): string {
       '}'
     );
   return JSON.stringify(value) ?? 'undefined';
+}
+// Validate a snapshot without depending on the currently imported library.
+function validTableSnapshot(r: TableResult): boolean {
+  const { count, sides, modifier } = r.table.expression;
+  const min = count + modifier;
+  const max = count * sides + modifier;
+  const entries = [r.entry];
+  const filler = (lo: number, hi: number, id: string) => ({
+    id,
+    min: lo,
+    max: hi,
+    text: 'Validation placeholder',
+  });
+  if (r.entry.min > min)
+    entries.push(
+      filler(
+        min,
+        r.entry.min - 1,
+        r.entry.id === 'validation-low'
+          ? 'validation-low-alt'
+          : 'validation-low',
+      ),
+    );
+  if (r.entry.max < max)
+    entries.push(
+      filler(
+        r.entry.max + 1,
+        max,
+        r.entry.id === 'validation-high'
+          ? 'validation-high-alt'
+          : 'validation-high',
+      ),
+    );
+  const resolved = resolveTable({ ...r.table, entries }, r.roll);
+  return resolved.ok && canonical(resolved.value) === canonical(r);
+}
+function validOpenSnapshot(r: OpenQuestionResult): boolean {
+  return (
+    typeof r.question === 'string' &&
+    r.question.trim() === r.question &&
+    r.question.length > 0 &&
+    r.question.length <= 10000 &&
+    typeof r.interpretation === 'string' &&
+    r.interpretation.length <= 10000 &&
+    Array.isArray(r.prompts) &&
+    r.prompts.length >= 1 &&
+    r.prompts.length <= 100 &&
+    r.prompts.every(
+      (p) =>
+        /^[a-z0-9][a-z0-9._-]{0,127}$/.test(p.packId) &&
+        typeof p.packId === 'string' &&
+        ['official', 'custom', 'homebrew'].includes(p.classification) &&
+        Array.isArray(p.attempts) &&
+        p.attempts.length >= 1 &&
+        p.attempts.length <= 100 &&
+        p.attempts.every(
+          (a: TableResult) =>
+            validTableSnapshot(a) &&
+            canonical(a.table) === canonical(p.attempts[0]?.table),
+        ),
+    )
+  );
 }
 export function validRollRecord(record: RollRecord): boolean {
   try {
@@ -41,6 +107,8 @@ export function validRollRecord(record: RollRecord): boolean {
     )
       return false;
     const r = record;
+    if (r.kind === 'table') return validTableSnapshot(r.result);
+    if (r.kind === 'open') return validOpenSnapshot(r.result);
     const resolved =
       r.kind === 'dice'
         ? resolveDice(r.result.expression, r.result.values, r.result.origin)
@@ -95,6 +163,22 @@ export class DexieRollHistoryRepository implements RollHistoryRepository {
         this.database.campaigns,
         this.database.rollHistory,
         async () => {
+          // Lost acknowledgements can arrive after a note edit or archival.
+          // A replay must never overwrite the stored record.
+          const existing = await this.database.rollHistory.get(copy.id);
+          if (existing) {
+            if (!validRollRecord(existing)) return invalid();
+            const { interpretation: _stored, ...original } = existing;
+            const { interpretation: _incoming, ...retry } = copy;
+            return canonical(original) === canonical(retry)
+              ? applicationSuccess(undefined)
+              : applicationFailure(
+                  createApplicationError(
+                    'CONFLICT',
+                    'Roll ID already belongs to a different result.',
+                  ),
+                );
+          }
           if (!(await this.writable(copy.campaignId))) return unavailable();
           await this.database.rollHistory.add(copy);
           return applicationSuccess(undefined);
@@ -106,7 +190,12 @@ export class DexieRollHistoryRepository implements RollHistoryRepository {
       );
     }
   }
-  async interpret(id: RollId, campaignId: CampaignId | null, text: string) {
+  async interpret(
+    id: RollId,
+    campaignId: CampaignId | null,
+    text: string,
+    expectedText = '',
+  ) {
     if (typeof text !== 'string' || text.length > 10000) return invalid();
     try {
       return await this.database.transaction(
@@ -122,6 +211,15 @@ export class DexieRollHistoryRepository implements RollHistoryRepository {
           )
             return unavailable();
           if (!validRollRecord(record)) return invalid();
+          const current = interpretationOf(record);
+          if (current === text) return applicationSuccess(undefined);
+          if (current !== expectedText)
+            return applicationFailure(
+              createApplicationError(
+                'CONFLICT',
+                'The saved interpretation changed. Review the latest text before saving again.',
+              ),
+            );
           await this.database.rollHistory.put({
             ...record,
             interpretation: text,

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { RollHistory, SelectionStatus } from './RollHistory';
+import { useRollWorkspace } from './use-roll-workspace';
+import type { CheckDraft as Draft } from './gameplay-session';
 import { useApplication } from '@presentation/providers/use-application';
-import { useCampaignWorkspace } from '@presentation/features/campaigns/workspace/use-campaign-workspace';
+
 import { Input, Select, Textarea } from '@presentation/components/forms';
 import { Button, Panel, SectionHeading } from '@presentation/components/ui';
 import { parseDiceExpression } from '@domain/dice/index';
@@ -8,26 +10,11 @@ import { ORACLE_PROBABILITIES } from '@domain/oracle/index';
 import type { OracleProbability } from '@domain/oracle/index';
 import type { CheckInput, CheckBreakdown } from '@domain/checks/index';
 import type { CheckDiceInput } from '@application/checks/check-service';
-import type {
-  RollPayload,
-  RollRecord,
-} from '@application/gameplay/roll-history';
+import type { RollPayload } from '@application/gameplay/roll-history';
 import type { ApplicationResult } from '@application/shared/application-result';
 import './gameplay.css';
 const options = (values: readonly string[]) =>
   values.map((value) => ({ value, label: value }));
-const initial = {
-  stat: '8',
-  skill: '6',
-  luckAvailable: '0',
-  luckSpent: '0',
-  modifiers: '',
-  complementary: false,
-  extraTime: false,
-  initial: '5',
-  additional: '5',
-};
-type Draft = typeof initial;
 function number(value: string) {
   return value.trim() ? Number(value) : NaN;
 }
@@ -50,15 +37,21 @@ function check(d: Draft): CheckInput {
       : [],
   };
 }
-function dice(d: Draft, manual: boolean): CheckDiceInput {
-  const n = number(d.initial);
-  return manual
-    ? {
-        mode: 'manual',
-        initial: n,
-        additional: n === 1 || n === 10 ? number(d.additional) : null,
-      }
-    : { mode: 'automatic' };
+function needsExtra(parsed: number) {
+  return parsed === 1 || parsed === 10;
+}
+function dice(d: Draft, manual: boolean, side: string): CheckDiceInput {
+  if (!manual) return { mode: 'automatic' };
+  const initial = number(d.initial);
+  if (!Number.isInteger(initial) || initial < 1 || initial > 10)
+    throw Error('Enter an initial d10 from 1 to 10 for ' + side + '.');
+  const additional = needsExtra(initial) ? number(d.additional) : null;
+  if (
+    additional !== null &&
+    (!Number.isInteger(additional) || additional < 1 || additional > 10)
+  )
+    throw Error('Enter an additional d10 from 1 to 10 for ' + side + '.');
+  return { mode: 'manual', initial, additional };
 }
 function CheckFields({
   title,
@@ -107,9 +100,11 @@ function CheckFields({
             min={1}
             max={10}
             value={draft.initial}
-            onChange={(e) => set({ ...draft, initial: e.target.value })}
+            onChange={(e) =>
+              set({ ...draft, initial: e.target.value, additional: '' })
+            }
           />
-          {['1', '10'].includes(draft.initial) && (
+          {needsExtra(number(draft.initial)) && (
             <Input
               label={`${title} additional d10`}
               type="number"
@@ -181,6 +176,30 @@ function Breakdown({ payload }: { payload: RollPayload }) {
           </div>
         </div>
       );
+    case 'table':
+      return (
+        <div className="roll-breakdown">
+          <strong>{payload.result.entry.text}</strong>
+          <span>
+            {payload.result.table.title} · {payload.result.roll.total}
+          </span>
+        </div>
+      );
+    case 'open':
+      return (
+        <div className="roll-breakdown">
+          <strong>{payload.result.question}</strong>
+          {payload.result.prompts.map((p, i) => (
+            <div key={i}>
+              {p.attempts.map((a, j) => (
+                <p key={j}>
+                  {a.table.title}: {a.entry.text} ({a.roll.total})
+                </p>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
     case 'closed':
       return (
         <div className="roll-breakdown">
@@ -194,44 +213,6 @@ function Breakdown({ payload }: { payload: RollPayload }) {
       );
   }
 }
-function Interpretation({
-  record,
-  save,
-}: {
-  record: RollRecord;
-  save: (text: string) => Promise<void>;
-}) {
-  const [text, setText] = useState(record.interpretation ?? '');
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
-  return (
-    <div>
-      <Textarea
-        label="Narrative interpretation"
-        value={text}
-        maxLength={10000}
-        onChange={(e) => setText(e.target.value)}
-        disabled={saving}
-      />
-      <Button
-        disabled={saving || text === (record.interpretation ?? '')}
-        onClick={() => {
-          setSaving(true);
-          setMessage('');
-          void save(text)
-            .then(() => setMessage('Saved.'))
-            .catch((e: unknown) =>
-              setMessage(e instanceof Error ? e.message : 'Save failed.'),
-            )
-            .finally(() => setSaving(false));
-        }}
-      >
-        Save interpretation
-      </Button>
-      <p role="status">{message}</p>
-    </div>
-  );
-}
 function summary(p: RollPayload) {
   switch (p.kind) {
     case 'dice':
@@ -240,133 +221,116 @@ function summary(p: RollPayload) {
       return `${p.result.succeeded ? 'Success' : 'Failure'}: ${p.result.check.total} vs DV ${p.result.dv}`;
     case 'opposed':
       return `${p.result.winner} wins: ${p.result.attacker.total} vs ${p.result.defender.total}`;
+    case 'table':
+      return `${p.result.table.title}: ${p.result.entry.text}`;
+    case 'open':
+      return p.result.question;
     case 'closed':
       return `${p.result.question} — ${p.result.outcome} (${p.result.roll})`;
   }
 }
 export function GameplayScreen({ oracle }: { oracle: boolean }) {
   const { gameplay } = useApplication();
-  const { selectedCampaign } = useCampaignWorkspace();
-  const [standalone, setStandalone] = useState(false);
-  const campaignId = standalone ? null : (selectedCampaign?.id ?? null);
-  const [mode, setMode] = useState('dv');
-  const [manual, setManual] = useState(false);
-  const [expression, setExpression] = useState('2d6');
-  const [values, setValues] = useState('3,4');
-  const [dv, setDV] = useState('15');
-  const [a, setA] = useState(initial);
-  const [d, setD] = useState(initial);
-  const [question, setQuestion] = useState('');
-  const [prob, setProb] = useState<OracleProbability>('50/50');
-  const [roll, setRoll] = useState('50');
-  const [history, setHistory] = useState<readonly RollRecord[]>([]);
-  const [latest, setLatest] = useState<RollPayload | null>(null);
-  const [pending, setPending] = useState<{
-    payload: RollPayload;
-    campaignId: typeof campaignId;
-  } | null>(null);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [refresh, setRefresh] = useState(0);
-  const lock = useRef(false);
-  useEffect(() => {
-    let active = true;
-    if (gameplay)
-      void gameplay.list(campaignId).then((r) => {
-        if (active) {
-          if (r.ok) setHistory(r.value);
-          else setError(r.error.message);
+  const workspace = useRollWorkspace(oracle ? 'closed' : 'dice');
+  const {
+    campaignId,
+    standalone,
+    setStandalone,
+    selectedCampaign,
+    update,
+    draft,
+  } = workspace;
+  const {
+    mode,
+    manual,
+    expression,
+    values,
+    dv,
+    character,
+    attacker,
+    defender: d,
+    question,
+    prob,
+    roll,
+    latest,
+    pending,
+    busy,
+    error,
+  } = draft;
+  const a = mode === 'dv' ? character : attacker;
+  if (workspace.blocked) return <SelectionStatus workspace={workspace} />;
+  function resolve() {
+    if (!gameplay) return;
+    workspace.resolve(
+      () => {
+        let payload: RollPayload;
+        function unwrap<T>(r: ApplicationResult<T>): T {
+          if (!r.ok) throw new Error(r.error.message);
+          return r.value;
         }
-      });
-    return () => {
-      active = false;
-    };
-  }, [gameplay, campaignId, refresh]);
-  async function resolve() {
-    if (!gameplay || lock.current || pending) return;
-    lock.current = true;
-    setBusy(true);
-    setError('');
-    try {
-      let payload: RollPayload;
-      function unwrap<T>(r: ApplicationResult<T>): T {
-        if (!r.ok) throw new Error(r.error.message);
-        return r.value;
-      }
-      if (oracle) {
-        const input = { question, probability: prob };
-        payload = {
-          kind: 'closed',
-          result: unwrap(
-            manual
-              ? gameplay.oracle.manual(input, number(roll))
-              : gameplay.oracle.roll(input),
-          ),
-        };
-      } else if (mode === 'dice') {
-        const parsed = parseDiceExpression(expression);
-        if (!parsed.ok) throw new Error(parsed.error.message);
-        payload = {
-          kind: 'dice',
-          result: unwrap(
-            manual
-              ? gameplay.dice.manual(
-                  parsed.value,
-                  values.split(',').map(number),
-                )
-              : gameplay.dice.roll(parsed.value),
-          ),
-        };
-      } else if (mode === 'dv') {
-        payload = {
-          kind: 'dv',
-          result: unwrap(
-            gameplay.checks.dv(check(a), number(dv), dice(a, manual)),
-          ),
-        };
-      } else {
-        payload = {
-          kind: 'opposed',
-          result: unwrap(
-            gameplay.checks.opposed(
-              check(a),
-              dice(a, manual),
-              check(d),
-              dice(d, manual),
+        if (oracle) {
+          const input = { question, probability: prob };
+          payload = {
+            kind: 'closed',
+            result: unwrap(
+              manual
+                ? gameplay.oracle.manual(input, number(roll))
+                : gameplay.oracle.roll(input),
             ),
-          ),
-        };
-      }
-      setLatest(payload);
-      setPending({ payload, campaignId });
-      const saved = await gameplay.record(payload, campaignId);
-      if (!saved.ok)
-        throw new Error('Roll resolved but not saved: ' + saved.error.message);
-      setPending(null);
-      setRefresh((v) => v + 1);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Resolution failed.');
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  }
-  async function retrySave() {
-    if (!gameplay || !pending || lock.current) return;
-    lock.current = true;
-    setBusy(true);
-    setError('');
-    try {
-      const saved = await gameplay.record(pending.payload, pending.campaignId);
-      if (!saved.ok) throw new Error(saved.error.message);
-      setPending(null);
-      setRefresh((v) => v + 1);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Save failed');
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
+          };
+        } else if (mode === 'dice') {
+          const parsed = parseDiceExpression(expression);
+          if (!parsed.ok) throw new Error(parsed.error.message);
+          payload = {
+            kind: 'dice',
+            result: unwrap(
+              manual
+                ? gameplay.dice.manual(
+                    parsed.value,
+                    values.split(',').map(number),
+                  )
+                : gameplay.dice.roll(parsed.value),
+            ),
+          };
+        } else if (mode === 'dv') {
+          payload = {
+            kind: 'dv',
+            result: unwrap(
+              gameplay.checks.dv(
+                check(a),
+                number(dv),
+                dice(a, manual, 'the character'),
+              ),
+            ),
+          };
+        } else {
+          payload = {
+            kind: 'opposed',
+            result: unwrap(
+              gameplay.checks.opposed(
+                check(a),
+                dice(a, manual, 'the attacker'),
+                check(d),
+                dice(d, manual, 'the defender'),
+              ),
+            ),
+          };
+        }
+        return payload;
+      },
+      () => {
+        if (oracle) return { roll: '' };
+        if (mode === 'dice') return { values: '' };
+        const clear = (draft: Draft) => ({
+          ...draft,
+          initial: '',
+          additional: '',
+        });
+        return mode === 'dv'
+          ? { character: clear(character) }
+          : { attacker: clear(attacker), defender: clear(d) };
+      },
+    );
   }
   return (
     <div className="gameplay-screen">
@@ -380,6 +344,16 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
       ) : (
         <>
           <Panel heading="Roll configuration">
+            <label>
+              <input
+                type="checkbox"
+                disabled={!selectedCampaign}
+                checked={!selectedCampaign || standalone}
+                onChange={(e) => setStandalone(e.target.checked)}
+              />{' '}
+              Standalone roll
+            </label>
+            <p>{campaignId ? selectedCampaign?.name : 'Standalone history'}</p>
             <fieldset
               disabled={busy || pending !== null}
               className="gameplay-fields"
@@ -387,19 +361,8 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
               <label>
                 <input
                   type="checkbox"
-                  checked={standalone}
-                  onChange={(e) => setStandalone(e.target.checked)}
-                />{' '}
-                Standalone roll
-              </label>
-              <p>
-                {campaignId ? selectedCampaign?.name : 'Standalone history'}
-              </p>
-              <label>
-                <input
-                  type="checkbox"
                   checked={manual}
-                  onChange={(e) => setManual(e.target.checked)}
+                  onChange={(e) => update({ manual: e.target.checked })}
                 />{' '}
                 Manual dice
               </label>
@@ -408,14 +371,14 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                   <Textarea
                     label="Question"
                     value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
+                    onChange={(e) => update({ question: e.target.value })}
                   />
                   <Select
                     label="Probability"
                     options={options(ORACLE_PROBABILITIES)}
                     value={prob}
                     onChange={(e) =>
-                      setProb(e.target.value as OracleProbability)
+                      update({ prob: e.target.value as OracleProbability })
                     }
                   />
                   {manual && (
@@ -423,7 +386,7 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                       label="d100 result"
                       type="number"
                       value={roll}
-                      onChange={(e) => setRoll(e.target.value)}
+                      onChange={(e) => update({ roll: e.target.value })}
                     />
                   )}
                 </>
@@ -437,20 +400,22 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                       { value: 'dice', label: 'Generic dice' },
                     ]}
                     value={mode}
-                    onChange={(e) => setMode(e.target.value)}
+                    onChange={(e) => update({ mode: e.target.value })}
                   />
                   {mode === 'dice' ? (
                     <>
                       <Input
                         label="Dice expression"
                         value={expression}
-                        onChange={(e) => setExpression(e.target.value)}
+                        onChange={(e) =>
+                          update({ expression: e.target.value, values: '' })
+                        }
                       />
                       {manual && (
                         <Input
                           label="Dice values (comma separated)"
                           value={values}
-                          onChange={(e) => setValues(e.target.value)}
+                          onChange={(e) => update({ values: e.target.value })}
                         />
                       )}
                     </>
@@ -459,7 +424,13 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                       <CheckFields
                         title={mode === 'dv' ? 'Character' : 'Attacker'}
                         draft={a}
-                        set={setA}
+                        set={(value) =>
+                          update(
+                            mode === 'dv'
+                              ? { character: value }
+                              : { attacker: value },
+                          )
+                        }
                         manual={manual}
                       />
                       {mode === 'dv' ? (
@@ -467,13 +438,13 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                           label="Difficulty value"
                           type="number"
                           value={dv}
-                          onChange={(e) => setDV(e.target.value)}
+                          onChange={(e) => update({ dv: e.target.value })}
                         />
                       ) : (
                         <CheckFields
                           title="Defender"
                           draft={d}
-                          set={setD}
+                          set={(defender) => update({ defender })}
                           manual={manual}
                         />
                       )}
@@ -485,17 +456,13 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                   )}
                 </>
               )}
-              <Button
-                variant="primary"
-                loading={busy}
-                onClick={() => void resolve()}
-              >
+              <Button variant="primary" loading={busy} onClick={resolve}>
                 Resolve roll
               </Button>
             </fieldset>
             {error && <p role="alert">{error}</p>}
             {pending && (
-              <Button loading={busy} onClick={() => void retrySave()}>
+              <Button loading={busy} onClick={workspace.retry}>
                 Retry saving original roll
               </Button>
             )}
@@ -510,33 +477,16 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
               <p>No roll yet.</p>
             )}
           </Panel>
-          <Panel heading="Roll history">
-            {history
-              .filter((r) =>
-                oracle ? r.kind === 'closed' : r.kind !== 'closed',
-              )
-              .map((r) => (
-                <details key={r.id}>
-                  <summary>
-                    {summary(r)} · {r.occurredAt}
-                  </summary>
-                  <Breakdown payload={r} />
-                  <Interpretation
-                    record={r}
-                    save={async (text) => {
-                      if (!gameplay) throw new Error('Gameplay unavailable.');
-                      const result = await gameplay.interpret(
-                        r.id,
-                        r.campaignId,
-                        text,
-                      );
-                      if (!result.ok) throw new Error(result.error.message);
-                      setRefresh((v) => v + 1);
-                    }}
-                  />
-                </details>
-              ))}
-          </Panel>
+          <RollHistory
+            workspace={workspace}
+            include={(r) =>
+              oracle
+                ? r.kind === 'closed'
+                : ['dv', 'dice', 'opposed'].includes(r.kind)
+            }
+            summary={summary}
+            render={(r) => <Breakdown payload={r} />}
+          />
         </>
       )}
     </div>

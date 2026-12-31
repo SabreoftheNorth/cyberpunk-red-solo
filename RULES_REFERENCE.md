@@ -26,7 +26,7 @@ Publisher: R. Talsorian Games
 
 Local reference:
 
-references/Cyberpunk RED Core Compressed.pdf
+references/Cyberpunk RED Core Rulebook.pdf
 
 Primary responsibilities:
 
@@ -42,8 +42,7 @@ Primary responsibilities:
 - Mission and adventure structure.
 - Beat Charts where applicable.
 
-The exact edition, revision and printing must be inspected and
-recorded before relevant mechanical implementation.
+Core Rulebook, 2020, second printing. See §8 for scoped page checks.
 
 ### SPM - Cyberpunk RED Single Player Mode
 
@@ -53,7 +52,7 @@ Publisher: R. Talsorian Games
 
 Local reference:
 
-references/Cyberpunk Red Singleplayer mode (Mike Pondsmith) (z-library.sk, 1lib.sk, z-lib.sk).pdf
+references/Cyberpunk RED Single Player Mode.pdf
 
 Primary responsibilities:
 
@@ -70,8 +69,7 @@ Primary responsibilities:
 - Solo Play Clocks.
 - Other applicable solo gameplay guidance.
 
-Verify the exact title, edition, revision and printed pagination
-from the document itself.
+Single Player Mode, 2025. See §8 for scoped page checks.
 
 ### BC - Black Chrome
 
@@ -291,13 +289,23 @@ Do not guess missing values.
 
 ## 8. Mechanical Verification Registry
 
-The following registry identifies planned verification work.
+Verified sections use one-based PDF positions checked separately from
+printed pages. Other procedures still require source review.
 
-All official mechanics are initially UNVERIFIED unless an actual
-sourcebook inspection has been completed and recorded.
-
-Source assignments below are preliminary lookup directions, not
-claims of completed mechanical verification.
+- CRB, Getting It Done, printed pp. 129–130 (PDF 130–131).
+  Strict DV, defender ties, one extra d10 added on a natural 10 or
+  subtracted on a natural 1, no chaining, bonuses and pre-roll Luck.
+  Rechecked the critical procedure for 3.5 B. Explicit physical entries,
+  clearing consumed dice and preserving drafts are application conventions.
+- SPM, Solo Play Core Tools, printed pp. 12–13 (PDF 13–14), and
+  Lists and Tables, printed p. 32 (PDF 33). Check Questions use checks,
+  Closed Questions a d100, Open Questions player-interpreted prompts.
+  The trio is optional guidance. List headings appear on printed
+  pp. 34–36 (PDF 35–37). See docs/phase-2 and docs/phase-3.
+- The owner reports 1d100 for the official trio. The 1d6 examples
+  are original demonstrations. Verify expressions, contents, ranges
+  and individual sources for the complete private library at 3.5 D.
+  No private entries are included here. No house rule was added.
 
 ### 8.1 Dice and Skill Checks
 
@@ -306,13 +314,13 @@ Target phase: Phase 2
 | ID | Mechanic | Candidate Source | Status |
 | --- | --- | --- | --- |
 | DICE-001 | General dice notation and resolution | CRB | UNVERIFIED |
-| DICE-002 | Applicable critical success behavior | CRB | UNVERIFIED |
-| DICE-003 | Applicable critical failure behavior | CRB | UNVERIFIED |
-| CHECK-001 | Standard Skill Checks | CRB | UNVERIFIED |
-| CHECK-002 | Difficulty Value resolution | CRB | UNVERIFIED |
-| CHECK-003 | Opposed Checks | CRB | UNVERIFIED |
-| CHECK-004 | Skill Check modifiers | CRB | UNVERIFIED |
-| CHECK-005 | Luck expenditure | CRB | UNVERIFIED |
+| DICE-002 | Applicable critical success behavior | CRB | ACCEPTED |
+| DICE-003 | Applicable critical failure behavior | CRB | ACCEPTED |
+| CHECK-001 | Standard Skill Checks | CRB | ACCEPTED |
+| CHECK-002 | Difficulty Value resolution | CRB | ACCEPTED |
+| CHECK-003 | Opposed Checks | CRB | ACCEPTED |
+| CHECK-004 | Skill Check modifiers | CRB | ACCEPTED |
+| CHECK-005 | Luck expenditure | CRB | ACCEPTED |
 | CHECK-006 | Applicable check restrictions | CRB | UNVERIFIED |
 
 Verification considerations:
@@ -336,15 +344,15 @@ Target phases: Phase 2 and Phase 3
 
 | ID | Mechanic | Candidate Source | Status |
 | --- | --- | --- | --- |
-| ORACLE-001 | Question classification | SPM | UNVERIFIED |
-| ORACLE-002 | Check Questions | SPM / CRB | UNVERIFIED |
-| ORACLE-003 | Closed Questions | SPM | UNVERIFIED |
-| ORACLE-004 | Probability categories | SPM | UNVERIFIED |
-| ORACLE-005 | Oracle dice resolution | SPM | UNVERIFIED |
-| ORACLE-006 | Oracle result categories | SPM | UNVERIFIED |
+| ORACLE-001 | Question classification | SPM | ACCEPTED |
+| ORACLE-002 | Check Questions | SPM / CRB | ACCEPTED |
+| ORACLE-003 | Closed Questions | SPM | ACCEPTED |
+| ORACLE-004 | Probability categories | SPM | ACCEPTED |
+| ORACLE-005 | Oracle dice resolution | SPM | ACCEPTED |
+| ORACLE-006 | Oracle result categories | SPM | ACCEPTED |
 | ORACLE-007 | Applicable Oracle modifiers | SPM | UNVERIFIED |
-| ORACLE-008 | Open Questions | SPM | UNVERIFIED |
-| ORACLE-009 | Interpretation of generated prompts | SPM | UNVERIFIED |
+| ORACLE-008 | Open Questions | SPM | VERIFIED |
+| ORACLE-009 | Interpretation of generated prompts | SPM | VERIFIED |
 
 Verification considerations:
 
@@ -370,7 +378,7 @@ Target phase: Phase 3
 | TABLE-001 | Sourcebook table resolution | SPM / CRB | UNVERIFIED |
 | TABLE-002 | Open Question random lists | SPM | UNVERIFIED |
 | TABLE-003 | Applicable multi-table procedures | SPM / CRB | UNVERIFIED |
-| TABLE-004 | Generated result interpretation | SPM | UNVERIFIED |
+| TABLE-004 | Generated result interpretation | SPM | VERIFIED |
 
 Verification considerations:
 
@@ -1099,7 +1107,7 @@ See `docs/phase-1/CAMPAIGN_WORKSPACE.md` and
 Next: Phase 2 — Dice, Skill Checks and Closed Questions Oracle.
 
 
-## Phase 2 Final Verification and Handoff
+## Historical Phase 2 verification and handoff
 
 Date: 2026-12-31
 
@@ -1111,10 +1119,20 @@ Phase 2 implementation and automated verification complete.
 
 Reference: docs/phase-2/PHASE_2_ACCEPTANCE.md
 
-Final owner acceptance pending.
-
-Next milestone: Phase 3 - Random Tables and Open Questions Oracle.
+Owner acceptance was pending at this checkpoint. The owner subsequently
+confirmed Phase 2 functional acceptance. See the current handoff below.
 
 This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
+
+## Current handoff · 2026-12-31 · Phase 3.5 B
+
+This status supersedes earlier milestone and authorization summaries.
+The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
+visually accepted. The prototype is the application-wide design reference.
+Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
+IndexedDB remains at v10. Production visual acceptance remains open.
+See [recovery and scope](docs/phase-3/RECOVERY.md) and
+[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
+No C1 work, startup policy change, schema change or Git commit is authorized.

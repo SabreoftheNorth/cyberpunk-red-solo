@@ -41,6 +41,8 @@ export default [
       'dist/**',
       'node_modules/**',
       'references/**',
+      // Accepted standalone design archive, including its inline browser bundle.
+      '.local-data/phase-3.5-a/**',
       'coverage/**',
       '.git/**',
     ],

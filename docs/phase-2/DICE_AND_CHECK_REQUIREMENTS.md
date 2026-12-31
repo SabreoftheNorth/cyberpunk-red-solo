@@ -1,5 +1,12 @@
 # Phase 2 requirements
 
+Phase 2 is functionally accepted. The milestone notes below describe
+the original scope and verification status at the time of writing.
+See [Phase 2 acceptance](PHASE_2_ACCEPTANCE.md) and RULES_REFERENCE.md
+for the subsequent handoff and verified page mappings.
+
+## Historical milestone notes
+
 Phase 2.1 approved by owner (Weak Kingsley).
 
 Sources: CRB 2020 second printing, printed pp. 129–130; SPM printed pp. 12–13. PDF page correspondence remains to be recorded. No external rules baseline adopted.

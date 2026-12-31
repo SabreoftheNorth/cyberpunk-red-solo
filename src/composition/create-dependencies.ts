@@ -1,3 +1,7 @@
+import { PersistentContentPacks } from '@infrastructure/content/persistent-content-packs';
+import { TableLibrary } from '@infrastructure/content/table-library';
+import { OpenQuestionService } from '@application/oracle/open-question-service';
+import { TableService } from '@application/tables/table-service';
 import { NarrativeWorkspaceService } from '@application/campaign/workspace/narrative-workspace';
 import { DexieNarrativeSelectionRepository } from '@infrastructure/persistence/repositories/dexie-narrative-selection-repository';
 import { ExecutionContextFactory } from '@application/shared/execution-context-factory';
@@ -155,6 +159,10 @@ export function createDependencies(databaseName?: string) {
     narrativeSelection,
   });
   const dice = new DiceService(random);
+  const tableLibrary = new TableLibrary();
+  const contentPersistence = new PersistentContentPacks(database, tableLibrary);
+  const tableService = new TableService(dice);
+  const openQuestions = new OpenQuestionService(tableLibrary, tableService);
   const gameplay = new GameplayService(
     dice,
     new CheckService(dice),
@@ -165,6 +173,10 @@ export function createDependencies(databaseName?: string) {
   );
   return {
     gameplay,
+    tableLibrary,
+    contentPersistence,
+    tableService,
+    openQuestions,
     narrativeSelection,
     narrativeWorkspace,
     sessions,

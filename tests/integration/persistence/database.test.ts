@@ -46,6 +46,7 @@ describe('Database lifecycle', () => {
       'campaignEvents',
       'campaigns',
       'chapters',
+      'contentPacks',
       'metadata',
       'missions',
       'objectives',

@@ -25,15 +25,19 @@ to implement every listed feature immediately.
 ## 2. Current Status
 
 Current version: 0.1.0-dev.0
-Current phase: Phase 1
-Current milestone: Phase 1.3 - Campaign Persistence
+Current phase: Phase 3
+Current milestone: Phase 3.5 B · Correctness and data safety, pending acceptance
+
+See [application-wide recovery](docs/phase-3/RECOVERY.md) for the
+approved 3.5 A design and the proposed C1–F and 3.6 checkpoints.
+Production redesign has not started.
 
 | Phase | Description | Status |
 | --- | --- | --- |
 | 0 | Project Foundations | Complete |
-| 1 | Campaign Management | Pending |
-| 2 | Dice, Skill Checks and Closed Questions | Pending |
-| 3 | Random Tables, Open Questions and Content Packs | Pending |
+| 1 | Campaign Management | Accepted |
+| 2 | Dice, Skill Checks and Closed Questions | Accepted |
+| 3 | Random Tables, Open Questions and Content Packs | In progress |
 | 4 | Mission Builder and Beat Charts | Pending |
 | 5 | World Database | Pending |
 | 6 | Investigations, Social Challenges and Clocks | Pending |
@@ -241,6 +245,12 @@ capabilities.
 ### Objective
 
 Establish reusable procedural content generation.
+
+Phase 3.5 D includes the complete supported private Single Player Mode
+table library and an inventory of unsupported procedures. Verify the
+owner-reported official 1d100 trio and every table against the local
+book. Keep private material out of Git and separate from original
+starter content. See [private pack requirements](docs/phase-3/RECOVERY.md).
 
 ### Scope
 
@@ -1125,7 +1135,7 @@ See `docs/phase-1/CAMPAIGN_WORKSPACE.md` and
 Next: Phase 2 — Dice, Skill Checks and Closed Questions Oracle.
 
 
-## Phase 2 Final Verification and Handoff
+## Historical Phase 2 verification and handoff
 
 Date: 2026-12-31
 
@@ -1137,10 +1147,20 @@ Phase 2 implementation and automated verification complete.
 
 Reference: docs/phase-2/PHASE_2_ACCEPTANCE.md
 
-Final owner acceptance pending.
-
-Next milestone: Phase 3 - Random Tables and Open Questions Oracle.
+Owner acceptance was pending at this checkpoint. The owner subsequently
+confirmed Phase 2 functional acceptance. See the current handoff below.
 
 This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
+
+## Current handoff · 2026-12-31 · Phase 3.5 B
+
+This status supersedes earlier milestone and authorization summaries.
+The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
+visually accepted. The prototype is the application-wide design reference.
+Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
+IndexedDB remains at v10. Production visual acceptance remains open.
+See [recovery and scope](docs/phase-3/RECOVERY.md) and
+[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
+No C1 work, startup policy change, schema change or Git commit is authorized.

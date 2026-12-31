@@ -9,14 +9,15 @@
 | Project | Cyberpunk RED: Solo Companion |
 | Repository | ~/Documents/Projects/cyberpunk-red-solo |
 | Branch | main |
-| Current Version | Pre-release |
+| Current Version | 0.1.0-dev.0 |
 | Target Version | v0.1.0 |
-| Current Phase | Phase 0 |
-| Current Milestone | Phase 0.2 |
-| Application Implementation | Not Started |
-| Architecture Status | Pending Planning |
-| Latest Accepted Implementation | None |
-| Next Milestone | Phase 0.3 |
+| Current Phase | Phase 3 |
+| Current Milestone | 3.5 B · Correctness and data safety |
+| Application Implementation | Phase 3.5 B awaiting owner acceptance |
+| Architecture Status | Modular monolith, IndexedDB v10 |
+| Latest Accepted Implementation | Phases 0–2 functionally accepted |
+| Design Reference | Phase 3.5 A visually accepted |
+| Next Milestone | 3.5 C1 requires separate approval |
 
 ## 2. Development Responsibilities
 
@@ -1403,7 +1404,7 @@ See `docs/phase-1/CAMPAIGN_WORKSPACE.md` and
 Next: Phase 2 — Dice, Skill Checks and Closed Questions Oracle.
 
 
-## Phase 2 Final Verification and Handoff
+## Historical Phase 2 verification and handoff
 
 Date: 2026-12-31
 
@@ -1415,10 +1416,47 @@ Phase 2 implementation and automated verification complete.
 
 Reference: docs/phase-2/PHASE_2_ACCEPTANCE.md
 
-Final owner acceptance pending.
-
-Next milestone: Phase 3 - Random Tables and Open Questions Oracle.
+Owner acceptance was pending at this checkpoint. The owner subsequently
+confirmed Phase 2 functional acceptance. See the current handoff below.
 
 This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
+
+## Current handoff · 2026-12-31 · Phase 3.5 B
+
+This status supersedes earlier milestone and authorization summaries.
+The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
+visually accepted. The prototype is the application-wide design reference.
+Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
+IndexedDB remains at v10. Production visual acceptance remains open.
+See [recovery and scope](docs/phase-3/RECOVERY.md) and
+[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
+No C1 work, startup policy change, schema change or Git commit is authorized.
+
+### Phase 3.5 A · Visual acceptance
+
+Owner confirmation “Weak Kingsley” accepted the complete design
+direction, including 23 states at two desktop sizes, for Phases 0–3
+and future screens. The approved archive remains local and unchanged.
+
+### Phase 3.5 B · Implementation and verification
+
+The owner authorized this batch after A. The prior owner-reported
+baseline was 2,420 tests in 104 files and a 433 ms build. The first
+nine new regression cases failed against the pre-fix implementation.
+
+- Corrected manual readings, scope transitions, pending saves,
+  route drafts, preset confirmation and interpretation conflicts.
+- Kept roll snapshots immutable and retries idempotent. No startup
+  behavior or database version change. Recorded the private official
+  library requirement for D without extracting any tables.
+- Preserved production and test lint coverage. Excluded the accepted
+  standalone prototype archive from ESLint's workspace scan.
+- Targeted checks passed 54 tests across six files. Full npm run verify
+  passed TypeScript, ESLint, 2,438 tests in 106 files, Vite production
+  build in 491 ms and Prettier. Vite warned about the 652.06 kB
+  minified JavaScript chunk.
+- An isolated Brave profile exercised 01, blank extra rejection,
+  11 against DV 15, route draft recovery and saved note reload.
+  Owner manual acceptance is pending. No commit was made.

@@ -17,6 +17,10 @@ import { DesignSystemShowcase } from '@presentation/features/design-system/Desig
 import { MODULES } from './module-registry';
 
 import { GameplayScreen } from '@presentation/features/gameplay/GameplayScreen';
+import {
+  OracleWorkspace,
+  TableWorkspace,
+} from '@presentation/features/gameplay/TableWorkspace';
 export function AppRoutes() {
   return (
     <Routes>
@@ -31,11 +35,9 @@ export function AppRoutes() {
           path="/dice"
           element={<GameplayScreen key="dice" oracle={false} />}
         />
-        <Route
-          path="/oracle"
-          element={<GameplayScreen key="oracle" oracle />}
-        />
+        <Route path="/oracle" element={<OracleWorkspace />} />
 
+        <Route path="/tables" element={<TableWorkspace />} />
         {MODULES.filter((module) => module.status === 'planned').map(
           (module) => (
             <Route

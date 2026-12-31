@@ -389,6 +389,9 @@ describe('Available gameplay modules', () => {
     renderWorkspace('/dice');
     await user.selectOptions(screen.getByLabelText('Check type'), 'dice');
     await user.click(screen.getByLabelText('Manual dice'));
+    const reading = screen.getByLabelText('Dice values (comma separated)');
+    expect(reading).toHaveDisplayValue('');
+    await user.type(reading, '3,4');
     await user.click(screen.getByRole('button', { name: 'Resolve roll' }));
     expect(await screen.findByText(/^Total 7 \(3, 4\) ·/)).toBeInTheDocument();
     const result = await dependencies.gameplay.list(null);
@@ -399,11 +402,100 @@ describe('Available gameplay modules', () => {
     renderWorkspace('/oracle');
     await user.type(screen.getByLabelText('Question'), 'Is the door open?');
     await user.click(screen.getByLabelText('Manual dice'));
+    const reading = screen.getByLabelText('d100 result');
+    expect(reading).toHaveDisplayValue('');
+    await user.type(reading, '50');
     await user.click(screen.getByRole('button', { name: 'Resolve roll' }));
     expect(
       await screen.findByText(/^Is the door open\? — .* ·/),
     ).toBeInTheDocument();
     const result = await dependencies.gameplay.list(null);
     expect(result.ok && result.value.map((r) => r.kind)).toEqual(['closed']);
+  });
+});
+
+describe('Random table workspace', () => {
+  it('explains how to install content in an empty library', () => {
+    renderWorkspace('/tables');
+    expect(screen.getByText(/Your library is empty/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Roll table' })).toBeDisabled();
+  });
+  it('selects a table card and persists a manual result', async () => {
+    const user = userEvent.setup();
+    const imported = await dependencies.contentPersistence.importJson(
+      JSON.stringify({
+        schemaVersion: 1,
+        id: 'demo-inspiration',
+        version: 1,
+        title: 'Demo inspiration (not official)',
+        classification: 'custom',
+        tables: [
+          {
+            id: 'demo-verbs',
+            version: 1,
+            title: 'Verbs',
+            category: 'Demo oracle',
+            source:
+              'Original synthetic demonstration, not official RED content',
+            expression: { count: 1, sides: 6, modifier: 0 },
+            entries: [
+              { id: 'e1', min: 1, max: 1, text: 'Observe' },
+              { id: 'e2', min: 2, max: 2, text: 'Search' },
+              { id: 'e3', min: 3, max: 3, text: 'Follow' },
+              { id: 'e4', min: 4, max: 4, text: 'Negotiate' },
+              { id: 'e5', min: 5, max: 5, text: 'Repair' },
+              { id: 'e6', min: 6, max: 6, text: 'Escape' },
+            ],
+          },
+          {
+            id: 'demo-nouns',
+            version: 1,
+            title: 'Nouns',
+            category: 'Demo oracle',
+            source:
+              'Original synthetic demonstration, not official RED content',
+            expression: { count: 1, sides: 6, modifier: 0 },
+            entries: [
+              { id: 'e1', min: 1, max: 1, text: 'Courier' },
+              { id: 'e2', min: 2, max: 2, text: 'Terminal' },
+              { id: 'e3', min: 3, max: 3, text: 'Alley' },
+              { id: 'e4', min: 4, max: 4, text: 'Package' },
+              { id: 'e5', min: 5, max: 5, text: 'Witness' },
+              { id: 'e6', min: 6, max: 6, text: 'Vehicle' },
+            ],
+          },
+          {
+            id: 'demo-adjectives',
+            version: 1,
+            title: 'Adjectives',
+            category: 'Demo oracle',
+            source:
+              'Original synthetic demonstration, not official RED content',
+            expression: { count: 1, sides: 6, modifier: 0 },
+            entries: [
+              { id: 'e1', min: 1, max: 1, text: 'Quiet' },
+              { id: 'e2', min: 2, max: 2, text: 'Broken' },
+              { id: 'e3', min: 3, max: 3, text: 'Hidden' },
+              { id: 'e4', min: 4, max: 4, text: 'Unusual' },
+              { id: 'e5', min: 5, max: 5, text: 'Urgent' },
+              { id: 'e6', min: 6, max: 6, text: 'Unfamiliar' },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(imported.ok).toBe(true);
+    renderWorkspace('/tables');
+    await user.click(screen.getByRole('button', { name: /^Verbs/ }));
+    await user.click(screen.getByText(/^Roll settings/));
+    await user.click(screen.getByLabelText('Manual table dice'));
+    await user.type(
+      screen.getByLabelText('Dice values (comma separated)'),
+      '1',
+    );
+    await user.click(screen.getByRole('button', { name: 'Roll table' }));
+    expect(await screen.findByText(/^Verbs: Observe ·/)).toBeInTheDocument();
+    const result = await dependencies.gameplay.list(null);
+    expect(result.ok && result.value.map((r) => r.kind)).toEqual(['table']);
   });
 });

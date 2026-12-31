@@ -1,0 +1,63 @@
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+.table-prompts {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.table-prompts strong {
+  overflow-wrap: anywhere;
+}
+.gameplay-fields input[type='file'] {
+  display: block;
+  max-width: 100%;
+  margin-block: 0.5rem;
+}
+
+.table-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.65rem;
+}
+.table-choice {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  padding: 0.85rem;
+  border: 1px solid #7776;
+  background: transparent;
+  color: inherit;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.table-choice:hover,
+.table-choice[aria-pressed='true'] {
+  border-color: #c75b60;
+  background: #c75b6015;
+}
+.table-choice:focus-visible {
+  outline: 2px solid #c75b60;
+  outline-offset: 2px;
+}
+.table-choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.table-choice small {
+  opacity: 0.8;
+}
+.table-settings {
+  font-size: 0.9rem;
+}
+.table-settings > label {
+  display: block;
+  margin-block: 0.65rem;
+}
+.table-workspace .roll-total {
+  font-size: clamp(1.25rem, 3vw, 2rem);
+}

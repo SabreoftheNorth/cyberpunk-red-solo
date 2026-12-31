@@ -74,7 +74,9 @@ describe('Module registry', () => {
       getModulesByGroup('gameplay').every(
         (module) =>
           module.status ===
-          (['dice', 'oracle'].includes(module.id) ? 'available' : 'planned'),
+          (['dice', 'oracle', 'tables'].includes(module.id)
+            ? 'available'
+            : 'planned'),
       ),
     ).toBe(true);
   });

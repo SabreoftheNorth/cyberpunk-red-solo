@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { useApplication } from '@presentation/providers/use-application';
+import type { CampaignId } from '@domain/shared';
+import type {
+  RollPayload,
+  RollRecord,
+} from '@application/gameplay/roll-history';
+import { useTool } from './gameplay-session';
+import type { Change, Tool } from './gameplay-session';
+
+interface History {
+  scope: CampaignId | null;
+  version: number;
+  records: readonly RollRecord[];
+  error: string;
+}
+export function useRollWorkspace(tool: Tool) {
+  const session = useTool(tool);
+  const { draft, update, read, campaignId, blocked } = session;
+  const { gameplay } = useApplication();
+  const { refresh } = draft;
+  const [history, setHistory] = useState<History | null>(null);
+  useEffect(() => {
+    if (!gameplay || blocked) return;
+    let active = true;
+    async function load() {
+      if (!gameplay) return;
+      try {
+        const result = await gameplay.list(campaignId);
+        if (!result.ok) throw Error(result.error.message);
+        if (active)
+          setHistory({
+            scope: campaignId,
+            version: refresh,
+            records: result.value,
+            error: '',
+          });
+      } catch (e) {
+        if (active)
+          setHistory({
+            scope: campaignId,
+            version: refresh,
+            records: [],
+            error: e instanceof Error ? e.message : 'Unable to read history.',
+          });
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [gameplay, campaignId, refresh, blocked]);
+
+  function reload() {
+    update((s) => ({ refresh: s.refresh + 1 }));
+  }
+
+  async function run(work: () => Promise<void>) {
+    if (blocked || read().busy) return;
+    update({ busy: true, error: '', message: '' });
+    try {
+      await work();
+    } catch (e) {
+      update({ error: e instanceof Error ? e.message : 'Operation failed.' });
+    } finally {
+      update({ busy: false });
+    }
+  }
+  async function save(record: RollRecord) {
+    if (!gameplay) throw Error('Gameplay unavailable.');
+    const saved = await gameplay.save(record);
+    if (!saved.ok)
+      throw Error('Roll resolved but not saved: ' + saved.error.message);
+    update((s) => ({
+      pending: null,
+      refresh: s.refresh + 1,
+      message: 'Saved to roll history.',
+    }));
+  }
+  function resolve(build: () => RollPayload, consume: Change) {
+    if (!gameplay || read().pending) return;
+    void run(async () => {
+      const record = gameplay.prepare(build(), campaignId);
+      update(consume);
+      update({ latest: record, pending: record });
+      await save(record);
+    });
+  }
+  function retry() {
+    const pending = read().pending;
+    if (pending) void run(() => save(pending));
+  }
+  const visible =
+    history?.scope === campaignId && history.version === refresh && !blocked
+      ? history
+      : null;
+  return { ...session, run, resolve, retry, reload, history: visible };
+}
+export type RollWorkspace = ReturnType<typeof useRollWorkspace>;

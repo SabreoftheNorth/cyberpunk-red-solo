@@ -19,8 +19,9 @@ import type { ApplicationResult } from '@application/shared/application-result';
 
 import { createApplicationError } from '@application/shared/application-error';
 
-const { initializeDatabase } = vi.hoisted(() => ({
+const { initializeDatabase, restoreContent } = vi.hoisted(() => ({
   initializeDatabase: vi.fn<() => Promise<ApplicationResult<unknown>>>(),
+  restoreContent: vi.fn<() => Promise<ApplicationResult<unknown>>>(),
 }));
 
 vi.mock('@infrastructure/persistence/database/database-lifecycle', () => ({
@@ -30,6 +31,9 @@ vi.mock('@infrastructure/persistence/database/database-lifecycle', () => ({
 vi.mock('@composition/create-dependencies', () => ({
   createDependencies: () => ({
     database: {},
+    contentPersistence: {
+      restore: restoreContent,
+    },
   }),
 }));
 
@@ -64,11 +68,74 @@ function storageFailure(message = 'Database unavailable.') {
 
 beforeEach(() => {
   initializeDatabase.mockReset();
+  restoreContent.mockReset();
+  restoreContent.mockResolvedValue(applicationSuccess(undefined));
 });
 
 afterEach(cleanup);
 
 describe('Application root startup integration', () => {
+  it('restores content after opening storage', async () => {
+    const pending = deferred<ApplicationResult<unknown>>();
+    initializeDatabase.mockReturnValue(pending.promise);
+
+    render(<ApplicationRoot />);
+    expect(restoreContent).not.toHaveBeenCalled();
+
+    await act(async () => {
+      pending.resolve(applicationSuccess(undefined));
+    });
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Workspace ready',
+      }),
+    ).toBeInTheDocument();
+
+    expect(restoreContent).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks workspace access when content restoration fails', async () => {
+    initializeDatabase.mockResolvedValue(applicationSuccess(undefined));
+    restoreContent.mockResolvedValue(storageFailure('Invalid stored pack.'));
+
+    render(<ApplicationRoot />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Invalid stored pack.',
+    );
+
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Workspace ready',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('retries failed content restoration', async () => {
+    const user = userEvent.setup();
+    initializeDatabase.mockResolvedValue(applicationSuccess(undefined));
+    restoreContent
+      .mockResolvedValueOnce(storageFailure('Restoration failed.'))
+      .mockResolvedValueOnce(applicationSuccess(undefined));
+
+    render(<ApplicationRoot />);
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Retry',
+      }),
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Workspace ready',
+      }),
+    ).toBeInTheDocument();
+
+    expect(restoreContent).toHaveBeenCalledTimes(2);
+  });
+
   it('renders the initialization screen while opening storage', () => {
     const pending = deferred<ApplicationResult<unknown>>();
 

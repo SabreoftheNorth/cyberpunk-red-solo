@@ -116,7 +116,7 @@ export const MODULES = [
     description: 'Explore reusable random tables and content packs.',
     group: 'gameplay',
     icon: Table2,
-    status: 'planned',
+    status: 'available',
     targetPhase: 3,
     requiresCampaign: false,
   },

@@ -2,16 +2,18 @@
 
 ## 1. Current Development Handoff
 
-Last updated: 2026-12-30
+Last updated 2026-12-31 · 0.1.0-dev.0 · IndexedDB v10
 
-Application version: 0.1.0-dev.0
+**Phase 3.5 B · Correctness and data safety** is implemented and awaiting
+owner review. Phases 0–2 are functionally accepted. Phase 3.1–3.4 are
+implemented. The owner visually accepted the Phase 3.5 A prototype as
+the application-wide reference. Production presentation remains open.
+No C1 implementation, startup recovery change or Git commit is authorized.
 
-Current milestone: Phase 1.3 - Campaign Persistence.
-
-All nine Phase 0.4 implementation batches are accepted.
-
-Phase 1.1 requirements are accepted.
-Phase 1.2 domain implementation is authorized.
+Read [the recovery roadmap](docs/phase-3/RECOVERY.md) and
+[the current batch](docs/phase-3/PHASE_3_5_B.md) before continuing.
+Keep the approved, Git-ignored `.local-data/phase-3.5-a/` archive intact.
+The working tree contains uncommitted Phase 3 implementation and tests.
 
 ## 2. Project Purpose
 
@@ -122,11 +124,12 @@ The project uses a layer-first modular monolith.
     src/
       application/
       composition/
+      content/
       domain/
       infrastructure/
       presentation/
 
-The content layer is reserved for future content pack work.
+The content layer defines the versioned table pack schema.
 
     tests/
       architecture/
@@ -175,17 +178,11 @@ Database name:
 
     cyberpunk-red-solo
 
-Database schema version:
-
-    1
-
-Current tables:
-
-    metadata
-    campaignEvents
-
-Actual campaign management and gameplay mechanics are not
-implemented yet.
+Database schema version 10 contains metadata, campaignEvents, campaigns,
+participants, chapters, missions, objectives, scenes, sessions,
+rollHistory and contentPacks. Campaign selection, narrative workspaces,
+automatic and manual checks, Closed and Open Questions, random tables,
+history and persistent imports are implemented.
 
 ## 8. Development Workflow
 
@@ -219,7 +216,8 @@ Do not automatically commit or tag releases.
 successful automated verification and applicable manual
 acceptance of the current batch.
 
-It does not authorize subsequent batches or Git operations.
+Proceed only to a separately approved next batch. Git operations require
+explicit authorization.
 
 ## 9. Sourcebook References
 
@@ -237,8 +235,8 @@ Distinguish:
 - Application conventions.
 - House rules.
 
-Sourcebook edition, revision and pagination verification
-remain outstanding.
+See RULES_REFERENCE.md for checked editions and page pairs. Verify each
+remaining procedure before its implementation.
 
 Never commit private sourcebook files or extracted dumps.
 
@@ -246,7 +244,12 @@ Quick and Dirty Combat is excluded.
 
 Netrunning and Black Chrome remain deferred.
 
-## 10. Confirmed Verification Baseline
+## 10. Verification
+
+Phase 3.5 B passed npm run verify with 2,438 tests in 106 files.
+See DEVELOPMENT_LOG.md for the observed build and remaining warning.
+
+### Historical foundation baseline
 
 Date: 2026-12-30
 
@@ -267,10 +270,9 @@ Do not impose arbitrary test-count targets.
 
 ## 11. Known Limitations
 
-- Campaign entities and repositories are not implemented.
-- Active campaign selection is not persistent.
-- Campaign referential integrity is not implemented.
-- Database schema migrations beyond version 1 are pending.
+- Unsaved drafts and pending saves survive in-app navigation only.
+- Malformed stored packs can block startup. Recovery policy awaits approval.
+- A corrupt history row can prevent a scope from loading.
 - Backup and restoration are not implemented.
 - Browser storage eviction remains a risk.
 - Comprehensive browser end-to-end testing is pending.
@@ -282,7 +284,7 @@ See PROJECT_CONTEXT.md for the technical debt register.
 
 Never silently reset the database.
 
-## 12. Next Major Phase
+## 12. Historical Phase 1 planning record
 
 Phase 1 - Campaign Management.
 
@@ -314,7 +316,7 @@ Detailed proposed requirements:
 Do not start dice, Oracle, procedural generation, combat,
 Netrunning or economic systems during Phase 1.
 
-## 13. Current Authorization
+## 13. Historical Phase 0 handoff authorization (superseded)
 
 Authorized:
 
@@ -641,7 +643,7 @@ See `docs/phase-1/CAMPAIGN_WORKSPACE.md` and
 Next: Phase 2 — Dice, Skill Checks and Closed Questions Oracle.
 
 
-## Phase 2 Final Verification and Handoff
+## Historical Phase 2 verification and handoff
 
 Date: 2026-12-31
 
@@ -653,10 +655,20 @@ Phase 2 implementation and automated verification complete.
 
 Reference: docs/phase-2/PHASE_2_ACCEPTANCE.md
 
-Final owner acceptance pending.
-
-Next milestone: Phase 3 - Random Tables and Open Questions Oracle.
+Owner acceptance was pending at this checkpoint. The owner subsequently
+confirmed Phase 2 functional acceptance. See the current handoff below.
 
 This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
+
+## Current handoff · 2026-12-31 · Phase 3.5 B
+
+This status supersedes earlier milestone and authorization summaries.
+The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
+visually accepted. The prototype is the application-wide design reference.
+Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
+IndexedDB remains at v10. Production visual acceptance remains open.
+See [recovery and scope](docs/phase-3/RECOVERY.md) and
+[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
+No C1 work, startup policy change, schema change or Git commit is authorized.

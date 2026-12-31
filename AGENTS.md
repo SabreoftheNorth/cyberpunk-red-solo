@@ -475,7 +475,7 @@ Known technical limitations and outstanding sourcebook
 verification remain documented and are not waived by acceptance.
 
 
-## Phase 2 Final Verification and Handoff
+## Historical Phase 2 verification and handoff
 
 Date: 2026-12-31
 
@@ -487,10 +487,20 @@ Phase 2 implementation and automated verification complete.
 
 Reference: docs/phase-2/PHASE_2_ACCEPTANCE.md
 
-Final owner acceptance pending.
-
-Next milestone: Phase 3 - Random Tables and Open Questions Oracle.
+Owner acceptance was pending at this checkpoint. The owner subsequently
+confirmed Phase 2 functional acceptance. See the current handoff below.
 
 This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
+
+## Current handoff · 2026-12-31 · Phase 3.5 B
+
+This status supersedes earlier milestone and authorization summaries.
+The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
+visually accepted. The prototype is the application-wide design reference.
+Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
+IndexedDB remains at v10. Production visual acceptance remains open.
+See [recovery and scope](docs/phase-3/RECOVERY.md) and
+[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
+No C1 work, startup policy change, schema change or Git commit is authorized.

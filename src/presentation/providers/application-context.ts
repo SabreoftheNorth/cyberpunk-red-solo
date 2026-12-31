@@ -13,7 +13,15 @@ import type { ObjectiveServices } from '@application/campaign/objectives/create-
 
 import type { SessionServices } from '@application/campaign/sessions/create-session-services';
 import type { GameplayService } from '@application/gameplay/gameplay-service';
+import type { ContentLibrary } from '@application/tables/content-library.port';
+import type { ContentPersistence } from '@application/tables/content-persistence.port';
+import type { TableService } from '@application/tables/table-service';
+import type { OpenQuestionService } from '@application/oracle/open-question-service';
 export interface PresentationDependencies {
+  readonly tableLibrary?: ContentLibrary;
+  readonly contentPersistence?: ContentPersistence;
+  readonly tableService?: TableService;
+  readonly openQuestions?: OpenQuestionService;
   readonly gameplay?: GameplayService;
   readonly narrativeWorkspace: NarrativeWorkspaceService;
   readonly sessionServices: SessionServices;

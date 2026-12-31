@@ -21,22 +21,29 @@ export class GameplayService {
     private readonly clock: ClockPort,
     private readonly ids: IdGeneratorPort,
   ) {}
-  interpret(id: RollId, campaignId: CampaignId | null, text: string) {
-    return this.history.interpret(id, campaignId, text);
-  }
-  async record(
-    payload: RollPayload,
+  interpret(
+    id: RollId,
     campaignId: CampaignId | null,
-  ): Promise<ApplicationResult<RollRecord>> {
-    const record: RollRecord = {
-      ...payload,
+    text: string,
+    expectedText = '',
+  ) {
+    return this.history.interpret(id, campaignId, text, expectedText);
+  }
+  prepare(payload: RollPayload, campaignId: CampaignId | null): RollRecord {
+    return {
+      ...structuredClone(payload),
       id: this.ids.generate('roll'),
       schemaVersion: 1,
       occurredAt: this.clock.now(),
       campaignId,
     };
+  }
+  async save(record: RollRecord): Promise<ApplicationResult<RollRecord>> {
     const saved = await this.history.append(record);
     return saved.ok ? applicationSuccess(record) : saved;
+  }
+  record(payload: RollPayload, campaignId: CampaignId | null) {
+    return this.save(this.prepare(payload, campaignId));
   }
   list(campaignId: CampaignId | null) {
     return this.history.list(campaignId);
