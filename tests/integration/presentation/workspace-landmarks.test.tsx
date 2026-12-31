@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
+import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
+import { createDependencies } from '@composition/create-dependencies';
+import { ApplicationProvider } from '@presentation/providers/ApplicationProvider';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,7 +19,12 @@ import { MODULES } from '@presentation/routes/module-registry';
 
 import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 
+let dependencies: ReturnType<typeof createDependencies>;
+
 beforeEach(() => {
+  dependencies = createDependencies(
+    `solo-gameplay-test-${crypto.randomUUID()}`,
+  );
   useWorkspaceStore.getState().resetWorkspace();
 
   vi.stubGlobal(
@@ -34,8 +42,9 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await dependencies.database.delete();
   vi.unstubAllGlobals();
 });
 
@@ -43,9 +52,11 @@ describe('Workspace landmark integration', () => {
   it.each(MODULES)('provides unique page landmarks for $label', (module) => {
     render(
       <MemoryRouter initialEntries={[module.path]}>
-        <TestCampaignWorkspaceProvider>
-          <AppRoutes />
-        </TestCampaignWorkspaceProvider>
+        <ApplicationProvider dependencies={dependencies}>
+          <TestCampaignWorkspaceProvider>
+            <AppRoutes />
+          </TestCampaignWorkspaceProvider>
+        </ApplicationProvider>
       </MemoryRouter>,
     );
 

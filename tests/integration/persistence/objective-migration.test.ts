@@ -73,7 +73,7 @@ describe('Objective database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(8);
+    expect(current.verno).toBe(9);
     expect(await current.objectives.count()).toBe(0);
   });
 

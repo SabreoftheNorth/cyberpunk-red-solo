@@ -16,6 +16,7 @@ import { DesignSystemShowcase } from '@presentation/features/design-system/Desig
 
 import { MODULES } from './module-registry';
 
+import { GameplayScreen } from '@presentation/features/gameplay/GameplayScreen';
 export function AppRoutes() {
   return (
     <Routes>
@@ -26,6 +27,14 @@ export function AppRoutes() {
         <Route path="/campaigns" element={<CampaignManagerScreen />} />
 
         <Route path="/settings" element={<SettingsScreen />} />
+        <Route
+          path="/dice"
+          element={<GameplayScreen key="dice" oracle={false} />}
+        />
+        <Route
+          path="/oracle"
+          element={<GameplayScreen key="oracle" oracle />}
+        />
 
         {MODULES.filter((module) => module.status === 'planned').map(
           (module) => (

@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
+import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
+import { createDependencies } from '@composition/create-dependencies';
+import { ApplicationProvider } from '@presentation/providers/ApplicationProvider';
 
 import { TestCampaignWorkspaceProvider } from '../../fixtures/campaign-workspace-fixtures';
 
@@ -14,7 +17,12 @@ import { App } from '@presentation/app/App';
 
 import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 
+let dependencies: ReturnType<typeof createDependencies>;
+
 beforeEach(() => {
+  dependencies = createDependencies(
+    `solo-gameplay-test-${crypto.randomUUID()}`,
+  );
   useWorkspaceStore.getState().resetWorkspace();
 
   window.history.replaceState(null, '', '/#/');
@@ -34,8 +42,9 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await dependencies.database.delete();
   vi.unstubAllGlobals();
 
   window.history.replaceState(null, '', '/');
@@ -44,9 +53,11 @@ afterEach(() => {
 describe('Production hash routing', () => {
   it('renders the root workspace', () => {
     render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     expect(
@@ -61,9 +72,11 @@ describe('Production hash routing', () => {
     window.history.replaceState(null, '', '/#/missions');
 
     render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     expect(
@@ -78,9 +91,11 @@ describe('Production hash routing', () => {
     const user = userEvent.setup();
 
     render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     const sidebar = within(
@@ -102,17 +117,21 @@ describe('Production hash routing', () => {
     window.history.replaceState(null, '', '/#/journal');
 
     const first = render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     first.unmount();
 
     render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     expect(
@@ -127,9 +146,11 @@ describe('Production hash routing', () => {
     window.history.replaceState(null, '', '/#/unknown-workspace');
 
     render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     expect(
@@ -146,9 +167,11 @@ describe('Production hash routing', () => {
     window.history.replaceState(null, '', '/#/unknown-workspace');
 
     render(
-      <TestCampaignWorkspaceProvider>
-        <App />
-      </TestCampaignWorkspaceProvider>,
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <App />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>,
     );
 
     await user.click(

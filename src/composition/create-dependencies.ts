@@ -37,6 +37,11 @@ import { createSceneServices } from '@application/campaign/scenes/create-scene-s
 import { DexieSessionRepository } from '@infrastructure/persistence/repositories/dexie-session-repository';
 import { createSessionServices } from '@application/campaign/sessions/create-session-services';
 
+import { DiceService } from '@application/dice/dice-service';
+import { CheckService } from '@application/checks/check-service';
+import { ClosedQuestionService } from '@application/oracle/closed-question-service';
+import { GameplayService } from '@application/gameplay/gameplay-service';
+import { DexieRollHistoryRepository } from '@infrastructure/persistence/repositories/dexie-roll-history-repository';
 export function createDependencies(databaseName?: string) {
   const clock = new SystemClock();
   const ids = new UuidGenerator();
@@ -149,7 +154,17 @@ export function createDependencies(databaseName?: string) {
     clock,
     narrativeSelection,
   });
+  const dice = new DiceService(random);
+  const gameplay = new GameplayService(
+    dice,
+    new CheckService(dice),
+    new ClosedQuestionService(dice),
+    new DexieRollHistoryRepository(database),
+    clock,
+    ids,
+  );
   return {
+    gameplay,
     narrativeSelection,
     narrativeWorkspace,
     sessions,

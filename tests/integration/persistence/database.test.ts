@@ -50,6 +50,7 @@ describe('Database lifecycle', () => {
       'missions',
       'objectives',
       'participants',
+      'rollHistory',
       'scenes',
       'sessions',
     ]);

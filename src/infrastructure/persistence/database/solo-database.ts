@@ -1,4 +1,6 @@
 import Dexie from 'dexie';
+import type { RollRecord, RollId } from '@application/gameplay/roll-history';
+import { registerVersion9 } from '../migrations/version-9';
 
 import type { Table } from 'dexie';
 
@@ -33,6 +35,7 @@ import { registerVersion7 } from '../migrations/version-7';
 import { DATABASE_NAME } from './database-config';
 
 export class SoloDatabase extends Dexie {
+  declare rollHistory: Table<RollRecord, RollId>;
   declare metadata: Table<MetadataRecord, string>;
 
   declare campaignEvents: Table<CampaignEvent, CampaignEventId>;
@@ -57,5 +60,6 @@ export class SoloDatabase extends Dexie {
     registerVersion6(this);
     registerVersion7(this);
     registerVersion8(this);
+    registerVersion9(this);
   }
 }

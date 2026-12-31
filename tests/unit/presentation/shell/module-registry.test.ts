@@ -72,7 +72,9 @@ describe('Module registry', () => {
   it('marks unfinished gameplay modules as planned', () => {
     expect(
       getModulesByGroup('gameplay').every(
-        (module) => module.status === 'planned',
+        (module) =>
+          module.status ===
+          (['dice', 'oracle'].includes(module.id) ? 'available' : 'planned'),
       ),
     ).toBe(true);
   });

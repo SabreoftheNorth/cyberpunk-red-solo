@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
+import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
+import { createDependencies } from '@composition/create-dependencies';
+import { ApplicationProvider } from '@presentation/providers/ApplicationProvider';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,9 +24,11 @@ import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 function renderWorkspace(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <TestCampaignWorkspaceProvider>
-        <AppRoutes />
-      </TestCampaignWorkspaceProvider>
+      <ApplicationProvider dependencies={dependencies}>
+        <TestCampaignWorkspaceProvider>
+          <AppRoutes />
+        </TestCampaignWorkspaceProvider>
+      </ApplicationProvider>
     </MemoryRouter>,
   );
 }
@@ -36,7 +41,12 @@ function desktopSidebar() {
   );
 }
 
+let dependencies: ReturnType<typeof createDependencies>;
+
 beforeEach(() => {
+  dependencies = createDependencies(
+    `solo-gameplay-test-${crypto.randomUUID()}`,
+  );
   useWorkspaceStore.getState().resetWorkspace();
 
   vi.stubGlobal(
@@ -54,8 +64,9 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await dependencies.database.delete();
   vi.unstubAllGlobals();
 });
 
@@ -369,5 +380,30 @@ describe('Settings screen', () => {
         name: 'Display density',
       }),
     ).toHaveValue('comfortable');
+  });
+});
+
+describe('Available gameplay modules', () => {
+  it('resolves and persists a manual generic dice roll', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/dice');
+    await user.selectOptions(screen.getByLabelText('Check type'), 'dice');
+    await user.click(screen.getByLabelText('Manual dice'));
+    await user.click(screen.getByRole('button', { name: 'Resolve roll' }));
+    expect(await screen.findByText(/^Total 7 \(3, 4\) ·/)).toBeInTheDocument();
+    const result = await dependencies.gameplay.list(null);
+    expect(result.ok && result.value.map((r) => r.kind)).toEqual(['dice']);
+  });
+  it('resolves and persists a manual closed question', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/oracle');
+    await user.type(screen.getByLabelText('Question'), 'Is the door open?');
+    await user.click(screen.getByLabelText('Manual dice'));
+    await user.click(screen.getByRole('button', { name: 'Resolve roll' }));
+    expect(
+      await screen.findByText(/^Is the door open\? — .* ·/),
+    ).toBeInTheDocument();
+    const result = await dependencies.gameplay.list(null);
+    expect(result.ok && result.value.map((r) => r.kind)).toEqual(['closed']);
   });
 });

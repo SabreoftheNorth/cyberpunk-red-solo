@@ -12,7 +12,9 @@ import type { SceneServices } from '@application/campaign/scenes/create-scene-se
 import type { ObjectiveServices } from '@application/campaign/objectives/create-objective-services';
 
 import type { SessionServices } from '@application/campaign/sessions/create-session-services';
+import type { GameplayService } from '@application/gameplay/gameplay-service';
 export interface PresentationDependencies {
+  readonly gameplay?: GameplayService;
   readonly narrativeWorkspace: NarrativeWorkspaceService;
   readonly sessionServices: SessionServices;
   readonly chapterServices: ChapterServices;
