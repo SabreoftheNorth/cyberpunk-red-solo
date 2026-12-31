@@ -15,6 +15,7 @@ interface CampaignCardProps {
   readonly onParticipants: () => void;
   readonly onChapters: () => void;
   readonly onMissions: () => void;
+  readonly onSessions: () => void;
   readonly onScenes: () => void;
   readonly onObjectives: () => void;
   readonly onTransition: (
@@ -32,6 +33,7 @@ export function CampaignCard({
   onParticipants,
   onChapters,
   onMissions,
+  onSessions,
   onScenes,
   onObjectives,
   onTransition,
@@ -91,6 +93,9 @@ export function CampaignCard({
           </Button>
           <Button disabled={disabled} onClick={onMissions}>
             Missions
+          </Button>
+          <Button disabled={disabled} onClick={onSessions}>
+            Sessions
           </Button>
           <Button disabled={disabled} onClick={onScenes}>
             Scenes

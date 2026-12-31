@@ -1,3 +1,5 @@
+import { NarrativeWorkspaceService } from '@application/campaign/workspace/narrative-workspace';
+import { DexieNarrativeSelectionRepository } from '@infrastructure/persistence/repositories/dexie-narrative-selection-repository';
 import { ExecutionContextFactory } from '@application/shared/execution-context-factory';
 
 import { CampaignEventFactory } from '@application/events/campaign-event-factory';
@@ -32,6 +34,9 @@ import { createMissionServices } from '@application/campaign/missions/create-mis
 import { createObjectiveServices } from '@application/campaign/objectives/create-objective-services';
 import { createSceneServices } from '@application/campaign/scenes/create-scene-services';
 
+import { DexieSessionRepository } from '@infrastructure/persistence/repositories/dexie-session-repository';
+import { createSessionServices } from '@application/campaign/sessions/create-session-services';
+
 export function createDependencies(databaseName?: string) {
   const clock = new SystemClock();
   const ids = new UuidGenerator();
@@ -50,6 +55,7 @@ export function createDependencies(databaseName?: string) {
   const objectives = new DexieObjectiveRepository(database);
   const scenes = new DexieSceneRepository(database);
 
+  const sessions = new DexieSessionRepository(database);
   const campaignEvents = new DexieCampaignEventRepository(database);
 
   const executionContexts = new ExecutionContextFactory({
@@ -123,7 +129,31 @@ export function createDependencies(databaseName?: string) {
     eventFactory,
   });
 
+  const sessionServices = createSessionServices({
+    clock,
+    ids,
+    transaction,
+    campaigns,
+    sessions,
+    campaignEvents,
+    eventFactory,
+  });
+  const narrativeSelection = new DexieNarrativeSelectionRepository(database);
+  const narrativeWorkspace = new NarrativeWorkspaceService({
+    campaigns,
+    chapters,
+    missions,
+    scenes,
+    sessions,
+    transaction,
+    clock,
+    narrativeSelection,
+  });
   return {
+    narrativeSelection,
+    narrativeWorkspace,
+    sessions,
+    sessionServices,
     participants,
     participantServices,
     chapters,

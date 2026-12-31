@@ -51,6 +51,7 @@ describe('Database lifecycle', () => {
       'objectives',
       'participants',
       'scenes',
+      'sessions',
     ]);
   });
 

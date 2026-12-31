@@ -1,6 +1,6 @@
 export const DATABASE_NAME = 'cyberpunk-red-solo';
 
-export const DATABASE_VERSION = 7;
+export const DATABASE_VERSION = 8;
 
 export const DATABASE_TABLES = {
   metadata: 'metadata',
@@ -11,6 +11,7 @@ export const DATABASE_TABLES = {
   missions: 'missions',
   objectives: 'objectives',
   scenes: 'scenes',
+  sessions: 'sessions',
 } as const;
 
 export type DatabaseTableName =

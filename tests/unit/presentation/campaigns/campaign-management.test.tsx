@@ -23,6 +23,10 @@ import {
 
 import type { CampaignWorkspaceController } from '@presentation/features/campaigns/workspace/campaign-workspace-context';
 
+vi.mock('@presentation/features/overview/NarrativeWorkspacePanel', () => ({
+  NarrativeWorkspacePanel: () => null,
+}));
+
 afterEach(cleanup);
 
 function setup(overrides: Partial<CampaignWorkspaceController> = {}) {

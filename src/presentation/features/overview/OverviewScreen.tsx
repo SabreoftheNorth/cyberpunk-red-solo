@@ -1,3 +1,4 @@
+import { NarrativeWorkspacePanel } from './NarrativeWorkspacePanel';
 import { FolderOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,7 +18,11 @@ import {
 
 import { useCampaignWorkspace } from '@presentation/features/campaigns/workspace/use-campaign-workspace';
 
-export function OverviewScreen() {
+export function OverviewScreen({
+  title = 'Overview',
+}: {
+  readonly title?: 'Overview' | 'Missions';
+} = {}) {
   const navigate = useNavigate();
   const workspace = useCampaignWorkspace();
   const campaign = workspace.selectedCampaign;
@@ -28,23 +33,13 @@ export function OverviewScreen() {
       value: campaign?.name ?? '—',
       description: campaign?.status ?? 'No campaign selected',
     },
-    {
-      label: 'Mission',
-      value: '—',
-      description: 'No active mission',
-    },
-    {
-      label: 'Session',
-      value: '—',
-      description: 'No active session',
-    },
   ];
 
   return (
     <div className="workspace-page">
       <SectionHeading
         eyebrow="Campaign workspace"
-        title="Overview"
+        title={title}
         description="Your journey through the Time of the Red."
       />
 
@@ -132,6 +127,9 @@ export function OverviewScreen() {
         )}
       </Panel>
 
+      {campaign && !workspace.loading && (
+        <NarrativeWorkspacePanel key={campaign.id} campaignId={campaign.id} />
+      )}
       <Panel heading="Workspace status">
         <div className="workspace-stack">
           <StatusIndicator label="Local database initialized" tone="success" />
@@ -146,8 +144,6 @@ export function OverviewScreen() {
           ) : (
             <StatusIndicator label="No campaign selected" />
           )}
-
-          <StatusIndicator label="No active session" />
         </div>
       </Panel>
     </div>

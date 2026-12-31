@@ -70,7 +70,7 @@ describe('Mission database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.missions.count()).toBe(0);
   });
 

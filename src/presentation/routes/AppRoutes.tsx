@@ -21,6 +21,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<WorkspaceLayout />}>
         <Route index element={<OverviewScreen />} />
+        <Route path="/missions" element={<OverviewScreen title="Missions" />} />
 
         <Route path="/campaigns" element={<CampaignManagerScreen />} />
 

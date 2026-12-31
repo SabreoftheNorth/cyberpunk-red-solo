@@ -39,6 +39,7 @@ import { useCampaignWorkspace } from './workspace/use-campaign-workspace';
 import { ParticipantRoster } from './participants/ParticipantRoster';
 import { ChapterRoster } from './chapters/ChapterRoster';
 import { MissionRoster } from './missions/MissionRoster';
+import { SessionRoster } from './sessions/SessionRoster';
 import { SceneRoster } from './scenes/SceneRoster';
 import { ObjectiveRoster } from './objectives/ObjectiveRoster';
 
@@ -68,6 +69,8 @@ export function CampaignManagerScreen() {
   const [rosterBusy, setRosterBusy] = useState(false);
   const [chapterCampaign, setChapterCampaign] = useState<Campaign | null>(null);
   const [missionCampaign, setMissionCampaign] = useState<Campaign | null>(null);
+  const [sessionCampaign, setSessionCampaign] = useState<Campaign | null>(null);
+  const [sessionBusy, setSessionBusy] = useState(false);
   const [sceneCampaign, setSceneCampaign] = useState<Campaign | null>(null);
   const [objectiveCampaign, setObjectiveCampaign] = useState<Campaign | null>(
     null,
@@ -94,6 +97,7 @@ export function CampaignManagerScreen() {
     rosterBusy ||
     chapterBusy ||
     missionBusy ||
+    sessionBusy ||
     sceneBusy ||
     objectiveBusy;
 
@@ -366,6 +370,7 @@ export function CampaignManagerScreen() {
               onParticipants={() => setRosterCampaign(campaign)}
               onChapters={() => setChapterCampaign(campaign)}
               onMissions={() => setMissionCampaign(campaign)}
+              onSessions={() => setSessionCampaign(campaign)}
               onScenes={() => setSceneCampaign(campaign)}
               onObjectives={() => setObjectiveCampaign(campaign)}
               onTransition={(type, label) =>
@@ -428,6 +433,24 @@ export function CampaignManagerScreen() {
             key={missionCampaign.id}
             campaign={missionCampaign}
             onBusyChange={setMissionBusy}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={sessionCampaign !== null}
+        title={
+          sessionCampaign ? `Sessions: ${sessionCampaign.name}` : 'Sessions'
+        }
+        onClose={() => {
+          if (!sessionBusy) setSessionCampaign(null);
+        }}
+      >
+        {sessionCampaign && (
+          <SessionRoster
+            key={sessionCampaign.id}
+            campaign={sessionCampaign}
+            onBusyChange={setSessionBusy}
           />
         )}
       </Dialog>

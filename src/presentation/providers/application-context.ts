@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { NarrativeWorkspaceService } from '@application/campaign/workspace/narrative-workspace';
 
 import type { CampaignServices } from '@application/campaign/create-campaign-services';
 import type { ExecutionContextFactory } from '@application/shared/execution-context-factory';
@@ -10,7 +11,10 @@ import type { MissionServices } from '@application/campaign/missions/create-miss
 import type { SceneServices } from '@application/campaign/scenes/create-scene-services';
 import type { ObjectiveServices } from '@application/campaign/objectives/create-objective-services';
 
+import type { SessionServices } from '@application/campaign/sessions/create-session-services';
 export interface PresentationDependencies {
+  readonly narrativeWorkspace: NarrativeWorkspaceService;
+  readonly sessionServices: SessionServices;
   readonly chapterServices: ChapterServices;
   readonly missionServices: MissionServices;
   readonly sceneServices: SceneServices;

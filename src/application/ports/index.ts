@@ -14,3 +14,4 @@ export * from './mission-repository.port';
 export * from './objective-repository.port';
 
 export * from './scene-repository.port';
+export * from './session-repository.port';

@@ -614,3 +614,28 @@ Next batch: Phase 1.10 - Scenes.
 Scenes accepted. Current baseline is 1647 passing tests
 across 83 files and database schema version 7.
 Resume at Phase 1.11 Sessions.
+
+## Phase 1.11 checkpoint — 2026-12-31
+
+Campaign Sessions accepted. Database v8.
+1741 tests across 89 files passed full verification.
+Owner manual acceptance: 12/12.
+See docs/phase-1/CAMPAIGN_SESSIONS.md for implementation,
+application conventions and deferred work.
+
+Next: Phase 1.12 — Campaign Workspace Integration.
+
+
+## Phase 1.12–1.13 Consolidated Checkpoint
+
+- Phase 1.12 accepted: manual acceptance 12/12.
+- All Phase 1 implementation batches accepted.
+- Verification baseline: 1,753 tests across 91 files.
+- Database schema version 8.
+- Workspace selection is an application convention.
+- Phase 1.13 accepted. Phase 1 complete.
+
+See `docs/phase-1/CAMPAIGN_WORKSPACE.md` and
+`docs/phase-1/PHASE_1_ACCEPTANCE.md`.
+
+Next: Phase 2 — Dice, Skill Checks and Closed Questions Oracle.
