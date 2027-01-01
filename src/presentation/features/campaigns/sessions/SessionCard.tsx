@@ -11,6 +11,7 @@ interface Props {
   readOnly: boolean;
   disabled: boolean;
   activeElsewhere: boolean;
+  action: React.ReactNode;
   onEdit: () => void;
   onTransition: (status: SessionStatus) => void;
 }
@@ -21,12 +22,13 @@ export function SessionCard({
   readOnly,
   disabled,
   activeElsewhere,
+  action,
   onEdit,
   onTransition,
 }: Props) {
   return (
     <Panel
-      heading={session.title}
+      heading={'Session / ' + session.number + '\n' + session.title}
       className="campaign-card"
       actions={
         <Badge
@@ -64,38 +66,41 @@ export function SessionCard({
         {session.notes && (
           <p className="campaign-card__description">{session.notes}</p>
         )}
-        <p>
-          Missions:{' '}
-          {session.missionIds
-            .map((id) => missions.find((m) => m.id === id)?.title ?? id)
-            .join(', ') || 'None'}
-        </p>
-        <p>
-          Scenes:{' '}
-          {session.sceneIds
-            .map((id) => scenes.find((s) => s.id === id)?.title ?? id)
-            .join(', ') || 'None'}
-        </p>
+        {session.missionIds.some((id) => !missions.some((m) => m.id === id)) ||
+        session.sceneIds.some((id) => !scenes.some((s) => s.id === id)) ? (
+          <p role="alert">Some linked records are unavailable.</p>
+        ) : null}
         {!readOnly && (
           <div className="campaign-actions">
+            {action}
             <Button disabled={disabled} onClick={onEdit}>
               Edit session
             </Button>
-            {getAllowedSessionTransitions(session.status).map((status) => (
-              <Button
-                key={status}
-                disabled={
-                  disabled || (status === 'in-progress' && activeElsewhere)
-                }
-                onClick={() => onTransition(status)}
-              >
-                {status === 'in-progress'
-                  ? session.status === 'paused'
-                    ? 'Resume'
-                    : 'Start'
-                  : SESSION_STATUS_ACTIONS[status]}
-              </Button>
-            ))}
+            {getAllowedSessionTransitions(session.status).length > 0 && (
+              <details className="status-choices">
+                <summary>Change status</summary>
+                <div className="campaign-actions">
+                  {getAllowedSessionTransitions(session.status).map(
+                    (status) => (
+                      <Button
+                        key={status}
+                        disabled={
+                          disabled ||
+                          (status === 'in-progress' && activeElsewhere)
+                        }
+                        onClick={() => onTransition(status)}
+                      >
+                        {status === 'in-progress'
+                          ? session.status === 'paused'
+                            ? 'Resume'
+                            : 'Start'
+                          : SESSION_STATUS_ACTIONS[status]}
+                      </Button>
+                    ),
+                  )}
+                </div>
+              </details>
+            )}
           </div>
         )}
         {!readOnly &&

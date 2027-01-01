@@ -1,41 +1,59 @@
+@font-face {
+  font-family: Oswald;
+  src: url('../assets/Oswald-Bold.ttf');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Oswald;
+  src: url('../assets/Oswald-Medium.ttf');
+  font-weight: 500;
+  font-display: swap;
+}
 :root {
+  --font-display: Oswald, 'Arial Narrow', sans-serif;
+  --gutter: clamp(25px, 3.9vw, 80px);
+  --panel-pad: clamp(19px, 1.8vw, 35px);
+  --shell-page-gap: clamp(14px, 1.25vw, 24px);
+  --top: clamp(68px, 7.3vh, 85px);
+  font-size: clamp(15px, 0.89vw, 17px);
   color-scheme: dark;
 
   /* Core surfaces */
-  --color-void: #101215;
-  --color-surface: #191c21;
-  --color-elevated: #22262c;
+  --color-void: #0d1014;
+  --color-surface: #161a20;
+  --color-elevated: #20252d;
   --color-hover: #2b3037;
 
   /* Borders */
-  --color-border: #34383e;
-  --color-border-strong: #555b64;
+  --color-border: #343b45;
+  --color-border-strong: #727f90;
 
   /* Typography */
-  --color-text: #e7e5e1;
-  --color-text-secondary: #a5a9af;
-  --color-text-muted: #9298a1;
+  --color-text: #f7f6ef;
+  --color-text-secondary: #b2bac4;
+  --color-text-muted: #9aa4b1;
 
   /* Identity */
-  --color-accent: #d94a4a;
-  --color-accent-hover: #ed6262;
+  --color-accent: #ff5352;
+  --color-accent-hover: #ff716a;
   --color-accent-soft: #382124;
-  --color-on-accent: #101215;
+  --color-on-accent: #0d1014;
 
   /* Semantic colors */
-  --color-success: #8daf9d;
+  --color-success: #68dfda;
   --color-success-soft: #20332b;
 
-  --color-warning: #d5aa61;
+  --color-warning: #ffc46d;
   --color-warning-soft: #382e20;
 
   --color-danger: #f08080;
   --color-danger-soft: #392326;
 
-  --color-info: #91b5d1;
+  --color-info: #68dfda;
   --color-info-soft: #22313d;
 
-  --color-focus: #d5aa61;
+  --color-focus: #ffc46d;
 
   /* Typography */
   --font-sans:

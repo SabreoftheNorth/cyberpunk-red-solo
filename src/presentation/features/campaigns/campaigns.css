@@ -1,6 +1,6 @@
 .campaign-library {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
   gap: var(--space-4);
   align-items: start;
 }
@@ -91,4 +91,97 @@
   .campaign-form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.library-index {
+  display: grid;
+  gap: 0.5rem;
+}
+.campaign-row {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 1rem;
+  cursor: pointer;
+}
+.library-index svg {
+  color: var(--color-accent);
+  flex: none;
+}
+.library-index h2 {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.library-index span {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+.campaign-row:has(button[aria-pressed='true']) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.campaign-card .ui-panel__body {
+  padding: 0;
+}
+.campaign-card .workspace-stack {
+  padding: 1.2rem;
+}
+.campaign-poster {
+  padding: 1.25rem;
+  background: linear-gradient(120deg, #13181f, #272f39);
+  border-bottom: 1px solid var(--color-border);
+}
+.campaign-poster strong {
+  display: block;
+  font-size: 2rem;
+  margin: 0.55rem 0;
+}
+.campaign-poster p {
+  color: var(--color-text-secondary);
+}
+.library-rosters {
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+}
+.library-rosters .ui-button {
+  flex: auto;
+  min-height: 34px;
+  padding: 0.35rem 0.55rem;
+}
+.ui-dialog:has(.campaign-editor) {
+  width: min(650px, calc(100% - 32px));
+  border-top: 3px solid var(--color-accent);
+}
+.campaign-editor > .campaign-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+}
+@media (max-width: 800px) {
+  .campaign-library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .library-index {
+    max-height: 32vh;
+    overflow: auto;
+  }
+}
+
+.campaign-row button {
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.campaign-row button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.campaign-row:has(button:focus-visible) {
+  outline: 2px solid var(--color-focus);
 }

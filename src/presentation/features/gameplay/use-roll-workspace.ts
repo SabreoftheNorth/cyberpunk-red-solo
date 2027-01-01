@@ -16,9 +16,10 @@ interface History {
 }
 export function useRollWorkspace(tool: Tool) {
   const session = useTool(tool);
-  const { draft, update, read, campaignId, blocked } = session;
+  const { update, read, campaignId, blocked } = session;
   const { gameplay } = useApplication();
-  const { refresh } = draft;
+  const historySession = useTool('history');
+  const { refresh } = historySession.draft;
   const [history, setHistory] = useState<History | null>(null);
   useEffect(() => {
     if (!gameplay || blocked) return;
@@ -52,7 +53,7 @@ export function useRollWorkspace(tool: Tool) {
   }, [gameplay, campaignId, refresh, blocked]);
 
   function reload() {
-    update((s) => ({ refresh: s.refresh + 1 }));
+    historySession.update((s) => ({ refresh: s.refresh + 1 }));
   }
 
   async function run(work: () => Promise<void>) {
@@ -71,11 +72,11 @@ export function useRollWorkspace(tool: Tool) {
     const saved = await gameplay.save(record);
     if (!saved.ok)
       throw Error('Roll resolved but not saved: ' + saved.error.message);
-    update((s) => ({
+    reload();
+    update({
       pending: null,
-      refresh: s.refresh + 1,
       message: 'Saved to roll history.',
-    }));
+    });
   }
   function resolve(build: () => RollPayload, consume: Change) {
     if (!gameplay || read().pending) return;

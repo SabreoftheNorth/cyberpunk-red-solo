@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+import { SlidersHorizontal, Info, RotateCcw } from 'lucide-react';
+import { ContentPacks } from './ContentPacks';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { APP_INFO } from '@presentation/app/app-info';
 
@@ -24,7 +26,11 @@ const DENSITY_OPTIONS = [
 ] as const;
 
 export function SettingsScreen() {
+  const [params, setParams] = useSearchParams();
+  const content = params.get('tab') === 'content';
   const navigate = useNavigate();
+  const { artwork, highContrast, setArtwork, setContrast } =
+    useWorkspaceStore();
 
   const density = useWorkspaceStore((state) => state.density);
 
@@ -37,75 +43,121 @@ export function SettingsScreen() {
   const resetWorkspace = useWorkspaceStore((state) => state.resetWorkspace);
 
   return (
-    <div className="workspace-page">
+    <div
+      className={
+        'workspace-page display-settings' + (content ? ' content-settings' : '')
+      }
+    >
       <SectionHeading
-        eyebrow="System configuration"
+        eyebrow="Workspace"
         title="Settings"
-        description="Configure your local workspace."
+        actions={
+          <>
+            <Button aria-pressed={!content} onClick={() => setParams({})}>
+              Display
+            </Button>
+            <Button
+              aria-pressed={content}
+              onClick={() => setParams({ tab: 'content' })}
+            >
+              Content packs
+            </Button>
+          </>
+        }
       />
+      {content ? (
+        <ContentPacks />
+      ) : (
+        <>
+          <Panel
+            headingIcon={<SlidersHorizontal size={20} />}
+            heading="Display preferences"
+            description="These preferences apply to the current application session."
+          >
+            <div className="workspace-stack">
+              <Select
+                label="Display density"
+                options={DENSITY_OPTIONS}
+                value={density}
+                onChange={(event) => {
+                  const value = event.target.value;
 
-      <Panel
-        heading="Workspace preferences"
-        description="These preferences apply to the current application session."
-      >
-        <div className="workspace-stack">
-          <Select
-            label="Display density"
-            options={DENSITY_OPTIONS}
-            value={density}
-            onChange={(event) => {
-              const value = event.target.value;
+                  if (value === 'comfortable' || value === 'compact') {
+                    setDensity(value);
+                  }
+                }}
+              />
 
-              if (value === 'comfortable' || value === 'compact') {
-                setDensity(value);
-              }
-            }}
-          />
+              <label className="workspace-checkbox">
+                <input
+                  type="checkbox"
+                  checked={collapsed}
+                  onChange={(event) => setCollapsed(event.target.checked)}
+                />
+                Compact desktop navigation
+              </label>
 
-          <label className="workspace-checkbox">
-            <input
-              type="checkbox"
-              checked={collapsed}
-              onChange={(event) => setCollapsed(event.target.checked)}
-            />
-            Collapse desktop sidebar
-          </label>
+              <label className="workspace-checkbox">
+                <input
+                  type="checkbox"
+                  checked={highContrast}
+                  onChange={(e) => setContrast(e.target.checked)}
+                />
+                High contrast
+              </label>
+              <label className="workspace-checkbox">
+                <input
+                  type="checkbox"
+                  checked={!artwork}
+                  onChange={(e) => setArtwork(!e.target.checked)}
+                />
+                Hide scene artwork
+              </label>
+              <div>
+                <Button
+                  leadingIcon={<RotateCcw size={16} />}
+                  onClick={resetWorkspace}
+                >
+                  Reset preferences
+                </Button>
+              </div>
+            </div>
+          </Panel>
 
-          <div>
-            <Button onClick={resetWorkspace}>Reset preferences</Button>
-          </div>
-        </div>
-      </Panel>
+          <Panel
+            headingIcon={<Info size={20} />}
+            heading="Application information"
+          >
+            <dl className="workspace-definition-list">
+              <dt>Application</dt>
+              <dd>{APP_INFO.name}</dd>
 
-      <Panel heading="Application information">
-        <dl className="workspace-definition-list">
-          <dt>Application</dt>
-          <dd>{APP_INFO.name}</dd>
+              <dt>Game system</dt>
+              <dd>{APP_INFO.franchise}</dd>
 
-          <dt>Game system</dt>
-          <dd>{APP_INFO.franchise}</dd>
+              <dt>Version</dt>
+              <dd>{APP_INFO.version}</dd>
 
-          <dt>Version</dt>
-          <dd>{APP_INFO.version}</dd>
+              <dt>Development phase</dt>
+              <dd>{APP_INFO.developmentPhase}</dd>
 
-          <dt>Development phase</dt>
-          <dd>{APP_INFO.developmentPhase}</dd>
+              <dt>Storage</dt>
+              <dd>Local IndexedDB</dd>
+            </dl>
+          </Panel>
 
-          <dt>Storage</dt>
-          <dd>Local IndexedDB</dd>
-        </dl>
-      </Panel>
-
-      {import.meta.env.DEV && (
-        <Panel
-          heading="Development tools"
-          description="Internal presentation and component inspection."
-        >
-          <Button onClick={() => navigate('/design-system')}>
-            Open design system
-          </Button>
-        </Panel>
-      )}
+          {import.meta.env.DEV && (
+            <Panel
+              heading="Development tools"
+              description="Internal presentation and component inspection."
+            >
+              <Button onClick={() => navigate('/design-system')}>
+                Open design system
+              </Button>
+            </Panel>
+          )}
+        </>
+      )}{' '}
     </div>
   );
 }

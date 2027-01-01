@@ -1,58 +1,72 @@
-import { NavLink } from 'react-router-dom';
+import { Clock3, Dices, Eye, House, Layers, Ellipsis } from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { MODULES } from '@presentation/routes/module-registry';
+import { DisclosureMenu } from '../overlays/DisclosureMenu';
 
-import {
-  NAVIGATION_GROUPS,
-  getModulesByGroup,
-} from '@presentation/routes/module-registry';
+const play = [
+  ['Overview', '/', House],
+  ['Dice & Checks', '/dice', Dices],
+  ['Oracle', '/oracle', Eye],
+  ['Random Tables', '/tables', Layers],
+  ['History', '/history', Clock3],
+] as const;
 
-import { classNames } from '@presentation/utils/class-names';
-
-export interface SidebarNavigationProps {
-  readonly onNavigate?: () => void;
-}
-
-export function SidebarNavigation({ onNavigate }: SidebarNavigationProps) {
+export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
+  const location = useLocation();
+  const more = MODULES.filter(
+    (m) => m.status === 'planned' || m.id === 'missions' || m.id === 'settings',
+  );
+  function link(
+    [name, path, Icon]: readonly [string, string, typeof House],
+    label = name,
+  ) {
+    return (
+      <NavLink
+        key={path}
+        end={path !== '/campaigns'}
+        to={path}
+        title={name}
+        aria-label={name}
+        className="shell-nav-link"
+        onClick={onNavigate}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span>{label}</span>
+      </NavLink>
+    );
+  }
+  const extras = (
+    <>
+      <strong>Workspace</strong>
+      {more
+        .filter((m) => m.status === 'available')
+        .map((m) => link([m.label, m.path, m.icon]))}
+      <strong>Planned · unavailable</strong>
+      {more
+        .filter((m) => m.status === 'planned')
+        .map((m) => link([m.label, m.path, m.icon]))}
+    </>
+  );
+  const campaigns = MODULES.find((m) => m.id === 'campaigns')!;
   return (
     <nav className="shell-navigation" aria-label="Main navigation">
-      {NAVIGATION_GROUPS.map((group) => (
-        <section
-          key={group.id}
-          className="shell-navigation__group"
-          aria-label={group.label}
+      {play.map((item) => link(item))}
+      {link([campaigns.label, campaigns.path, campaigns.icon], 'Campaigns')}
+      {onNavigate ? (
+        extras
+      ) : (
+        <DisclosureMenu
+          key={location.pathname}
+          label="More destinations"
+          trigger={<Ellipsis />}
+          current={
+            location.pathname !== '/settings' &&
+            more.some((m) => m.path === location.pathname)
+          }
         >
-          <p className="shell-navigation__heading">{group.label}</p>
-
-          <ul className="shell-navigation__list">
-            {getModulesByGroup(group.id).map((module) => {
-              const Icon = module.icon;
-
-              return (
-                <li key={module.id}>
-                  <NavLink
-                    to={module.path}
-                    end
-                    aria-label={module.label}
-                    title={module.label}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      classNames(
-                        'shell-nav-link',
-                        isActive && 'shell-nav-link--active',
-                      )
-                    }
-                  >
-                    <Icon size={18} aria-hidden="true" />
-
-                    <span className="shell-nav-link__label">
-                      {module.label}
-                    </span>
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+          {extras}
+        </DisclosureMenu>
+      )}
     </nav>
   );
 }

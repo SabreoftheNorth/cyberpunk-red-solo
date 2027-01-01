@@ -1,0 +1,320 @@
+.roster {
+  gap: clamp(12px, 1.6vh, 22px);
+}
+.roster-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.roster-tabs button,
+.record-pick,
+.related button,
+.status-choices summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1rem;
+  text-align: left;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.roster-tabs button {
+  font: 500 1rem var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.roster-tabs button[aria-current],
+.roster-tabs button:hover,
+.related button:hover,
+.status-choices summary:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+.roster-tabs button[aria-current] {
+  border-color: var(--color-border-strong);
+  border-bottom: 2px solid var(--color-accent);
+}
+.roster-tabs button[aria-current] svg,
+.record-pick[aria-pressed='true'] svg {
+  color: var(--color-accent);
+}
+.roster-tabs small {
+  color: var(--color-text-muted);
+  font: 0.85rem var(--font-mono);
+}
+.roster-index,
+.roster-index section {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.record-pick {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  padding: 1rem 1.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record-pick:hover {
+  background: var(--color-elevated);
+  border-color: var(--color-border-strong);
+}
+.record-pick[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  box-shadow: inset 3px 0 var(--color-accent);
+}
+.record-pick span,
+.related button span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.record-pick strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 1.02rem;
+}
+.record-pick small {
+  display: block;
+  margin-top: 0.2rem;
+  text-transform: capitalize;
+}
+.roster-detail {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.roster-detail > .ui-button {
+  color: var(--color-success);
+  margin: 0.4rem 1rem;
+}
+.roster-detail .campaign-card {
+  border: 0;
+}
+.roster-detail .ui-panel__header {
+  padding: 1.5rem;
+  background: linear-gradient(120deg, #13181f, #272f39);
+}
+.roster-detail .ui-panel__heading {
+  font-size: clamp(1.5rem, 2vw, 2.25rem);
+  line-height: 1.25;
+}
+.roster-detail .workspace-stack {
+  padding: 1.4rem;
+}
+.roster-detail .campaign-card__description {
+  max-height: none;
+  overflow: visible;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.roster-detail .campaign-card__metadata .workspace-muted {
+  margin-left: auto;
+}
+.roster-detail .campaign-actions {
+  align-items: flex-start;
+}
+.roster-detail .campaign-actions > .ui-button {
+  min-height: 44px;
+}
+.status-choices summary {
+  list-style: none;
+  border-color: var(--color-border-strong);
+  background: var(--color-elevated);
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+.status-choices summary:before {
+  content: '⌄';
+  line-height: 0.8;
+}
+.status-choices[open] {
+  flex-basis: 100%;
+}
+.status-choices[open] summary {
+  width: max-content;
+}
+.status-choices > div {
+  padding-top: 0.75rem;
+}
+.related:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1.5rem;
+  padding: 1.3rem;
+  border-top: 1px solid var(--color-border);
+}
+.related h3,
+.roster-index h3 {
+  font: 500 1.12rem var(--font-display);
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+.related button {
+  width: 100%;
+  border-top-color: var(--color-border);
+  padding: 0.7rem 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.ui-dialog:has(.record-dialog) {
+  width: min(720px, calc(100% - 32px));
+  border-top: 3px solid var(--color-accent);
+}
+.ui-dialog:has(.record-dialog) > .ui-dialog__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+.record-dialog .campaign-form-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.record-dialog .campaign-form-fields > :first-child,
+.record-dialog .campaign-form-fields > :has(textarea),
+.record-dialog fieldset fieldset {
+  grid-column: 1/-1;
+}
+.record-dialog fieldset fieldset {
+  border: 1px solid var(--color-border);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.record-dialog .ui-textarea {
+  min-height: 5rem;
+  height: 5rem;
+}
+.record-dialog .campaign-actions {
+  justify-content: flex-end;
+}
+.record-dialog form > .campaign-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--panel-pad));
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  margin-bottom: calc(-1 * var(--panel-pad));
+}
+@media (min-width: 801px) {
+  .roster-index {
+    max-height: 65vh;
+    overflow: auto;
+    padding: 0.3rem;
+  }
+}
+@media (max-width: 800px) {
+  .roster-index {
+    max-height: 34vh;
+    overflow: auto;
+    padding: 0.3rem;
+  }
+  .roster-tabs button {
+    font-size: 0.86rem;
+    padding: 0.5rem;
+    gap: 0.35rem;
+  }
+  .roster-tabs {
+    gap: 0.25rem;
+  }
+  .roster-detail .workspace-stack,
+  .roster-detail .ui-panel__header {
+    padding: 1rem;
+  }
+  .roster .ui-section-heading__actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 560px) {
+  .record-dialog .campaign-form-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .roster-tabs button {
+    flex: 1;
+  }
+  .roster .campaign-actions .ui-button {
+    white-space: normal;
+  }
+}
+.roster-detail .ui-panel__heading {
+  display: block;
+  white-space: pre-line;
+}
+.roster-detail .ui-panel__heading::first-line {
+  font: 600 0.8rem/2 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--color-accent-hover);
+}
+.roster .campaign-actions .ui-button {
+  align-self: center;
+}
+.roster-tabs button {
+  white-space: nowrap;
+  flex: none;
+}
+.record-dialog input[type='checkbox'] {
+  appearance: auto;
+  accent-color: var(--color-accent);
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.5rem;
+}
+.record-dialog label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .roster-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roster-tabs button {
+    padding: 0.45rem 0.25rem;
+    font-size: 0.8rem;
+  }
+  .roster-tabs svg {
+    flex: none;
+  }
+  .roster .ui-section-heading__actions {
+    width: 100%;
+  }
+  .roster-index {
+    max-height: 40vh;
+  }
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  .shell-main:has(.roster) {
+    padding-block: 14px;
+  }
+  .roster-detail .ui-panel__header,
+  .roster-detail .workspace-stack,
+  .related:not(:empty) {
+    padding: 1rem;
+  }
+  .roster-detail .workspace-stack {
+    gap: 0.8rem;
+  }
+  .roster-detail .related button {
+    padding: 0.45rem 0;
+  }
+}
+.roster-detail .ui-panel__header > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  .roster-detail > .ui-button {
+    margin-block: 0;
+    min-height: 34px;
+  }
+  .roster-detail .ui-panel__header {
+    padding-block: 0.65rem;
+  }
+  .roster-detail .related:not(:empty) {
+    padding-block: 0.7rem;
+  }
+}

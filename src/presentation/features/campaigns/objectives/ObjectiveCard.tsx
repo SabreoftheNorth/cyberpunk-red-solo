@@ -12,6 +12,7 @@ interface ObjectiveCardProps {
   readonly objective: Objective;
   readonly readOnly: boolean;
   readonly disabled: boolean;
+  readonly action: React.ReactNode;
   readonly onEdit: () => void;
   readonly onTransition: (status: ObjectiveStatus) => void;
 }
@@ -20,12 +21,13 @@ export function ObjectiveCard({
   objective,
   readOnly,
   disabled,
+  action,
   onEdit,
   onTransition,
 }: ObjectiveCardProps) {
   return (
     <Panel
-      heading={objective.title}
+      heading={'Objective / ' + objective.position + '\n' + objective.title}
       className="campaign-card"
       actions={
         <Badge
@@ -61,21 +63,26 @@ export function ObjectiveCard({
 
         {!readOnly && (
           <div className="campaign-actions">
+            {action}
             <Button disabled={disabled} onClick={onEdit}>
               Edit objective
             </Button>
-
-            {OBJECTIVE_STATUSES.filter((status) =>
-              canTransitionObjective(objective.status, status),
-            ).map((status) => (
-              <Button
-                key={status}
-                disabled={disabled}
-                onClick={() => onTransition(status)}
-              >
-                {OBJECTIVE_STATUS_ACTIONS[status]}
-              </Button>
-            ))}
+            <details className="status-choices">
+              <summary>Change status</summary>
+              <div className="campaign-actions">
+                {OBJECTIVE_STATUSES.filter((status) =>
+                  canTransitionObjective(objective.status, status),
+                ).map((status) => (
+                  <Button
+                    key={status}
+                    disabled={disabled}
+                    onClick={() => onTransition(status)}
+                  >
+                    {OBJECTIVE_STATUS_ACTIONS[status]}
+                  </Button>
+                ))}
+              </div>
+            </details>
           </div>
         )}
       </div>

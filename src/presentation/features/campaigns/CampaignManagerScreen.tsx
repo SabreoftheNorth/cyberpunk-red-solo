@@ -1,3 +1,6 @@
+import { rosterPath } from './rosters';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { NewCampaign } from './NewCampaign';
 import { useState } from 'react';
 import { FolderOpen, Plus, RefreshCw } from 'lucide-react';
 
@@ -16,7 +19,6 @@ import type { CampaignSortOption } from '@application/queries/campaign.queries';
 import { filterAndSortCampaigns } from '@application/queries/campaign-query-utils';
 
 import {
-  Badge,
   Button,
   Panel,
   SectionHeading,
@@ -36,13 +38,6 @@ import { CampaignCard } from './CampaignCard';
 import { CampaignForm } from './CampaignForm';
 import { useCampaignWorkspace } from './workspace/use-campaign-workspace';
 
-import { ParticipantRoster } from './participants/ParticipantRoster';
-import { ChapterRoster } from './chapters/ChapterRoster';
-import { MissionRoster } from './missions/MissionRoster';
-import { SessionRoster } from './sessions/SessionRoster';
-import { SceneRoster } from './scenes/SceneRoster';
-import { ObjectiveRoster } from './objectives/ObjectiveRoster';
-
 import './campaigns.css';
 
 type EditorState =
@@ -59,26 +54,18 @@ interface PendingTransition {
 export function CampaignManagerScreen() {
   const workspace = useCampaignWorkspace();
 
+  const navigate = useNavigate();
+  const route = useLocation();
+  const selected = workspace.selectedCampaign;
+  const [preview, setPreview] = useState<Campaign['id'] | null>(
+    route.state?.preview ?? null,
+  );
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<CampaignStatus | ''>('');
   const [approach, setApproach] = useState<CampaignApproach | ''>('');
   const [sort, setSort] = useState<CampaignSortOption>('updated-descending');
 
   const [editor, setEditor] = useState<EditorState>(null);
-  const [rosterCampaign, setRosterCampaign] = useState<Campaign | null>(null);
-  const [rosterBusy, setRosterBusy] = useState(false);
-  const [chapterCampaign, setChapterCampaign] = useState<Campaign | null>(null);
-  const [missionCampaign, setMissionCampaign] = useState<Campaign | null>(null);
-  const [sessionCampaign, setSessionCampaign] = useState<Campaign | null>(null);
-  const [sessionBusy, setSessionBusy] = useState(false);
-  const [sceneCampaign, setSceneCampaign] = useState<Campaign | null>(null);
-  const [objectiveCampaign, setObjectiveCampaign] = useState<Campaign | null>(
-    null,
-  );
-  const [chapterBusy, setChapterBusy] = useState(false);
-  const [missionBusy, setMissionBusy] = useState(false);
-  const [sceneBusy, setSceneBusy] = useState(false);
-  const [objectiveBusy, setObjectiveBusy] = useState(false);
   const [pending, setPending] = useState<PendingTransition | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -91,16 +78,9 @@ export function CampaignManagerScreen() {
   });
 
   const campaigns = filtered.ok ? filtered.value : [];
-  const disabled =
-    workspace.busy ||
-    workspace.loading ||
-    rosterBusy ||
-    chapterBusy ||
-    missionBusy ||
-    sessionBusy ||
-    sceneBusy ||
-    objectiveBusy;
-
+  const current =
+    campaigns.find((c) => c.id === (preview ?? selected?.id)) ?? campaigns[0];
+  const disabled = workspace.busy || workspace.loading;
   async function selectCampaign(campaign: Campaign) {
     setError(null);
     setNotice(null);
@@ -115,7 +95,7 @@ export function CampaignManagerScreen() {
       return;
     }
 
-    setNotice(`Selected ${campaign.name}.`);
+    navigate('/');
   }
 
   async function clearSelection() {
@@ -132,7 +112,7 @@ export function CampaignManagerScreen() {
       return;
     }
 
-    setNotice('Workspace selection cleared.');
+    navigate('/');
   }
 
   async function confirmTransition() {
@@ -172,9 +152,9 @@ export function CampaignManagerScreen() {
   return (
     <div className="workspace-page">
       <SectionHeading
-        eyebrow="Campaign management"
-        title="Campaign Manager"
-        description="Create, organize and manage your local campaigns."
+        eyebrow="Library"
+        title="Campaigns"
+
         actions={
           <div className="campaign-actions">
             <Button
@@ -200,38 +180,17 @@ export function CampaignManagerScreen() {
         }
       />
 
-      <Panel
-        accent
-        heading="Selected campaign"
-        actions={
-          (workspace.selectedCampaign || workspace.selectionError) && (
-            <Button disabled={disabled} onClick={() => void clearSelection()}>
-              Clear selection
-            </Button>
-          )
-        }
-      >
-        {workspace.selectionError ? (
-          <p className="campaign-error" role="alert">
-            {workspace.selectionError.message} Clear the selection or select
-            another campaign.
-          </p>
-        ) : workspace.selectedCampaign ? (
-          <div className="workspace-stack">
-            <strong className="campaign-selected-name">
-              {workspace.selectedCampaign.name}
-            </strong>
-
-            <div className="campaign-card__metadata">
-              <Badge>{workspace.selectedCampaign.status}</Badge>
-              <Badge>{workspace.selectedCampaign.approach}</Badge>
-            </div>
-          </div>
-        ) : (
-          <p className="workspace-muted">No campaign selected.</p>
-        )}
-      </Panel>
-
+      {workspace.selectionError && (
+        <p className="campaign-error" role="alert">
+          {workspace.selectionError.message} Clear the selection or select
+          another campaign.
+        </p>
+      )}
+      {(selected || workspace.selectionError) && !current && (
+        <Button disabled={disabled} onClick={() => void clearSelection()}>
+          Clear selection
+        </Button>
+      )}
       {error && (
         <p className="campaign-error" role="alert">
           {error}
@@ -244,10 +203,7 @@ export function CampaignManagerScreen() {
         </p>
       )}
 
-      <Panel
-        heading="Campaign library"
-        description={`${campaigns.length} of ${workspace.campaigns.length} campaigns`}
-      >
+      {workspace.campaigns.length > 0 && (
         <div className="campaign-filters">
           <Input
             label="Search campaigns"
@@ -301,7 +257,7 @@ export function CampaignManagerScreen() {
             }
           />
         </div>
-      </Panel>
+      )}
 
       {workspace.loading ? (
         <Panel>
@@ -359,160 +315,82 @@ export function CampaignManagerScreen() {
         </Panel>
       ) : (
         <div className="campaign-library">
-          {campaigns.map((campaign) => (
+          <div className="library-index">
+            {campaigns.map((c) => (
+              <div key={c.id} className="campaign-row">
+                <FolderOpen size={18} />
+                <div>
+                  <h2>
+                    <button
+                      type="button"
+                      aria-describedby={'meta-' + c.id}
+                      aria-pressed={current?.id === c.id}
+                      disabled={disabled}
+                      onClick={() => setPreview(c.id)}
+                    >
+                      {c.name}
+                    </button>
+                  </h2>
+                  <span id={'meta-' + c.id}>
+                    {selected?.id === c.id ? 'Selected · ' : ''}
+                    {c.status} · {c.approach}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          {current && (
             <CampaignCard
-              key={campaign.id}
-              campaign={campaign}
-              selected={workspace.selectedCampaign?.id === campaign.id}
+              key={current.id}
+              campaign={current}
+              selected={workspace.selectedCampaign?.id === current.id}
               disabled={disabled}
-              onSelect={() => void selectCampaign(campaign)}
-              onEdit={() => setEditor({ mode: 'edit', campaign })}
-              onParticipants={() => setRosterCampaign(campaign)}
-              onChapters={() => setChapterCampaign(campaign)}
-              onMissions={() => setMissionCampaign(campaign)}
-              onSessions={() => setSessionCampaign(campaign)}
-              onScenes={() => setSceneCampaign(campaign)}
-              onObjectives={() => setObjectiveCampaign(campaign)}
+              onClear={
+                selected || workspace.selectionError
+                  ? () => void clearSelection()
+                  : undefined
+              }
+              onSelect={() =>
+                current.id === selected?.id
+                  ? navigate('/')
+                  : void selectCampaign(current)
+              }
+              onEdit={() => setEditor({ mode: 'edit', campaign: current })}
+              onParticipants={() =>
+                navigate(rosterPath(current.id, 'participants'))
+              }
+              onChapters={() => navigate(rosterPath(current.id, 'chapters'))}
+              onMissions={() => navigate(rosterPath(current.id, 'missions'))}
+              onSessions={() => navigate(rosterPath(current.id, 'sessions'))}
+              onScenes={() => navigate(rosterPath(current.id, 'scenes'))}
+              onObjectives={() =>
+                navigate(rosterPath(current.id, 'objectives'))
+              }
               onTransition={(type, label) =>
-                setPending({ campaign, type, label })
+                setPending({ campaign: current, type, label })
               }
             />
-          ))}
+          )}
         </div>
       )}
 
+      <NewCampaign open={editor?.mode === 'create'} onClose={closeEditor} />
       <Dialog
-        open={rosterCampaign !== null}
-        title={
-          rosterCampaign
-            ? `Participants: ${rosterCampaign.name}`
-            : 'Participants'
-        }
-        onClose={() => {
-          if (!rosterBusy) setRosterCampaign(null);
-        }}
-      >
-        {rosterCampaign && (
-          <ParticipantRoster
-            key={rosterCampaign.id}
-            campaign={rosterCampaign}
-            onBusyChange={setRosterBusy}
-          />
-        )}
-      </Dialog>
-
-      <Dialog
-        open={chapterCampaign !== null}
-        title={
-          chapterCampaign ? `Chapters: ${chapterCampaign.name}` : 'Chapters'
-        }
-        onClose={() => {
-          if (!chapterBusy) setChapterCampaign(null);
-        }}
-      >
-        {chapterCampaign && (
-          <ChapterRoster
-            key={chapterCampaign.id}
-            campaign={chapterCampaign}
-            onBusyChange={setChapterBusy}
-          />
-        )}
-      </Dialog>
-
-      <Dialog
-        open={missionCampaign !== null}
-        title={
-          missionCampaign ? `Missions: ${missionCampaign.name}` : 'Missions'
-        }
-        onClose={() => {
-          if (!missionBusy) setMissionCampaign(null);
-        }}
-      >
-        {missionCampaign && (
-          <MissionRoster
-            key={missionCampaign.id}
-            campaign={missionCampaign}
-            onBusyChange={setMissionBusy}
-          />
-        )}
-      </Dialog>
-
-      <Dialog
-        open={sessionCampaign !== null}
-        title={
-          sessionCampaign ? `Sessions: ${sessionCampaign.name}` : 'Sessions'
-        }
-        onClose={() => {
-          if (!sessionBusy) setSessionCampaign(null);
-        }}
-      >
-        {sessionCampaign && (
-          <SessionRoster
-            key={sessionCampaign.id}
-            campaign={sessionCampaign}
-            onBusyChange={setSessionBusy}
-          />
-        )}
-      </Dialog>
-
-      <Dialog
-        open={sceneCampaign !== null}
-        title={sceneCampaign ? `Scenes: ${sceneCampaign.name}` : 'Scenes'}
-        onClose={() => {
-          if (!sceneBusy) setSceneCampaign(null);
-        }}
-      >
-        {sceneCampaign && (
-          <SceneRoster
-            key={sceneCampaign.id}
-            campaign={sceneCampaign}
-            onBusyChange={setSceneBusy}
-          />
-        )}
-      </Dialog>
-
-      <Dialog
-        open={objectiveCampaign !== null}
-        title={
-          objectiveCampaign
-            ? `Objectives: ${objectiveCampaign.name}`
-            : 'Objectives'
-        }
-        onClose={() => {
-          if (!objectiveBusy) setObjectiveCampaign(null);
-        }}
-      >
-        {objectiveCampaign && (
-          <ObjectiveRoster
-            key={objectiveCampaign.id}
-            campaign={objectiveCampaign}
-            onBusyChange={setObjectiveBusy}
-          />
-        )}
-      </Dialog>
-
-      <Dialog
-        open={editor !== null}
-        title={editor?.mode === 'edit' ? 'Edit campaign' : 'New campaign'}
+        open={editor?.mode === 'edit'}
+        title="Edit campaign"
         onClose={closeEditor}
       >
-        {editor && (
+        {editor?.mode === 'edit' && (
           <CampaignForm
-            key={editor.mode === 'edit' ? editor.campaign.id : 'new'}
-            campaign={editor.mode === 'edit' ? editor.campaign : null}
+            campaign={editor.campaign}
             onCancel={closeEditor}
             onSaved={() => {
-              setNotice(
-                editor.mode === 'edit'
-                  ? 'Campaign updated.'
-                  : 'Campaign created.',
-              );
+              setNotice('Campaign updated.');
               setEditor(null);
             }}
           />
         )}
       </Dialog>
-
       <Dialog
         open={pending !== null}
         title={pending ? `${pending.label} campaign` : 'Confirm action'}

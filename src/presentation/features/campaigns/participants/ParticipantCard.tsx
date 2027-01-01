@@ -14,6 +14,7 @@ interface ParticipantCardProps {
   readonly participant: CampaignParticipant;
   readonly readOnly: boolean;
   readonly disabled: boolean;
+  readonly action: React.ReactNode;
   readonly onEdit: () => void;
   readonly onTransition: (status: ParticipantStatus) => void;
 }
@@ -24,12 +25,18 @@ export function ParticipantCard({
   participant,
   readOnly,
   disabled,
+  action,
   onEdit,
   onTransition,
 }: ParticipantCardProps) {
   return (
     <Panel
-      heading={participant.name}
+      heading={
+        'Participant / ' +
+        participant.participationType +
+        '\n' +
+        participant.name
+      }
       className="campaign-card"
       actions={
         <Badge
@@ -63,21 +70,26 @@ export function ParticipantCard({
 
         {!readOnly && (
           <div className="campaign-actions">
+            {action}
             <Button disabled={disabled} onClick={onEdit}>
               Edit participant
             </Button>
-
-            {PARTICIPANT_STATUSES.filter((status) =>
-              canTransitionParticipant(participant.status, status),
-            ).map((status) => (
-              <Button
-                key={status}
-                disabled={disabled}
-                onClick={() => onTransition(status)}
-              >
-                {PARTICIPANT_STATUS_ACTIONS[status]}
-              </Button>
-            ))}
+            <details className="status-choices">
+              <summary>Change status</summary>
+              <div className="campaign-actions">
+                {PARTICIPANT_STATUSES.filter((status) =>
+                  canTransitionParticipant(participant.status, status),
+                ).map((status) => (
+                  <Button
+                    key={status}
+                    disabled={disabled}
+                    onClick={() => onTransition(status)}
+                  >
+                    {PARTICIPANT_STATUS_ACTIONS[status]}
+                  </Button>
+                ))}
+              </div>
+            </details>
           </div>
         )}
       </div>

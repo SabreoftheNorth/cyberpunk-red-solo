@@ -76,7 +76,7 @@ describe('Application shell', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Overview',
+        name: 'Welcome to Night City',
         level: 1,
       }),
     ).toBeInTheDocument();
@@ -114,17 +114,22 @@ describe('Application shell', () => {
 
   it('shows the absence of an active campaign', () => {
     renderWorkspace();
+    expect(screen.getByText('No campaign required')).toBeVisible();
 
     expect(
       screen.getByRole('heading', {
-        name: 'No active campaign',
+        name: 'Standalone play',
       }),
     ).toBeInTheDocument();
   });
 
-  it('renders every registered navigation link', () => {
+  it('renders every registered navigation link', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
 
+    await user.click(
+      desktopSidebar().getByRole('button', { name: 'More destinations' }),
+    );
     for (const module of MODULES) {
       expect(
         desktopSidebar().getByRole('link', { name: module.label }),
@@ -132,9 +137,13 @@ describe('Application shell', () => {
     }
   });
 
-  it('marks the current route as active', () => {
+  it('marks the current route as active', async () => {
+    const user = userEvent.setup();
     renderWorkspace('/missions');
 
+    await user.click(
+      desktopSidebar().getByRole('button', { name: 'More destinations' }),
+    );
     expect(
       desktopSidebar().getByRole('link', { name: 'Missions' }),
     ).toHaveAttribute('aria-current', 'page');
@@ -170,6 +179,9 @@ describe('Application shell', () => {
 
     const header = screen.getByRole('banner', { name: 'Application header' });
 
+    await user.click(
+      desktopSidebar().getByRole('button', { name: 'More destinations' }),
+    );
     await user.click(desktopSidebar().getByRole('link', { name: 'Journal' }));
 
     expect(screen.getByRole('banner', { name: 'Application header' })).toBe(
@@ -190,7 +202,7 @@ describe('Application shell', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Campaign Manager',
+        name: 'Campaigns',
         level: 1,
       }),
     ).toBeInTheDocument();
@@ -222,7 +234,7 @@ describe('Application shell', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Collapse sidebar',
+        name: 'Compact navigation',
       }),
     );
 
@@ -230,7 +242,7 @@ describe('Application shell', () => {
 
     expect(
       screen.getByRole('button', {
-        name: 'Expand sidebar',
+        name: 'Show navigation labels',
       }),
     ).toBeInTheDocument();
   });
@@ -242,10 +254,13 @@ describe('Application shell', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Collapse sidebar',
+        name: 'Compact navigation',
       }),
     );
 
+    await user.click(
+      desktopSidebar().getByRole('button', { name: 'More destinations' }),
+    );
     await user.click(desktopSidebar().getByRole('link', { name: 'Missions' }));
 
     expect(useWorkspaceStore.getState().sidebarCollapsed).toBe(true);
@@ -289,7 +304,7 @@ describe('Application shell', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Overview',
+        name: 'Welcome to Night City',
         level: 1,
       }),
     ).toBeInTheDocument();
@@ -350,7 +365,7 @@ describe('Settings screen', () => {
 
     await user.click(
       screen.getByRole('checkbox', {
-        name: 'Collapse desktop sidebar',
+        name: 'Compact desktop navigation',
       }),
     );
 
@@ -498,4 +513,167 @@ describe('Random table workspace', () => {
     const result = await dependencies.gameplay.list(null);
     expect(result.ok && result.value.map((r) => r.kind)).toEqual(['table']);
   });
+});
+it('discloses planned routes separately and restores focus on Escape', async () => {
+  const user = userEvent.setup();
+  renderWorkspace();
+  const trigger = desktopSidebar().getByRole('button', {
+    name: 'More destinations',
+  });
+  expect(desktopSidebar().queryByRole('link', { name: 'Journal' })).toBeNull();
+  await user.click(trigger);
+  expect(desktopSidebar().getByText(/Planned · unavailable/)).toBeVisible();
+  await user.tab();
+  await user.keyboard('{Escape}');
+  expect(trigger).toHaveFocus();
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+it('opens History by shortcut and resets artwork and contrast preferences', async () => {
+  const user = userEvent.setup();
+  renderWorkspace('/settings');
+  await user.click(screen.getByLabelText('High contrast'));
+  await user.click(screen.getByLabelText('Hide scene artwork'));
+  expect(useWorkspaceStore.getState()).toMatchObject({
+    artwork: false,
+    highContrast: true,
+  });
+  await user.click(screen.getByText('Reset preferences'));
+  expect(useWorkspaceStore.getState()).toMatchObject({
+    artwork: true,
+    highContrast: false,
+  });
+  await user.keyboard('{Alt>}5{/Alt}');
+  expect(
+    await screen.findByRole('heading', { name: 'History', level: 1 }),
+  ).toBeInTheDocument();
+  expect(
+    desktopSidebar().getByRole('link', { name: 'History' }),
+  ).toHaveAttribute('aria-current', 'page');
+});
+it('carries a note between tool history and the shared history destination', async () => {
+  const user = userEvent.setup();
+  renderWorkspace('/dice');
+  await user.click(screen.getByRole('button', { name: 'Resolve roll' }));
+  const entry = await screen.findByText(/vs DV 15 ·/);
+  await user.click(entry);
+  await user.type(screen.getByLabelText('Narrative interpretation'), 'Signal');
+  await user.click(desktopSidebar().getByRole('link', { name: 'History' }));
+  expect(await screen.findByDisplayValue('Signal')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Save interpretation' }));
+  expect(await screen.findByText('Saved.')).toBeVisible();
+  await user.click(
+    desktopSidebar().getByRole('link', { name: 'Dice & Checks' }),
+  );
+  expect(await screen.findByDisplayValue('Signal')).toBeVisible();
+});
+
+describe('Table sources', () => {
+  it('navigates the catalog as one keyboard stop without selecting on focus', async () => {
+    const user = userEvent.setup();
+    await dependencies.contentPersistence.installStarter();
+    renderWorkspace('/tables');
+    screen.getByLabelText('Category').focus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: /^Verbs/ })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('button', { name: /^Nouns/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Roll table' })).toBeDisabled();
+    await user.keyboard('{Enter}{Tab}');
+    expect(screen.getByText('View entries')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Roll table' })).toBeEnabled();
+  });
+
+  it('offers original prompts explicitly, previews entries and preserves an empty history until rolling', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/tables');
+    expect(await dependencies.database.contentPacks.count()).toBe(0);
+    await user.click(
+      screen.getByRole('button', { name: 'Add Street Signals' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: /^Scene details/ }),
+    );
+    expect(
+      screen.getByText('Street Signals · Original · unofficial'),
+    ).toBeVisible();
+    await user.click(screen.getByText('View entries'));
+    expect(screen.getByText(/Every clock/)).toBeVisible();
+    expect(await dependencies.gameplay.list(null)).toMatchObject({
+      ok: true,
+      value: [],
+    });
+    await user.click(screen.getByLabelText('Manual table dice'));
+    await user.type(
+      screen.getByLabelText('Dice values (comma separated)'),
+      '6',
+    );
+    await user.click(screen.getByRole('button', { name: /^Verbs/ }));
+    expect(screen.getByLabelText('Dice values (comma separated)')).toHaveValue(
+      '',
+    );
+    await user.type(screen.getByLabelText('Search tables'), 'nouns');
+    expect(screen.getByRole('button', { name: 'Roll table' })).toBeDisabled();
+    expect(await dependencies.database.contentPacks.count()).toBe(1);
+  });
+  it('keeps file management in Settings and reports invalid imports without replacing packs', async () => {
+    const user = userEvent.setup();
+    await dependencies.contentPersistence.installStarter();
+    renderWorkspace('/settings');
+    await user.click(screen.getByRole('button', { name: 'Content packs' }));
+    const input = screen.getByLabelText('Import JSON content pack');
+    await user.upload(
+      input,
+      new File(['{'], 'bad.json', { type: 'application/json' }),
+    );
+    expect(await screen.findByText('Invalid JSON.')).toBeVisible();
+    expect(await dependencies.database.contentPacks.count()).toBe(1);
+    await user.click(screen.getByText('Browse tables'));
+    expect(screen.queryByLabelText('Import JSON content pack')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Verbs/ })).toBeVisible();
+  });
+  it('offers no substitute or install when the only pack is unavailable', async () => {
+    await dependencies.database.contentPacks.add({ id: 'broken', text: '{' });
+    expect((await dependencies.contentPersistence.restore()).ok).toBe(false);
+    expect(dependencies.contentPersistence.continueValidated()).toBe(true);
+    renderWorkspace('/tables');
+    expect(screen.queryByText('Add Street Signals')).toBeNull();
+    expect(
+      screen.getByText('No validated tables are available.'),
+    ).toBeVisible();
+    expect((await dependencies.contentPersistence.installStarter()).ok).toBe(
+      false,
+    );
+    expect(await dependencies.database.contentPacks.toArray()).toEqual([
+      { id: 'broken', text: '{' },
+    ]);
+  });
+});
+
+it('finds the saved Oracle note by text and type and keeps session choices independent', async () => {
+  const user = userEvent.setup();
+  renderWorkspace('/oracle');
+  await user.type(screen.getByLabelText('Question'), 'Is it clear?');
+  await user.click(screen.getByRole('button', { name: 'Resolve roll' }));
+  await user.click(await screen.findByRole('button', { name: 'Keep' }));
+  await user.type(
+    screen.getByLabelText('Narrative interpretation'),
+    'A hidden exit',
+  );
+  await user.click(screen.getByText('Save interpretation'));
+  await screen.findByText('Saved.');
+  await user.click(desktopSidebar().getByRole('link', { name: 'History' }));
+  await user.type(screen.getByLabelText('Search history'), 'HIDDEN');
+  expect(await screen.findByText('Kept')).toBeVisible();
+  await user.selectOptions(screen.getByLabelText('Show'), 'open');
+  expect(screen.getByText('No matching rolls.')).toBeVisible();
+  await user.selectOptions(screen.getByLabelText('Show'), 'closed');
+  await user.click(screen.getByText('Pass'));
+  expect(screen.getByText('Passed')).toBeVisible();
+  expect(await dependencies.database.rollHistory.toArray()).toMatchObject([
+    {
+      kind: 'closed',
+      interpretation: 'A hidden exit',
+      result: { question: 'Is it clear?' },
+    },
+  ]);
 });

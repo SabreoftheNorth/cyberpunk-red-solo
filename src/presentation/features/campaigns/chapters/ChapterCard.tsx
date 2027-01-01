@@ -12,6 +12,7 @@ interface ChapterCardProps {
   readonly chapter: Chapter;
   readonly readOnly: boolean;
   readonly disabled: boolean;
+  readonly action: React.ReactNode;
   readonly onEdit: () => void;
   readonly onTransition: (status: ChapterStatus) => void;
 }
@@ -20,12 +21,13 @@ export function ChapterCard({
   chapter,
   readOnly,
   disabled,
+  action,
   onEdit,
   onTransition,
 }: ChapterCardProps) {
   return (
     <Panel
-      heading={chapter.title}
+      heading={'Chapter / ' + chapter.position + '\n' + chapter.title}
       className="campaign-card"
       actions={
         <Badge
@@ -57,21 +59,26 @@ export function ChapterCard({
 
         {!readOnly && (
           <div className="campaign-actions">
+            {action}
             <Button disabled={disabled} onClick={onEdit}>
               Edit chapter
             </Button>
-
-            {CHAPTER_STATUSES.filter((status) =>
-              canTransitionChapter(chapter.status, status),
-            ).map((status) => (
-              <Button
-                key={status}
-                disabled={disabled}
-                onClick={() => onTransition(status)}
-              >
-                {CHAPTER_STATUS_ACTIONS[status]}
-              </Button>
-            ))}
+            <details className="status-choices">
+              <summary>Change status</summary>
+              <div className="campaign-actions">
+                {CHAPTER_STATUSES.filter((status) =>
+                  canTransitionChapter(chapter.status, status),
+                ).map((status) => (
+                  <Button
+                    key={status}
+                    disabled={disabled}
+                    onClick={() => onTransition(status)}
+                  >
+                    {CHAPTER_STATUS_ACTIONS[status]}
+                  </Button>
+                ))}
+              </div>
+            </details>
           </div>
         )}
       </div>

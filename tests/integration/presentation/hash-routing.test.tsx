@@ -62,7 +62,7 @@ describe('Production hash routing', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Overview',
+        name: 'Welcome to Night City',
         level: 1,
       }),
     ).toBeInTheDocument();
@@ -184,7 +184,7 @@ describe('Production hash routing', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Overview',
+        name: 'Welcome to Night City',
         level: 1,
       }),
     ).toBeInTheDocument();

@@ -1,3 +1,7 @@
+import { RosterView } from '../RosterView';
+import { RosterDialog } from '../RosterDialog';
+import type { RosterNavigation } from '../rosters';
+import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Campaign } from '@domain/campaign';
@@ -17,12 +21,6 @@ import { createApplicationError } from '@application/shared/application-error';
 import { createQuery } from '@application/queries/query';
 
 import { Button } from '@presentation/components/ui/index';
-
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
 
 import { useApplication } from '@presentation/providers/use-application';
 
@@ -46,10 +44,15 @@ interface PendingTransition {
 
 interface SessionRosterProps {
   readonly campaign: Campaign;
-  readonly onBusyChange: (busy: boolean) => void;
+  readonly navigation?: RosterNavigation;
+  readonly onBusyChange?: (busy: boolean) => void;
 }
 
-export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
+export function SessionRoster({
+  campaign,
+  onBusyChange,
+  navigation,
+}: SessionRosterProps) {
   const { sessionServices, missionServices, sceneServices, executionContexts } =
     useApplication();
 
@@ -60,6 +63,7 @@ export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
   const [scenes, setScenes] = useState<readonly Scene[]>([]);
   const [missions, setMissions] = useState<readonly Mission[]>([]);
 
+  const [focus, pick] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -104,6 +108,7 @@ export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
       } else {
         setScenes(sceneResult.value);
         setSessions(result.value);
+        useWorkspaceStore.getState().refreshContext();
         setMissions(missionResult.value);
       }
     } catch {
@@ -147,7 +152,7 @@ export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
 
     mutationLock.current = true;
     setBusy(true);
-    onBusyChange(true);
+    onBusyChange?.(true);
     setError(null);
     setNotice(null);
 
@@ -157,6 +162,7 @@ export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
         executionContexts.create(),
       );
 
+      if (result.ok) pick(result.value.id);
       if (result.ok || result.error.code === 'CONFLICT') {
         await refresh();
       }
@@ -172,7 +178,7 @@ export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
     } finally {
       mutationLock.current = false;
       setBusy(false);
-      onBusyChange(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -199,148 +205,118 @@ export function SessionRoster({ campaign, onBusyChange }: SessionRosterProps) {
     setNotice(`${result.value.title}: ${result.value.status}.`);
   }
 
-  if (editor && !readOnly) {
-    return (
-      <SessionForm
-        key={editor.mode === 'edit' ? editor.session.id : 'new'}
-        campaignId={campaignId}
-        session={editor.mode === 'edit' ? editor.session : null}
+  return (
+    <>
+      <RosterView
         missions={missions}
         scenes={scenes}
-        sessions={sessions}
+        section="sessions"
+        records={sessions}
+        navigation={navigation}
+        campaign={campaign}
+        loading={loading}
+        loadError={loadError}
         busy={busy}
-        execute={execute}
-        onCancel={() => {
-          if (!busy) setEditor(null);
+        error={error}
+        notice={notice}
+        refresh={() => void refresh()}
+        focus={focus}
+        pick={pick}
+        create={() => {
+          setError(null);
+          setNotice(null);
+          setEditor({ mode: 'create' });
         }}
-        onSaved={() => {
-          setNotice(
-            editor.mode === 'edit' ? 'Session updated.' : 'Session created.',
-          );
-          setEditor(null);
-        }}
-      />
-    );
-  }
-
-  if (pending && !readOnly) {
-    return (
-      <div className="workspace-stack">
-        <h3>Confirm session status change</h3>
-
-        <p>
-          {SESSION_STATUS_ACTIONS[pending.status]} {pending.session.title}?
-        </p>
-
-        <p className="workspace-muted">
-          Session records will be preserved. Ended and cancelled sessions cannot
-          be restarted.
-        </p>
-
-        <div className="campaign-actions">
-          <Button disabled={busy} onClick={() => setPending(null)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={() => void confirmTransition()}
-          >
-            Confirm status change
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="workspace-stack">
-      <p className="workspace-muted">{sessions.length} session(s)</p>
-
-      {readOnly && (
-        <p className="workspace-muted">
-          This campaign is archived. Sessions are read-only.
-        </p>
-      )}
-
-      <div className="campaign-actions">
-        <Button disabled={busy || loading} onClick={() => void refresh()}>
-          Refresh sessions
-        </Button>
-
-        {!readOnly && (
-          <Button
-            variant="primary"
-            disabled={busy || loading || loadError !== null}
-            onClick={() => {
+      >
+        {(session, action) => (
+          <SessionCard
+            key={session.id}
+            action={action}
+            session={session}
+            missions={missions}
+            scenes={scenes}
+            readOnly={readOnly}
+            disabled={busy}
+            activeElsewhere={sessions.some(
+              (item) => item.id !== session.id && item.status === 'in-progress',
+            )}
+            onEdit={() => {
               setError(null);
               setNotice(null);
-              setEditor({ mode: 'create' });
+              setEditor({ mode: 'edit', session });
             }}
-          >
-            New session
-          </Button>
+            onTransition={(status) => {
+              setError(null);
+              setNotice(null);
+              setPending({ session, status });
+            }}
+          />
         )}
-      </div>
-
-      {error && (
-        <p className="campaign-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {notice && (
-        <p className="campaign-notice" role="status">
-          {notice}
-        </p>
-      )}
-
-      {loading ? (
-        <LoadingState title="Loading sessions" />
-      ) : loadError ? (
-        <ErrorState
-          title="Sessions unavailable"
-          description={loadError}
-          onRetry={() => void refresh()}
-        />
-      ) : sessions.length === 0 ? (
-        <EmptyState
-          title="No sessions yet"
-          description={
-            readOnly
-              ? 'This campaign has no session records.'
-              : 'Create a session and optionally link missions and scenes.'
-          }
-        />
-      ) : (
-        <div className="workspace-stack">
-          {sessions.map((session) => (
-            <SessionCard
-              key={session.id}
-              session={session}
+      </RosterView>
+      {editor && !readOnly && (
+        <RosterDialog
+          title={editor.mode === 'edit' ? 'Edit session' : 'New session'}
+          busy={busy}
+          close={() => setEditor(null)}
+        >
+          {(cancel) => (
+            <SessionForm
+              key={editor.mode === 'edit' ? editor.session.id : 'new'}
+              campaignId={campaignId}
+              session={editor.mode === 'edit' ? editor.session : null}
               missions={missions}
               scenes={scenes}
-              readOnly={readOnly}
-              disabled={busy}
-              activeElsewhere={sessions.some(
-                (item) =>
-                  item.id !== session.id && item.status === 'in-progress',
-              )}
-              onEdit={() => {
-                setError(null);
-                setNotice(null);
-                setEditor({ mode: 'edit', session });
-              }}
-              onTransition={(status) => {
-                setError(null);
-                setNotice(null);
-                setPending({ session, status });
+              sessions={sessions}
+              busy={busy}
+              execute={execute}
+              onCancel={cancel}
+              onSaved={() => {
+                setNotice(
+                  editor.mode === 'edit'
+                    ? 'Session updated.'
+                    : 'Session created.',
+                );
+                setEditor(null);
               }}
             />
-          ))}
-        </div>
+          )}
+        </RosterDialog>
       )}
-    </div>
+      {pending && !readOnly && (
+        <RosterDialog
+          title="Confirm session status change"
+          busy={busy}
+          close={() => setPending(null)}
+        >
+          {() => (
+            <div className="workspace-stack">
+              <p>
+                {SESSION_STATUS_ACTIONS[pending.status]} {pending.session.title}
+                ?
+              </p>
+
+              <p className="workspace-muted">
+                Session records will be preserved. Ended and cancelled sessions
+                cannot be restarted.
+              </p>
+
+              <div className="campaign-actions">
+                <Button disabled={busy} onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
+
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  onClick={() => void confirmTransition()}
+                >
+                  Confirm status change
+                </Button>
+              </div>
+            </div>
+          )}
+        </RosterDialog>
+      )}
+    </>
   );
 }

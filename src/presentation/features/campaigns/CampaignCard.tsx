@@ -1,3 +1,5 @@
+import { ArrowRight, Pencil, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
 import { canTransitionCampaign } from '@domain/campaign';
 
 import type { Campaign } from '@domain/campaign';
@@ -10,6 +12,7 @@ interface CampaignCardProps {
   readonly campaign: Campaign;
   readonly selected: boolean;
   readonly disabled: boolean;
+  readonly onClear: (() => void) | undefined;
   readonly onSelect: () => void;
   readonly onEdit: () => void;
   readonly onParticipants: () => void;
@@ -29,6 +32,7 @@ export function CampaignCard({
   selected,
   disabled,
   onSelect,
+  onClear,
   onEdit,
   onParticipants,
   onChapters,
@@ -38,6 +42,7 @@ export function CampaignCard({
   onObjectives,
   onTransition,
 }: CampaignCardProps) {
+  const [expanded, setExpanded] = useState(false);
   const archived = campaign.status === 'archived';
 
   const tone =
@@ -48,31 +53,23 @@ export function CampaignCard({
         : 'neutral';
 
   return (
-    <Panel
-      accent={selected}
-      heading={campaign.name}
-      actions={<Badge tone={tone}>{campaign.status}</Badge>}
-      className="campaign-card"
-    >
+    <Panel className="campaign-card">
+      <header className="campaign-poster">
+        <span className="ui-eyebrow">
+          {selected ? 'Selected campaign' : 'Campaign details'}
+        </span>
+        <strong>{campaign.name}</strong>
+        <p>
+          {[campaign.setting, campaign.settingYear, campaign.startingLocation]
+            .filter(Boolean)
+            .join(' · ') || 'Setting not specified'}
+        </p>
+      </header>
       <div className="workspace-stack">
         <div className="campaign-card__metadata">
+          <Badge tone={tone}>{campaign.status}</Badge>
           <Badge>{campaign.approach}</Badge>
-          {selected && <Badge tone="accent">Selected</Badge>}
-          <span className="workspace-muted">Revision {campaign.revision}</span>
         </div>
-
-        <div className="campaign-card__setting">
-          {[campaign.setting, campaign.settingYear]
-            .filter(Boolean)
-            .join(' / ') || 'Setting not specified'}
-        </div>
-
-        {campaign.startingLocation && (
-          <p className="workspace-muted">
-            Starting location: {campaign.startingLocation}
-          </p>
-        )}
-
         <p className="campaign-card__description">
           {campaign.description || 'No campaign description.'}
         </p>
@@ -84,10 +81,111 @@ export function CampaignCard({
         )}
 
         <div className="campaign-actions">
+          {!archived && (
+            <>
+              <Button
+                variant="primary"
+                disabled={disabled}
+                leadingIcon={<ArrowRight size={17} />}
+                onClick={onSelect}
+              >
+                {selected ? 'Open campaign' : 'Select campaign'}
+              </Button>
+              <Button
+                disabled={disabled}
+                leadingIcon={<Pencil size={16} />}
+                onClick={onEdit}
+              >
+                Edit
+              </Button>
+              <Button
+                disabled={disabled}
+                aria-expanded={expanded}
+                leadingIcon={<SlidersHorizontal size={16} />}
+                onClick={() => setExpanded(!expanded)}
+              >
+                Status &amp; archive
+              </Button>
+            </>
+          )}
+          {onClear && (
+            <Button variant="ghost" disabled={disabled} onClick={onClear}>
+              Clear selection
+            </Button>
+          )}
+        </div>
+        {(expanded || archived) && (
+          <div className="campaign-actions">
+            <small>Revision {campaign.revision}</small>
+            {!archived && (
+              <>
+                {canTransitionCampaign(campaign.status, 'active') && (
+                  <Button
+                    disabled={disabled}
+                    onClick={() =>
+                      onTransition(
+                        'campaign.activate',
+                        campaign.status === 'draft'
+                          ? 'Activate'
+                          : campaign.status === 'completed'
+                            ? 'Reopen'
+                            : 'Resume',
+                      )
+                    }
+                  >
+                    {campaign.status === 'draft'
+                      ? 'Activate'
+                      : campaign.status === 'completed'
+                        ? 'Reopen'
+                        : 'Resume'}
+                  </Button>
+                )}
+
+                {canTransitionCampaign(campaign.status, 'paused') && (
+                  <Button
+                    disabled={disabled}
+                    onClick={() => onTransition('campaign.pause', 'Pause')}
+                  >
+                    Pause
+                  </Button>
+                )}
+
+                {canTransitionCampaign(campaign.status, 'completed') && (
+                  <Button
+                    disabled={disabled}
+                    onClick={() =>
+                      onTransition('campaign.complete', 'Complete')
+                    }
+                  >
+                    Complete
+                  </Button>
+                )}
+
+                <Button
+                  variant="danger"
+                  disabled={disabled}
+                  onClick={() => onTransition('campaign.archive', 'Archive')}
+                >
+                  Archive
+                </Button>
+              </>
+            )}
+
+            {archived && (
+              <Button
+                disabled={disabled}
+                onClick={() => onTransition('campaign.restore', 'Restore')}
+              >
+                Restore campaign
+              </Button>
+            )}
+          </div>
+        )}
+        <div className="campaign-actions library-rosters">
+          {' '}
           <Button disabled={disabled} onClick={onParticipants}>
             Participants
           </Button>
-
           <Button disabled={disabled} onClick={onChapters}>
             Chapters
           </Button>
@@ -103,79 +201,6 @@ export function CampaignCard({
           <Button disabled={disabled} onClick={onObjectives}>
             Objectives
           </Button>
-
-          {!archived && (
-            <>
-              <Button
-                variant={selected ? 'secondary' : 'primary'}
-                disabled={disabled || selected}
-                onClick={onSelect}
-              >
-                {selected ? 'Selected' : 'Select campaign'}
-              </Button>
-
-              <Button disabled={disabled} onClick={onEdit}>
-                Edit
-              </Button>
-
-              {canTransitionCampaign(campaign.status, 'active') && (
-                <Button
-                  disabled={disabled}
-                  onClick={() =>
-                    onTransition(
-                      'campaign.activate',
-                      campaign.status === 'draft'
-                        ? 'Activate'
-                        : campaign.status === 'completed'
-                          ? 'Reopen'
-                          : 'Resume',
-                    )
-                  }
-                >
-                  {campaign.status === 'draft'
-                    ? 'Activate'
-                    : campaign.status === 'completed'
-                      ? 'Reopen'
-                      : 'Resume'}
-                </Button>
-              )}
-
-              {canTransitionCampaign(campaign.status, 'paused') && (
-                <Button
-                  disabled={disabled}
-                  onClick={() => onTransition('campaign.pause', 'Pause')}
-                >
-                  Pause
-                </Button>
-              )}
-
-              {canTransitionCampaign(campaign.status, 'completed') && (
-                <Button
-                  disabled={disabled}
-                  onClick={() => onTransition('campaign.complete', 'Complete')}
-                >
-                  Complete
-                </Button>
-              )}
-
-              <Button
-                variant="danger"
-                disabled={disabled}
-                onClick={() => onTransition('campaign.archive', 'Archive')}
-              >
-                Archive
-              </Button>
-            </>
-          )}
-
-          {archived && (
-            <Button
-              disabled={disabled}
-              onClick={() => onTransition('campaign.restore', 'Restore')}
-            >
-              Restore campaign
-            </Button>
-          )}
         </div>
       </div>
     </Panel>

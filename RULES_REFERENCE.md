@@ -302,10 +302,11 @@ printed pages. Other procedures still require source review.
   Closed Questions a d100, Open Questions player-interpreted prompts.
   The trio is optional guidance. List headings appear on printed
   pp. 34–36 (PDF 35–37). See docs/phase-2 and docs/phase-3.
-- The owner reports 1d100 for the official trio. The 1d6 examples
-  are original demonstrations. Verify expressions, contents, ranges
-  and individual sources for the complete private library at 3.5 D.
-  No private entries are included here. No house rule was added.
+- The private library was verified in D. Each official word list uses
+  1d100. The bundled original examples use 1d6. The [3.6 review](docs/phase-3/PHASE_3_6.md)
+  distinguishes verified flat lookups from manual procedures. Direct
+  selection, pack identity and dispositions are application design
+  decisions. No house rule or additional Oracle modifier was introduced.
 
 ### 8.1 Dice and Skill Checks
 
@@ -375,9 +376,9 @@ Target phase: Phase 3
 
 | ID | Mechanic | Candidate Source | Status |
 | --- | --- | --- | --- |
-| TABLE-001 | Sourcebook table resolution | SPM / CRB | UNVERIFIED |
-| TABLE-002 | Open Question random lists | SPM | UNVERIFIED |
-| TABLE-003 | Applicable multi-table procedures | SPM / CRB | UNVERIFIED |
+| TABLE-001 | Supported flat table resolution, pp. 34–89 | SPM | VERIFIED |
+| TABLE-002 | Open Question random lists, pp. 34–36 | SPM | VERIFIED |
+| TABLE-003 | General nested and conditional automation beyond verified lookups | SPM / CRB | UNVERIFIED |
 | TABLE-004 | Generated result interpretation | SPM | VERIFIED |
 
 Verification considerations:
@@ -1126,13 +1127,25 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2026-12-31 · Phase 3.5 B
+## Current handoff · 2027-01-01 · Phase 3.6
 
-This status supersedes earlier milestone and authorization summaries.
-The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
-visually accepted. The prototype is the application-wide design reference.
-Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
-IndexedDB remains at v10. Production visual acceptance remains open.
-See [recovery and scope](docs/phase-3/RECOVERY.md) and
-[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
-No C1 work, startup policy change, schema change or Git commit is authorized.
+Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
+accepted the entire 3.5 visual recovery through F, including artwork.
+[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
+integration, outstanding requirements and decisions for formal acceptance.
+IndexedDB remains at v10. Preserve the private library and design archive.
+
+Stop for owner decisions and formal Phase 3 acceptance. The standing
+“Weak Kingsley” sequence ends here. New scope, persisted changes,
+destructive operations and unresolved rules require separate approval.
+No Phase 4 work, staging or commit is authorized.
+
+### Phase 3.5 D · Single Player Mode
+
+Printed pp. 12–13 and 32 cover closed questions. Page 13 points to
+three separate 1d100 word lists on pp. 34–36. Morale uses pp. 20–21
+and 32. The index on p. 33 leads to the tables on pp. 34–89 and the
+visual dice aid on p. 90. Each printed page here is one below its
+one-based PDF position. See [D coverage](docs/phase-3/PHASE_3_5_D.md).
+Pack IDs, the artwork locator, source filters and original 1d6 starters
+are application conventions. The private library carries no rules changes.

@@ -100,10 +100,9 @@ export function ChapterForm({
 
   return (
     <form className="workspace-stack" onSubmit={submit}>
-      <h3>{original ? 'Edit chapter' : 'New chapter'}</h3>
-
       <fieldset disabled={busy} className="campaign-form-fields">
         <Input
+          data-dialog-focus
           label="Chapter title"
           value={title}
           required

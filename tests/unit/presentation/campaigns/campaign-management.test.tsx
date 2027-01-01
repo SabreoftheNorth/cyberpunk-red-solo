@@ -232,10 +232,11 @@ describe('Campaign Manager presentation', () => {
     ).toBeEnabled();
   });
 
-  it('exposes appropriate draft lifecycle controls', () => {
-    setup({
-      campaigns: [createCampaignFixtures().create()],
-    });
+  it('exposes appropriate draft lifecycle controls', async () => {
+    setup({ campaigns: [createCampaignFixtures().create()] });
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Status & archive' }));
 
     expect(screen.getByRole('button', { name: 'Activate' })).toBeEnabled();
 

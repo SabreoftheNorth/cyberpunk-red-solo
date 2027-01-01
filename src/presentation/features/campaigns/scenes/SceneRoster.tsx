@@ -1,3 +1,7 @@
+import { RosterView } from '../RosterView';
+import { RosterDialog } from '../RosterDialog';
+import type { RosterNavigation } from '../rosters';
+import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Campaign } from '@domain/campaign';
@@ -16,12 +20,6 @@ import { createApplicationError } from '@application/shared/application-error';
 import { createQuery } from '@application/queries/query';
 
 import { Button } from '@presentation/components/ui/index';
-
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
 
 import { useApplication } from '@presentation/providers/use-application';
 
@@ -45,10 +43,15 @@ interface PendingTransition {
 
 interface SceneRosterProps {
   readonly campaign: Campaign;
-  readonly onBusyChange: (busy: boolean) => void;
+  readonly navigation?: RosterNavigation;
+  readonly onBusyChange?: (busy: boolean) => void;
 }
 
-export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
+export function SceneRoster({
+  campaign,
+  onBusyChange,
+  navigation,
+}: SceneRosterProps) {
   const { sceneServices, missionServices, executionContexts } =
     useApplication();
 
@@ -58,6 +61,7 @@ export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
   const [scenes, setScenes] = useState<readonly Scene[]>([]);
   const [missions, setMissions] = useState<readonly Mission[]>([]);
 
+  const [focus, pick] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -95,6 +99,7 @@ export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
         setLoadError(missionResult.error.message);
       } else {
         setScenes(result.value);
+        useWorkspaceStore.getState().refreshContext();
         setMissions(missionResult.value);
       }
     } catch {
@@ -132,7 +137,7 @@ export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
 
     mutationLock.current = true;
     setBusy(true);
-    onBusyChange(true);
+    onBusyChange?.(true);
     setError(null);
     setNotice(null);
 
@@ -142,6 +147,7 @@ export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
         executionContexts.create(),
       );
 
+      if (result.ok) pick(result.value.id);
       if (result.ok || result.error.code === 'CONFLICT') {
         await refresh();
       }
@@ -157,7 +163,7 @@ export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
     } finally {
       mutationLock.current = false;
       setBusy(false);
-      onBusyChange(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -184,162 +190,107 @@ export function SceneRoster({ campaign, onBusyChange }: SceneRosterProps) {
     setNotice(`${result.value.title}: ${result.value.status}.`);
   }
 
-  if (editor && !readOnly) {
-    return (
-      <SceneForm
-        key={editor.mode === 'edit' ? editor.scene.id : 'new'}
-        campaignId={campaignId}
-        scene={editor.mode === 'edit' ? editor.scene : null}
-        missions={missions}
-        scenes={scenes}
-        busy={busy}
-        execute={execute}
-        onCancel={() => {
-          if (!busy) setEditor(null);
-        }}
-        onSaved={() => {
-          setNotice(
-            editor.mode === 'edit' ? 'Scene updated.' : 'Scene created.',
-          );
-          setEditor(null);
-        }}
-      />
-    );
-  }
-
-  if (pending && !readOnly) {
-    return (
-      <div className="workspace-stack">
-        <h3>Confirm scene status change</h3>
-
-        <p>
-          {SCENE_STATUS_ACTIONS[pending.status]} {pending.scene.title}?
-        </p>
-
-        <p className="workspace-muted">
-          Scene records will be preserved. Status changes can be reversed.
-        </p>
-
-        <div className="campaign-actions">
-          <Button disabled={busy} onClick={() => setPending(null)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={() => void confirmTransition()}
-          >
-            Confirm status change
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="workspace-stack">
-      <p className="workspace-muted">{scenes.length} scene(s)</p>
-
-      {readOnly && (
-        <p className="workspace-muted">
-          This campaign is archived. Scenes are read-only.
-        </p>
-      )}
-
-      <div className="campaign-actions">
-        <Button disabled={busy || loading} onClick={() => void refresh()}>
-          Refresh scenes
-        </Button>
-
-        {!readOnly && (
-          <Button
-            variant="primary"
-            disabled={busy || loading || loadError !== null}
-            onClick={() => {
+    <>
+      <RosterView
+        missions={missions}
+        section="scenes"
+        records={scenes}
+        navigation={navigation}
+        campaign={campaign}
+        loading={loading}
+        loadError={loadError}
+        busy={busy}
+        error={error}
+        notice={notice}
+        refresh={() => void refresh()}
+        focus={focus}
+        pick={pick}
+        create={() => {
+          setError(null);
+          setNotice(null);
+          setEditor({ mode: 'create' });
+        }}
+      >
+        {(scene, action) => (
+          <SceneCard
+            key={scene.id}
+            action={action}
+            scene={scene}
+            readOnly={readOnly}
+            disabled={busy}
+            onEdit={() => {
               setError(null);
               setNotice(null);
-              setEditor({ mode: 'create' });
+              setEditor({ mode: 'edit', scene });
             }}
-          >
-            New scene
-          </Button>
+            onTransition={(status) => {
+              setError(null);
+              setNotice(null);
+              setPending({ scene, status });
+            }}
+          />
         )}
-      </div>
-
-      {error && (
-        <p className="campaign-error" role="alert">
-          {error}
-        </p>
+      </RosterView>
+      {editor && !readOnly && (
+        <RosterDialog
+          title={editor.mode === 'edit' ? 'Edit scene' : 'New scene'}
+          busy={busy}
+          close={() => setEditor(null)}
+        >
+          {(cancel) => (
+            <SceneForm
+              key={editor.mode === 'edit' ? editor.scene.id : 'new'}
+              campaignId={campaignId}
+              scene={editor.mode === 'edit' ? editor.scene : null}
+              missions={missions}
+              scenes={scenes}
+              busy={busy}
+              execute={execute}
+              onCancel={cancel}
+              onSaved={() => {
+                setNotice(
+                  editor.mode === 'edit' ? 'Scene updated.' : 'Scene created.',
+                );
+                setEditor(null);
+              }}
+            />
+          )}
+        </RosterDialog>
       )}
+      {pending && !readOnly && (
+        <RosterDialog
+          title="Confirm scene status change"
+          busy={busy}
+          close={() => setPending(null)}
+        >
+          {() => (
+            <div className="workspace-stack">
+              <p>
+                {SCENE_STATUS_ACTIONS[pending.status]} {pending.scene.title}?
+              </p>
 
-      {notice && (
-        <p className="campaign-notice" role="status">
-          {notice}
-        </p>
-      )}
+              <p className="workspace-muted">
+                Scene records will be preserved. Status changes can be reversed.
+              </p>
 
-      {loading ? (
-        <LoadingState title="Loading scenes" />
-      ) : loadError ? (
-        <ErrorState
-          title="Scenes unavailable"
-          description={loadError}
-          onRetry={() => void refresh()}
-        />
-      ) : scenes.length === 0 ? (
-        <EmptyState
-          title="No scenes yet"
-          description={
-            readOnly
-              ? 'This campaign has no scene records.'
-              : 'Create standalone scenes or assign them to missions.'
-          }
-        />
-      ) : (
-        <div className="workspace-stack">
-          {[
-            {
-              id: 'standalone',
-              title: 'Standalone scenes',
-              records: scenes.filter((scene) => !scene.missionId),
-            },
-            ...missions.map((mission) => ({
-              id: mission.id,
-              title: mission.title,
-              records: scenes.filter((scene) => scene.missionId === mission.id),
-            })),
-          ]
-            .filter((group) => group.records.length > 0)
-            .map((group) => (
-              <section
-                key={group.id}
-                className="workspace-stack"
-                aria-label={group.title}
-              >
-                <h3>{group.title}</h3>
-                {group.records.map((scene) => (
-                  <SceneCard
-                    key={scene.id}
-                    scene={scene}
-                    readOnly={readOnly}
-                    disabled={busy}
-                    onEdit={() => {
-                      setError(null);
-                      setNotice(null);
-                      setEditor({ mode: 'edit', scene });
-                    }}
-                    onTransition={(status) => {
-                      setError(null);
-                      setNotice(null);
-                      setPending({ scene, status });
-                    }}
-                  />
-                ))}
-              </section>
-            ))}
-        </div>
+              <div className="campaign-actions">
+                <Button disabled={busy} onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
+
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  onClick={() => void confirmTransition()}
+                >
+                  Confirm status change
+                </Button>
+              </div>
+            </div>
+          )}
+        </RosterDialog>
       )}
-    </div>
+    </>
   );
 }

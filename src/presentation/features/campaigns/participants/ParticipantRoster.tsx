@@ -1,3 +1,6 @@
+import { RosterView } from '../RosterView';
+import { RosterDialog } from '../RosterDialog';
+import type { RosterNavigation } from '../rosters';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Campaign } from '@domain/campaign';
@@ -18,12 +21,6 @@ import { createApplicationError } from '@application/shared/application-error';
 import { createQuery } from '@application/queries/query';
 
 import { Button } from '@presentation/components/ui/index';
-
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
 
 import { useApplication } from '@presentation/providers/use-application';
 
@@ -47,12 +44,14 @@ interface PendingTransition {
 
 interface ParticipantRosterProps {
   readonly campaign: Campaign;
-  readonly onBusyChange: (busy: boolean) => void;
+  readonly navigation?: RosterNavigation;
+  readonly onBusyChange?: (busy: boolean) => void;
 }
 
 export function ParticipantRoster({
   campaign,
   onBusyChange,
+  navigation,
 }: ParticipantRosterProps) {
   const { participantServices, executionContexts } = useApplication();
 
@@ -63,6 +62,7 @@ export function ParticipantRoster({
     readonly CampaignParticipant[]
   >([]);
 
+  const [focus, pick] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -128,7 +128,7 @@ export function ParticipantRoster({
 
     mutationLock.current = true;
     setBusy(true);
-    onBusyChange(true);
+    onBusyChange?.(true);
     setError(null);
     setNotice(null);
 
@@ -138,6 +138,7 @@ export function ParticipantRoster({
         executionContexts.create(),
       );
 
+      if (result.ok) pick(result.value.id);
       if (result.ok || result.error.code === 'CONFLICT') {
         await refresh();
       }
@@ -153,7 +154,7 @@ export function ParticipantRoster({
     } finally {
       mutationLock.current = false;
       setBusy(false);
-      onBusyChange(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -180,141 +181,110 @@ export function ParticipantRoster({
     setNotice(`${result.value.name}: ${result.value.status}.`);
   }
 
-  if (editor && !readOnly) {
-    return (
-      <ParticipantForm
-        key={editor.mode === 'edit' ? editor.participant.id : 'new'}
-        campaignId={campaignId}
-        participant={editor.mode === 'edit' ? editor.participant : null}
-        busy={busy}
-        execute={execute}
-        onCancel={() => {
-          if (!busy) setEditor(null);
-        }}
-        onSaved={() => {
-          setNotice(
-            editor.mode === 'edit'
-              ? 'Participant updated.'
-              : 'Participant created.',
-          );
-          setEditor(null);
-        }}
-      />
-    );
-  }
-
-  if (pending && !readOnly) {
-    return (
-      <div className="workspace-stack">
-        <h3>Confirm participant status change</h3>
-
-        <p>
-          {PARTICIPANT_STATUS_ACTIONS[pending.status]}{' '}
-          {pending.participant.name}?
-        </p>
-
-        <p className="workspace-muted">
-          Participant records will be preserved. Status changes can be reversed.
-        </p>
-
-        <div className="campaign-actions">
-          <Button disabled={busy} onClick={() => setPending(null)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={() => void confirmTransition()}
-          >
-            Confirm status change
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="workspace-stack">
-      <p className="workspace-muted">{participants.length} participant(s)</p>
-
-      {readOnly && (
-        <p className="workspace-muted">
-          This campaign is archived. Participants are read-only.
-        </p>
-      )}
-
-      <div className="campaign-actions">
-        <Button disabled={busy || loading} onClick={() => void refresh()}>
-          Refresh participants
-        </Button>
-
-        {!readOnly && (
-          <Button
-            variant="primary"
-            disabled={busy || loading || loadError !== null}
-            onClick={() => {
+    <>
+      <RosterView
+        section="participants"
+        records={participants}
+        navigation={navigation}
+        campaign={campaign}
+        loading={loading}
+        loadError={loadError}
+        busy={busy}
+        error={error}
+        notice={notice}
+        refresh={() => void refresh()}
+        focus={focus}
+        pick={pick}
+        create={() => {
+          setError(null);
+          setNotice(null);
+          setEditor({ mode: 'create' });
+        }}
+      >
+        {(participant, action) => (
+          <ParticipantCard
+            key={participant.id}
+            action={action}
+            participant={participant}
+            readOnly={readOnly}
+            disabled={busy}
+            onEdit={() => {
               setError(null);
               setNotice(null);
-              setEditor({ mode: 'create' });
+              setEditor({ mode: 'edit', participant });
             }}
-          >
-            New participant
-          </Button>
+            onTransition={(status) => {
+              setError(null);
+              setNotice(null);
+              setPending({ participant, status });
+            }}
+          />
         )}
-      </div>
-
-      {error && (
-        <p className="campaign-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {notice && (
-        <p className="campaign-notice" role="status">
-          {notice}
-        </p>
-      )}
-
-      {loading ? (
-        <LoadingState title="Loading participants" />
-      ) : loadError ? (
-        <ErrorState
-          title="Participants unavailable"
-          description={loadError}
-          onRetry={() => void refresh()}
-        />
-      ) : participants.length === 0 ? (
-        <EmptyState
-          title="No participants yet"
-          description={
-            readOnly
-              ? 'This campaign has no participant records.'
-              : 'Add protagonists, crew members or companions.'
+      </RosterView>
+      {editor && !readOnly && (
+        <RosterDialog
+          title={
+            editor.mode === 'edit' ? 'Edit participant' : 'New participant'
           }
-        />
-      ) : (
-        <div className="workspace-stack">
-          {participants.map((participant) => (
-            <ParticipantCard
-              key={participant.id}
-              participant={participant}
-              readOnly={readOnly}
-              disabled={busy}
-              onEdit={() => {
-                setError(null);
-                setNotice(null);
-                setEditor({ mode: 'edit', participant });
-              }}
-              onTransition={(status) => {
-                setError(null);
-                setNotice(null);
-                setPending({ participant, status });
+          busy={busy}
+          close={() => setEditor(null)}
+        >
+          {(cancel) => (
+            <ParticipantForm
+              key={editor.mode === 'edit' ? editor.participant.id : 'new'}
+              campaignId={campaignId}
+              participant={editor.mode === 'edit' ? editor.participant : null}
+              busy={busy}
+              execute={execute}
+              onCancel={cancel}
+              onSaved={() => {
+                setNotice(
+                  editor.mode === 'edit'
+                    ? 'Participant updated.'
+                    : 'Participant created.',
+                );
+                setEditor(null);
               }}
             />
-          ))}
-        </div>
+          )}
+        </RosterDialog>
       )}
-    </div>
+      {pending && !readOnly && (
+        <RosterDialog
+          title="Confirm participant status change"
+          busy={busy}
+          close={() => setPending(null)}
+        >
+          {() => (
+            <div className="workspace-stack">
+              <p>
+                {PARTICIPANT_STATUS_ACTIONS[pending.status]}{' '}
+                {pending.participant.name}?
+              </p>
+
+              <p className="workspace-muted">
+                Participant records will be preserved. Status changes can be
+                reversed.
+              </p>
+
+              <div className="campaign-actions">
+                <Button disabled={busy} onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
+
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  onClick={() => void confirmTransition()}
+                >
+                  Confirm status change
+                </Button>
+              </div>
+            </div>
+          )}
+        </RosterDialog>
+      )}
+    </>
   );
 }

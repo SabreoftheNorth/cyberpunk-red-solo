@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import 'fake-indexeddb/auto';
+import '../../fixtures/roster-dialog';
 import '@testing-library/jest-dom/vitest';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -209,6 +210,7 @@ describe('Session roster integration', () => {
     await user.type(titleInput(), 'Unsaved session');
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }));
 
     expect(await screen.findByText('No sessions yet')).toBeInTheDocument();
 
@@ -218,11 +220,13 @@ describe('Session roster integration', () => {
   it('starts and ends a session', async () => {
     const original = await seedSession();
     const { user } = renderRoster();
+    await user.click(await screen.findByText('Change status'));
     await user.click(await screen.findByRole('button', { name: 'Start' }));
     await user.click(
       screen.getByRole('button', { name: 'Confirm status change' }),
     );
     await screen.findByText('Example session: in-progress.');
+    await user.click(await screen.findByText('Change status'));
     await user.click(screen.getByRole('button', { name: 'End' }));
     await user.click(
       screen.getByRole('button', { name: 'Confirm status change' }),
@@ -238,6 +242,7 @@ describe('Session roster integration', () => {
 
     const { user } = renderRoster();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(
       await screen.findByRole('button', { name: 'Cancel session' }),
     );

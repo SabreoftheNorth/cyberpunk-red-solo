@@ -1,3 +1,7 @@
+import { RosterView } from '../RosterView';
+import { RosterDialog } from '../RosterDialog';
+import type { RosterNavigation } from '../rosters';
+import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Campaign } from '@domain/campaign';
@@ -16,12 +20,6 @@ import { createApplicationError } from '@application/shared/application-error';
 import { createQuery } from '@application/queries/query';
 
 import { Button } from '@presentation/components/ui/index';
-
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
 
 import { useApplication } from '@presentation/providers/use-application';
 
@@ -45,10 +43,15 @@ interface PendingTransition {
 
 interface MissionRosterProps {
   readonly campaign: Campaign;
-  readonly onBusyChange: (busy: boolean) => void;
+  readonly navigation?: RosterNavigation;
+  readonly onBusyChange?: (busy: boolean) => void;
 }
 
-export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
+export function MissionRoster({
+  campaign,
+  onBusyChange,
+  navigation,
+}: MissionRosterProps) {
   const { missionServices, chapterServices, executionContexts } =
     useApplication();
 
@@ -58,6 +61,7 @@ export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
   const [missions, setMissions] = useState<readonly Mission[]>([]);
   const [chapters, setChapters] = useState<readonly Chapter[]>([]);
 
+  const [focus, pick] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -95,6 +99,7 @@ export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
         setLoadError(chapterResult.error.message);
       } else {
         setMissions(result.value);
+        useWorkspaceStore.getState().refreshContext();
         setChapters(chapterResult.value);
       }
     } catch {
@@ -132,7 +137,7 @@ export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
 
     mutationLock.current = true;
     setBusy(true);
-    onBusyChange(true);
+    onBusyChange?.(true);
     setError(null);
     setNotice(null);
 
@@ -142,6 +147,7 @@ export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
         executionContexts.create(),
       );
 
+      if (result.ok) pick(result.value.id);
       if (result.ok || result.error.code === 'CONFLICT') {
         await refresh();
       }
@@ -157,7 +163,7 @@ export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
     } finally {
       mutationLock.current = false;
       setBusy(false);
-      onBusyChange(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -184,164 +190,111 @@ export function MissionRoster({ campaign, onBusyChange }: MissionRosterProps) {
     setNotice(`${result.value.title}: ${result.value.status}.`);
   }
 
-  if (editor && !readOnly) {
-    return (
-      <MissionForm
-        key={editor.mode === 'edit' ? editor.mission.id : 'new'}
-        campaignId={campaignId}
-        mission={editor.mode === 'edit' ? editor.mission : null}
-        chapters={chapters}
-        missions={missions}
-        busy={busy}
-        execute={execute}
-        onCancel={() => {
-          if (!busy) setEditor(null);
-        }}
-        onSaved={() => {
-          setNotice(
-            editor.mode === 'edit' ? 'Mission updated.' : 'Mission created.',
-          );
-          setEditor(null);
-        }}
-      />
-    );
-  }
-
-  if (pending && !readOnly) {
-    return (
-      <div className="workspace-stack">
-        <h3>Confirm mission status change</h3>
-
-        <p>
-          {MISSION_STATUS_ACTIONS[pending.status]} {pending.mission.title}?
-        </p>
-
-        <p className="workspace-muted">
-          Mission records will be preserved. Status changes can be reversed.
-        </p>
-
-        <div className="campaign-actions">
-          <Button disabled={busy} onClick={() => setPending(null)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={() => void confirmTransition()}
-          >
-            Confirm status change
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="workspace-stack">
-      <p className="workspace-muted">{missions.length} mission(s)</p>
-
-      {readOnly && (
-        <p className="workspace-muted">
-          This campaign is archived. Missions are read-only.
-        </p>
-      )}
-
-      <div className="campaign-actions">
-        <Button disabled={busy || loading} onClick={() => void refresh()}>
-          Refresh missions
-        </Button>
-
-        {!readOnly && (
-          <Button
-            variant="primary"
-            disabled={busy || loading || loadError !== null}
-            onClick={() => {
+    <>
+      <RosterView
+        chapters={chapters}
+        section="missions"
+        records={missions}
+        navigation={navigation}
+        campaign={campaign}
+        loading={loading}
+        loadError={loadError}
+        busy={busy}
+        error={error}
+        notice={notice}
+        refresh={() => void refresh()}
+        focus={focus}
+        pick={pick}
+        create={() => {
+          setError(null);
+          setNotice(null);
+          setEditor({ mode: 'create' });
+        }}
+      >
+        {(mission, action) => (
+          <MissionCard
+            key={mission.id}
+            action={action}
+            mission={mission}
+            readOnly={readOnly}
+            disabled={busy}
+            onEdit={() => {
               setError(null);
               setNotice(null);
-              setEditor({ mode: 'create' });
+              setEditor({ mode: 'edit', mission });
             }}
-          >
-            New mission
-          </Button>
+            onTransition={(status) => {
+              setError(null);
+              setNotice(null);
+              setPending({ mission, status });
+            }}
+          />
         )}
-      </div>
-
-      {error && (
-        <p className="campaign-error" role="alert">
-          {error}
-        </p>
+      </RosterView>
+      {editor && !readOnly && (
+        <RosterDialog
+          title={editor.mode === 'edit' ? 'Edit mission' : 'New mission'}
+          busy={busy}
+          close={() => setEditor(null)}
+        >
+          {(cancel) => (
+            <MissionForm
+              key={editor.mode === 'edit' ? editor.mission.id : 'new'}
+              campaignId={campaignId}
+              mission={editor.mode === 'edit' ? editor.mission : null}
+              chapters={chapters}
+              missions={missions}
+              busy={busy}
+              execute={execute}
+              onCancel={cancel}
+              onSaved={() => {
+                setNotice(
+                  editor.mode === 'edit'
+                    ? 'Mission updated.'
+                    : 'Mission created.',
+                );
+                setEditor(null);
+              }}
+            />
+          )}
+        </RosterDialog>
       )}
+      {pending && !readOnly && (
+        <RosterDialog
+          title="Confirm mission status change"
+          busy={busy}
+          close={() => setPending(null)}
+        >
+          {() => (
+            <div className="workspace-stack">
+              <p>
+                {MISSION_STATUS_ACTIONS[pending.status]} {pending.mission.title}
+                ?
+              </p>
 
-      {notice && (
-        <p className="campaign-notice" role="status">
-          {notice}
-        </p>
-      )}
+              <p className="workspace-muted">
+                Mission records will be preserved. Status changes can be
+                reversed.
+              </p>
 
-      {loading ? (
-        <LoadingState title="Loading missions" />
-      ) : loadError ? (
-        <ErrorState
-          title="Missions unavailable"
-          description={loadError}
-          onRetry={() => void refresh()}
-        />
-      ) : missions.length === 0 ? (
-        <EmptyState
-          title="No missions yet"
-          description={
-            readOnly
-              ? 'This campaign has no mission records.'
-              : 'Create standalone missions or assign them to chapters.'
-          }
-        />
-      ) : (
-        <div className="workspace-stack">
-          {[
-            {
-              id: 'standalone',
-              title: 'Standalone missions',
-              records: missions.filter((mission) => !mission.chapterId),
-            },
-            ...chapters.map((chapter) => ({
-              id: chapter.id,
-              title: chapter.title,
-              records: missions.filter(
-                (mission) => mission.chapterId === chapter.id,
-              ),
-            })),
-          ]
-            .filter((group) => group.records.length > 0)
-            .map((group) => (
-              <section
-                key={group.id}
-                className="workspace-stack"
-                aria-label={group.title}
-              >
-                <h3>{group.title}</h3>
-                {group.records.map((mission) => (
-                  <MissionCard
-                    key={mission.id}
-                    mission={mission}
-                    readOnly={readOnly}
-                    disabled={busy}
-                    onEdit={() => {
-                      setError(null);
-                      setNotice(null);
-                      setEditor({ mode: 'edit', mission });
-                    }}
-                    onTransition={(status) => {
-                      setError(null);
-                      setNotice(null);
-                      setPending({ mission, status });
-                    }}
-                  />
-                ))}
-              </section>
-            ))}
-        </div>
+              <div className="campaign-actions">
+                <Button disabled={busy} onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
+
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  onClick={() => void confirmTransition()}
+                >
+                  Confirm status change
+                </Button>
+              </div>
+            </div>
+          )}
+        </RosterDialog>
       )}
-    </div>
+    </>
   );
 }

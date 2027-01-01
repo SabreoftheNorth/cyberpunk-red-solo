@@ -1,3 +1,5 @@
+import { kindLabels, outcome } from './history-display';
+import { History } from 'lucide-react';
 import { interpretationOf } from '@application/gameplay/roll-history';
 import type { RollRecord } from '@application/gameplay/roll-history';
 import type { ReactNode } from 'react';
@@ -5,9 +7,10 @@ import { useApplication } from '@presentation/providers/use-application';
 import { Button, Panel } from '@presentation/components/ui';
 import { Textarea } from '@presentation/components/forms';
 import type { RollWorkspace } from './use-roll-workspace';
+import { useTool } from './gameplay-session';
 import type { NoteDraft } from './gameplay-session';
 
-function Interpretation({
+export function Interpretation({
   record,
   workspace,
 }: {
@@ -15,7 +18,8 @@ function Interpretation({
   workspace: RollWorkspace;
 }) {
   const { gameplay } = useApplication();
-  const { draft, read, update, reload } = workspace;
+  const { draft, read, update } = useTool('history');
+  const { reload } = workspace;
   const saved = interpretationOf(record);
   const note = draft.notes.get(record.id);
   const text = note?.text ?? saved;
@@ -56,8 +60,9 @@ function Interpretation({
     }
   }
   return (
-    <div>
+    <div className="note-editor">
       <Textarea
+        placeholder="What does this mean for the story?"
         label="Narrative interpretation"
         value={text}
         maxLength={10000}
@@ -85,12 +90,38 @@ function Interpretation({
           </Button>
         </div>
       )}
-      <Button
-        disabled={busy || text === saved || !!conflict}
-        onClick={() => void save()}
-      >
-        Save interpretation
-      </Button>
+      <div className="note-actions">
+        {['open', 'closed', 'table'].includes(record.kind) && (
+          <div>
+            {(['Kept', 'Passed'] as const).map((choice) => (
+              <Button
+                key={choice}
+                size="sm"
+                aria-pressed={draft.choices.get(record.id) === choice}
+                onClick={() =>
+                  update((s) => {
+                    const choices = new Map(s.choices);
+                    if (choices.get(record.id) === choice)
+                      choices.delete(record.id);
+                    else choices.set(record.id, choice);
+                    return { choices };
+                  })
+                }
+              >
+                {choice === 'Kept' ? 'Keep' : 'Pass'}
+              </Button>
+            ))}{' '}
+            <small>This session only</small>
+          </div>
+        )}
+        <Button
+          size="sm"
+          disabled={busy || text === saved || !!conflict}
+          onClick={() => void save()}
+        >
+          Save interpretation
+        </Button>
+      </div>
       <p role="status">
         {note?.message ?? (draft.savedNote === record.id ? 'Saved.' : '')}
       </p>
@@ -100,18 +131,30 @@ function Interpretation({
 
 export function RollHistory({
   workspace,
+  full = false,
+  inline = false,
   include,
   summary,
   render,
 }: {
   workspace: RollWorkspace;
+  full?: boolean;
+  inline?: boolean;
   include: (record: RollRecord) => boolean;
   summary: (record: RollRecord) => string;
   render: (record: RollRecord) => ReactNode;
 }) {
   const { history } = workspace;
+  const { draft } = useTool('history');
+  const rows = history?.records.filter(include) ?? [];
+  const styled = inline || full;
   return (
-    <Panel heading="Roll history">
+    <Panel
+      className={styled ? 'history-list' : ''}
+      heading={inline ? 'Recent rolls' : 'Roll history'}
+      headingIcon={styled ? <History size={17} /> : undefined}
+      actions={inline ? <a href="#/history">View history →</a> : undefined}
+    >
       {!history ? (
         <p role="status">Loading history…</p>
       ) : history.error ? (
@@ -119,23 +162,68 @@ export function RollHistory({
           <p role="alert">{history.error}</p>
           <Button onClick={workspace.reload}>Retry history</Button>
         </>
+      ) : !rows.length ? (
+        <p role="status" className="workspace-muted">
+          {full && history.records.length
+            ? 'No matching rolls.'
+            : 'No rolls yet in this history.'}
+        </p>
       ) : (
-        history.records.filter(include).map((r) => (
-          <details
-            key={r.id}
-            open={
-              workspace.draft.notes.has(r.id) ||
-              workspace.draft.savedNote === r.id ||
-              undefined
-            }
-          >
-            <summary>
-              {summary(r)} · {r.occurredAt}
-            </summary>
-            {render(r)}
-            <Interpretation record={r} workspace={workspace} />
-          </details>
-        ))
+        (inline ? rows.slice(0, 5) : rows).map((r) => {
+          const latest = inline && workspace.draft.latest?.id === r.id;
+          return (
+            <details
+              className={styled ? 'history-row' : ''}
+              key={r.id}
+              open={
+                (!latest &&
+                  (draft.notes.has(r.id) || draft.savedNote === r.id)) ||
+                undefined
+              }
+            >
+              <summary>
+                {styled ? (
+                  <span className="history-line">
+                    <time dateTime={r.occurredAt} title={r.occurredAt}>
+                      {new Date(r.occurredAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </time>
+                    <small>{kindLabels[r.kind]}</small>
+                    <span>
+                      {summary(r)}
+                      {inline
+                        ? ' · ' + new Date(r.occurredAt).toLocaleDateString()
+                        : ''}
+                    </span>
+                    <small>
+                      {draft.choices.get(r.id) ??
+                        (interpretationOf(r) ? 'Note' : '')}
+                    </small>
+                    <strong>{outcome(r)}</strong>
+                  </span>
+                ) : (
+                  <>
+                    {summary(r)} · {r.occurredAt}
+                  </>
+                )}
+              </summary>
+              {(!styled || !latest) && (
+                <div className={styled ? 'history-detail' : ''}>
+                  {styled && <small>{r.occurredAt}</small>}
+                  {render(r)}
+                  <Interpretation record={r} workspace={workspace} />
+                </div>
+              )}
+              {latest && (
+                <p>
+                  See the latest result above for details and interpretation.
+                </p>
+              )}
+            </details>
+          );
+        })
       )}
     </Panel>
   );

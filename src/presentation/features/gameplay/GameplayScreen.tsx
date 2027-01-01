@@ -1,45 +1,24 @@
-import { RollHistory, SelectionStatus } from './RollHistory';
+import { DiceControls, DiceOutcome, ReadyToRoll } from './DiceControls';
+import { check, number, needsExtra } from './check-input';
+import { OracleTabs, ToolHeading, Waiting } from './OracleControls';
+import { AudioLines, Orbit, Dices } from 'lucide-react';
+import { Interpretation, RollHistory, SelectionStatus } from './RollHistory';
 import { useRollWorkspace } from './use-roll-workspace';
 import type { CheckDraft as Draft } from './gameplay-session';
 import { useApplication } from '@presentation/providers/use-application';
 
 import { Input, Select, Textarea } from '@presentation/components/forms';
-import { Button, Panel, SectionHeading } from '@presentation/components/ui';
+import { Button, Panel } from '@presentation/components/ui';
 import { parseDiceExpression } from '@domain/dice/index';
 import { ORACLE_PROBABILITIES } from '@domain/oracle/index';
 import type { OracleProbability } from '@domain/oracle/index';
-import type { CheckInput, CheckBreakdown } from '@domain/checks/index';
+import type { CheckBreakdown } from '@domain/checks/index';
 import type { CheckDiceInput } from '@application/checks/check-service';
 import type { RollPayload } from '@application/gameplay/roll-history';
 import type { ApplicationResult } from '@application/shared/application-result';
 import './gameplay.css';
 const options = (values: readonly string[]) =>
   values.map((value) => ({ value, label: value }));
-function number(value: string) {
-  return value.trim() ? Number(value) : NaN;
-}
-function check(d: Draft): CheckInput {
-  return {
-    stat: number(d.stat),
-    skill: number(d.skill),
-    luckAvailable: number(d.luckAvailable),
-    luckSpent: number(d.luckSpent),
-    complementary: d.complementary,
-    extraTime: d.extraTime,
-    modifiers: d.modifiers.trim()
-      ? d.modifiers.split('\n').map((line) => {
-          const i = line.lastIndexOf(':');
-          return {
-            label: i < 0 ? '' : line.slice(0, i),
-            value: number(line.slice(i + 1)),
-          };
-        })
-      : [],
-  };
-}
-function needsExtra(parsed: number) {
-  return parsed === 1 || parsed === 10;
-}
 function dice(d: Draft, manual: boolean, side: string): CheckDiceInput {
   if (!manual) return { mode: 'automatic' };
   const initial = number(d.initial);
@@ -53,73 +32,7 @@ function dice(d: Draft, manual: boolean, side: string): CheckDiceInput {
     throw Error('Enter an additional d10 from 1 to 10 for ' + side + '.');
   return { mode: 'manual', initial, additional };
 }
-function CheckFields({
-  title,
-  draft,
-  set,
-  manual,
-}: {
-  title: string;
-  draft: Draft;
-  set: (d: Draft) => void;
-  manual: boolean;
-}) {
-  return (
-    <fieldset className="gameplay-fields">
-      <legend>{title}</legend>
-      {(['stat', 'skill', 'luckAvailable', 'luckSpent'] as const).map((k) => (
-        <Input
-          key={k}
-          label={`${title} ${{ stat: 'STAT', skill: 'Skill', luckAvailable: 'Luck available', luckSpent: 'Luck to spend' }[k]}`}
-          type="number"
-          min={0}
-          value={draft[k]}
-          onChange={(e) => set({ ...draft, [k]: e.target.value })}
-        />
-      ))}
-      <Textarea
-        label={`${title} modifiers (label: signed value, one per line)`}
-        value={draft.modifiers}
-        onChange={(e) => set({ ...draft, modifiers: e.target.value })}
-      />
-      {(['complementary', 'extraTime'] as const).map((k) => (
-        <label key={k}>
-          <input
-            type="checkbox"
-            checked={draft[k]}
-            onChange={(e) => set({ ...draft, [k]: e.target.checked })}
-          />
-          {k === 'complementary' ? 'Complementary check +1' : 'Extra time +1'}
-        </label>
-      ))}
-      {manual && (
-        <>
-          <Input
-            label={`${title} initial d10`}
-            type="number"
-            min={1}
-            max={10}
-            value={draft.initial}
-            onChange={(e) =>
-              set({ ...draft, initial: e.target.value, additional: '' })
-            }
-          />
-          {needsExtra(number(draft.initial)) && (
-            <Input
-              label={`${title} additional d10`}
-              type="number"
-              min={1}
-              max={10}
-              value={draft.additional}
-              onChange={(e) => set({ ...draft, additional: e.target.value })}
-            />
-          )}
-        </>
-      )}
-    </fieldset>
-  );
-}
-function Breakdown({ payload }: { payload: RollPayload }) {
+export function Breakdown({ payload }: { payload: RollPayload }) {
   const check = (c: CheckBreakdown) => (
     <div className="roll-breakdown">
       <strong className="roll-total">{c.total}</strong>
@@ -137,6 +50,21 @@ function Breakdown({ payload }: { payload: RollPayload }) {
           : ''}{' '}
         · {c.dice.origin}
       </span>
+      {c.modifiers.map((m, i) => (
+        <span key={i}>
+          {m.label} {m.value > 0 ? '+' : ''}
+          {m.value}
+        </span>
+      ))}
+      {c.complementary && <span>Complementary check +1</span>}
+      {c.extraTime && <span>Extra time +1</span>}
+      {c.dice.critical !== 'none' && (
+        <span>
+          Critical {c.dice.critical} · {c.dice.initial}{' '}
+          {c.dice.initial === 10 ? '+' : '−'} {c.dice.additional} ={' '}
+          {c.dice.total}
+        </span>
+      )}
       <span>Luck remaining: {c.luckRemaining}</span>
     </div>
   );
@@ -232,14 +160,7 @@ function summary(p: RollPayload) {
 export function GameplayScreen({ oracle }: { oracle: boolean }) {
   const { gameplay } = useApplication();
   const workspace = useRollWorkspace(oracle ? 'closed' : 'dice');
-  const {
-    campaignId,
-    standalone,
-    setStandalone,
-    selectedCampaign,
-    update,
-    draft,
-  } = workspace;
+  const { update, draft } = workspace;
   const {
     mode,
     manual,
@@ -332,55 +253,49 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
       },
     );
   }
+  const record =
+    latest && workspace.history?.records.find((r) => r.id === latest.id);
   return (
-    <div className="gameplay-screen">
-      <SectionHeading
-        title={oracle ? 'Oracle' : 'Dice & Checks'}
-        eyebrow="Gameplay"
-        description="Resolve uncertainty using the original RED mechanics."
-      />
+    <div
+      className={
+        oracle
+          ? 'gameplay-screen table-workspace oracle-play'
+          : 'gameplay-screen table-workspace dice-play'
+      }
+    >
+      <ToolHeading workspace={workspace} dice={!oracle} />
       {!gameplay ? (
         <Panel heading="Gameplay unavailable" />
       ) : (
         <>
-          <Panel heading="Roll configuration">
-            <label>
-              <input
-                type="checkbox"
-                disabled={!selectedCampaign}
-                checked={!selectedCampaign || standalone}
-                onChange={(e) => setStandalone(e.target.checked)}
-              />{' '}
-              Standalone roll
-            </label>
-            <p>{campaignId ? selectedCampaign?.name : 'Standalone history'}</p>
+          <Panel aria-label={oracle ? 'Closed question' : 'Roll configuration'}>
+            {oracle && <OracleTabs />}
             <fieldset
               disabled={busy || pending !== null}
               className="gameplay-fields"
             >
-              <label>
-                <input
-                  type="checkbox"
-                  checked={manual}
-                  onChange={(e) => update({ manual: e.target.checked })}
-                />{' '}
-                Manual dice
-              </label>
               {oracle ? (
                 <>
                   <Textarea
                     label="Question"
+                    placeholder="Ask a yes or no question…"
+                    maxLength={10000}
                     value={question}
                     onChange={(e) => update({ question: e.target.value })}
                   />
                   <Select
                     label="Probability"
+                    description="How likely is a yes? Even the extremes leave room for surprise."
                     options={options(ORACLE_PROBABILITIES)}
                     value={prob}
                     onChange={(e) =>
                       update({ prob: e.target.value as OracleProbability })
                     }
                   />
+                  <small>
+                    Closed Question Oracle · 1d100 · Single Player Mode pp.
+                    12–13
+                  </small>
                   {manual && (
                     <Input
                       label="d100 result"
@@ -392,72 +307,20 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
                 </>
               ) : (
                 <>
-                  <Select
-                    label="Check type"
-                    options={[
-                      { value: 'dv', label: 'Standard check' },
-                      { value: 'opposed', label: 'Opposed check' },
-                      { value: 'dice', label: 'Generic dice' },
-                    ]}
-                    value={mode}
-                    onChange={(e) => update({ mode: e.target.value })}
+                  <DiceControls
+                    workspace={workspace}
+                    key={JSON.stringify(workspace.campaignId)}
                   />
-                  {mode === 'dice' ? (
-                    <>
-                      <Input
-                        label="Dice expression"
-                        value={expression}
-                        onChange={(e) =>
-                          update({ expression: e.target.value, values: '' })
-                        }
-                      />
-                      {manual && (
-                        <Input
-                          label="Dice values (comma separated)"
-                          value={values}
-                          onChange={(e) => update({ values: e.target.value })}
-                        />
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <CheckFields
-                        title={mode === 'dv' ? 'Character' : 'Attacker'}
-                        draft={a}
-                        set={(value) =>
-                          update(
-                            mode === 'dv'
-                              ? { character: value }
-                              : { attacker: value },
-                          )
-                        }
-                        manual={manual}
-                      />
-                      {mode === 'dv' ? (
-                        <Input
-                          label="Difficulty value"
-                          type="number"
-                          value={dv}
-                          onChange={(e) => update({ dv: e.target.value })}
-                        />
-                      ) : (
-                        <CheckFields
-                          title="Defender"
-                          draft={d}
-                          set={(defender) => update({ defender })}
-                          manual={manual}
-                        />
-                      )}
-                      <p>
-                        Luck is player-managed. Retry only when circumstances
-                        improve.
-                      </p>
-                    </>
-                  )}
                 </>
               )}
-              <Button variant="primary" loading={busy} onClick={resolve}>
-                Resolve roll
+              <Button
+                variant="primary"
+                loading={busy}
+                onClick={resolve}
+                aria-label="Resolve roll"
+                leadingIcon={oracle ? <Orbit size={18} /> : <Dices size={18} />}
+              >
+                {oracle ? 'Ask the Oracle' : 'Resolve roll'}
               </Button>
             </fieldset>
             {error && <p role="alert">{error}</p>}
@@ -467,17 +330,73 @@ export function GameplayScreen({ oracle }: { oracle: boolean }) {
               </Button>
             )}
           </Panel>
-          <Panel heading="Resolution">
-            {latest ? (
-              <>
-                <p role="status">{summary(latest)}</p>
-                <Breakdown payload={latest} />
-              </>
-            ) : (
-              <p>No roll yet.</p>
-            )}
-          </Panel>
+          {oracle ? (
+            <Panel
+              className="table-outcome"
+              heading="Latest result"
+              headingIcon={<AudioLines size={18} />}
+              actions={
+                latest?.kind === 'closed' ? (
+                  <small>{latest.result.origin} roll</small>
+                ) : undefined
+              }
+            >
+              {latest?.kind === 'closed' ? (
+                <>
+                  <div className="oracle-answer" role="status">
+                    <strong>{latest.result.question}</strong>
+                    <b>{latest.result.outcome.replaceAll('-', ' ')}</b>
+                    <span>
+                      {latest.result.probability} · d100 rolled{' '}
+                      {latest.result.roll}
+                    </span>
+                  </div>
+                  {record && (
+                    <Interpretation workspace={workspace} record={record} />
+                  )}
+                </>
+              ) : (
+                <Waiting />
+              )}
+            </Panel>
+          ) : (
+            <Panel
+              className="table-outcome"
+              heading="Latest result"
+              headingIcon={<AudioLines size={18} />}
+              actions={
+                latest && (
+                  <small>
+                    {latest.kind === 'dv'
+                      ? latest.result.check.dice.origin
+                      : latest.kind === 'opposed'
+                        ? latest.result.attacker.dice.origin
+                        : latest.kind === 'dice'
+                          ? latest.result.origin
+                          : ''}{' '}
+                    roll
+                  </small>
+                )
+              }
+            >
+              {latest ? (
+                <>
+                  <DiceOutcome payload={latest} />
+                  <details key={latest.id}>
+                    <summary>Roll details</summary>
+                    <Breakdown payload={latest} />
+                  </details>
+                  {record && (
+                    <Interpretation workspace={workspace} record={record} />
+                  )}
+                </>
+              ) : (
+                <ReadyToRoll />
+              )}
+            </Panel>
+          )}
           <RollHistory
+            inline
             workspace={workspace}
             include={(r) =>
               oracle

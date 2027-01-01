@@ -1,3 +1,5 @@
+import { RosterScreen } from '@presentation/features/campaigns/RosterScreen';
+import { HistoryScreen } from '@presentation/features/gameplay/HistoryScreen';
 import { Route, Routes } from 'react-router-dom';
 
 import { WorkspaceLayout } from '@presentation/layouts/WorkspaceLayout';
@@ -26,8 +28,12 @@ export function AppRoutes() {
     <Routes>
       <Route element={<WorkspaceLayout />}>
         <Route index element={<OverviewScreen />} />
-        <Route path="/missions" element={<OverviewScreen title="Missions" />} />
+        <Route path="/missions" element={<RosterScreen />} />
 
+        <Route
+          path="/campaigns/:campaignId/:section"
+          element={<RosterScreen />}
+        />
         <Route path="/campaigns" element={<CampaignManagerScreen />} />
 
         <Route path="/settings" element={<SettingsScreen />} />
@@ -35,6 +41,7 @@ export function AppRoutes() {
           path="/dice"
           element={<GameplayScreen key="dice" oracle={false} />}
         />
+        <Route path="/history" element={<HistoryScreen />} />
         <Route path="/oracle" element={<OracleWorkspace />} />
 
         <Route path="/tables" element={<TableWorkspace />} />

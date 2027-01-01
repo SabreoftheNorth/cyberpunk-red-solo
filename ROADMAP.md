@@ -26,11 +26,11 @@ to implement every listed feature immediately.
 
 Current version: 0.1.0-dev.0
 Current phase: Phase 3
-Current milestone: Phase 3.5 B · Correctness and data safety, pending acceptance
+Current milestone: Phase 3.6 · Integration verified, formal acceptance pending
 
 See [application-wide recovery](docs/phase-3/RECOVERY.md) for the
-approved 3.5 A design and the proposed C1–F and 3.6 checkpoints.
-Production redesign has not started.
+accepted visual recovery through F. The [3.6 report](docs/phase-3/PHASE_3_6.md)
+tracks each requirement below and the decisions still needed.
 
 | Phase | Description | Status |
 | --- | --- | --- |
@@ -247,9 +247,8 @@ capabilities.
 Establish reusable procedural content generation.
 
 Phase 3.5 D includes the complete supported private Single Player Mode
-table library and an inventory of unsupported procedures. Verify the
-owner-reported official 1d100 trio and every table against the local
-book. Keep private material out of Git and separate from original
+table library and an inventory of unsupported procedures. The [D review](docs/phase-3/PHASE_3_5_D.md) records local
+verification of the 1d100 trio and remaining library. Keep private material out of Git and separate from original
 starter content. See [private pack requirements](docs/phase-3/RECOVERY.md).
 
 ### Scope
@@ -1154,13 +1153,15 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2026-12-31 · Phase 3.5 B
+## Current handoff · 2027-01-01 · Phase 3.6
 
-This status supersedes earlier milestone and authorization summaries.
-The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
-visually accepted. The prototype is the application-wide design reference.
-Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
-IndexedDB remains at v10. Production visual acceptance remains open.
-See [recovery and scope](docs/phase-3/RECOVERY.md) and
-[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
-No C1 work, startup policy change, schema change or Git commit is authorized.
+Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
+accepted the entire 3.5 visual recovery through F, including artwork.
+[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
+integration, outstanding requirements and decisions for formal acceptance.
+IndexedDB remains at v10. Preserve the private library and design archive.
+
+Stop for owner decisions and formal Phase 3 acceptance. The standing
+“Weak Kingsley” sequence ends here. New scope, persisted changes,
+destructive operations and unresolved rules require separate approval.
+No Phase 4 work, staging or commit is authorized.

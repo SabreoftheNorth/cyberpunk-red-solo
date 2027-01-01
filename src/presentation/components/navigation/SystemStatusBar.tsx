@@ -13,6 +13,9 @@ export function SystemStatusBar() {
         </span>
       </div>
 
+      <span className="shell-keys">
+        Alt + 1–5 &nbsp; / &nbsp; Switch workspace
+      </span>
       <div className="shell-statusbar__group">
         <span>v{APP_INFO.version}</span>
 

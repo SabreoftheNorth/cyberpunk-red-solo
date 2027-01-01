@@ -1,0 +1,23 @@
+{
+  "location": "Watson · Tower 17",
+  "title": "Rooftop Relay",
+  "description": "Rain hisses on the antenna. A voice cuts through the static, reading out your address. Behind you, the access door clicks shut.",
+  "mission": "Last Transmission",
+  "objectives": [
+    {
+      "title": "Trace the signal to Tower 17",
+      "status": "completed",
+      "required": true
+    },
+    {
+      "title": "Identify the broadcaster",
+      "status": "in-progress",
+      "required": true
+    },
+    {
+      "title": "Recover the original recording",
+      "status": "pending",
+      "required": false
+    }
+  ]
+}

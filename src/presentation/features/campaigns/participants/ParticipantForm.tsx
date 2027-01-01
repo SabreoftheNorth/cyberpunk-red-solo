@@ -100,10 +100,9 @@ export function ParticipantForm({
 
   return (
     <form className="workspace-stack" onSubmit={submit}>
-      <h3>{original ? 'Edit participant' : 'New participant'}</h3>
-
       <fieldset disabled={busy} className="campaign-form-fields">
         <Input
+          data-dialog-focus
           label="Participant name"
           value={name}
           required

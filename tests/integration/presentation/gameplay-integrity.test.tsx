@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import '../../fixtures/roster-dialog';
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
 import {
@@ -450,4 +451,199 @@ it('preserves an interpretation when saving fails and the route changes', async 
   expect(await app.database.rollHistory.toArray()).toMatchObject([
     { interpretation: 'Unsaved note' },
   ]);
+});
+
+it('requires one pack for a preset and preserves configured prompts when switching sources', async () => {
+  await app.contentPersistence.installStarter();
+  install();
+  render(view('oracle'));
+  click('Open Questions');
+  click('Verb / Noun / Adjective');
+  expect(screen.getByRole('alert')).toHaveTextContent('Choose one source pack');
+  enter('Source pack', 'fixture');
+  click('Verb / Noun / Adjective');
+  expect(screen.getByText(/Verb · 1d6 · table0/)).toBeVisible();
+  enter('Source pack', 'solo.street-signals');
+  click('Verb / Noun / Adjective');
+  expect(screen.getByText('Replace configured prompts')).toBeVisible();
+  enter('Source pack', 'fixture');
+  expect(screen.queryByText('Replace configured prompts')).toBeNull();
+  expect(screen.getByText(/Verb · 1d6 · table0/)).toBeVisible();
+});
+
+it('uses d100 role IDs despite shuffled imports and keeps old attempts and readings separate', async () => {
+  const pack = {
+    schemaVersion: 1,
+    id: 'spm.private',
+    version: 1,
+    title: 'Synthetic percentile',
+    classification: 'official',
+    tables: ['nouns', 'adjectives', 'verbs'].map((role) => ({
+      id: 'spm.' + role,
+      version: 1,
+      title: role,
+      category: 'Synthetic',
+      source: 'Synthetic fixture',
+      expression: { count: 1, sides: 100, modifier: 0 },
+      entries: [
+        { id: 'low', min: 1, max: 99, text: 'Low' },
+        { id: 'high', min: 100, max: 100, text: 'High' },
+      ],
+    })),
+  };
+  expect(app.tableLibrary.importJson(JSON.stringify(pack)).ok).toBe(true);
+  render(view('oracle', { selectedCampaign: a }));
+  click('Open Questions');
+  enter('Open question', 'What changed?');
+  click('Verb / Noun / Adjective');
+  fireEvent.click(input('Manual prompt dice'));
+  const generate = () => click('Generate prompts');
+  const readings = (last: string) =>
+    ['01', '100', last].forEach((value, i) =>
+      enter('Prompt ' + (i + 1) + ' dice values', value),
+    );
+  readings('101');
+  generate();
+  await screen.findByRole('alert');
+  expect(await app.database.rollHistory.count()).toBe(0);
+  readings('50');
+  generate();
+  await screen.findByText(/What changed\? ·/);
+  const reroll = 'Reroll dice values (comma separated)';
+  enter(reroll, '100');
+  click('Reroll prompt 1');
+  await waitFor(() =>
+    expect(screen.getAllByText(/What changed\? ·/)).toHaveLength(2),
+  );
+  const saved = await app.gameplay.list(a.id);
+  if (!saved.ok) throw Error(saved.error.message);
+  const latest = saved.value.find(
+    (r) => r.kind === 'open' && r.result.prompts[0]?.attempts.length === 2,
+  );
+  expect(
+    latest?.kind === 'open' &&
+      latest.result.prompts.map((p) =>
+        p.attempts.map((t) => [t.table.id, t.roll.total]),
+      ),
+  ).toEqual([
+    [
+      ['spm.verbs', 1],
+      ['spm.verbs', 100],
+    ],
+    [['spm.nouns', 100]],
+    [['spm.adjectives', 50]],
+  ]);
+  expect(await app.gameplay.list(null)).toMatchObject({ ok: true, value: [] });
+  enter(reroll, '7');
+  readings('50');
+  generate();
+  await waitFor(() =>
+    expect(screen.getAllByText(/What changed\? ·/)).toHaveLength(3),
+  );
+  expect(input(reroll)).toHaveValue('');
+});
+
+it('stages modifiers and Luck, validates spending and resolves the selected DV strictly', async () => {
+  render(view());
+  click('17');
+  expect(input('Difficulty value')).toHaveValue(17);
+  const bonuses = () =>
+    fireEvent.click(screen.getByRole('button', { name: /Modifiers & Luck/ }));
+  bonuses();
+  enter('Spend on this roll', '3');
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+  click('Cancel');
+  bonuses();
+  expect(input('Spend on this roll')).toHaveValue(0);
+  enter('Luck available', '4');
+  enter('Spend on this roll', '2');
+  fireEvent.click(input('Successful complementary check +1'));
+  fireEvent.click(input('Take four times as long +1'));
+  click('Add modifier');
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+  enter('Modifier 1', 'Rain');
+  enter('Signed value 1', '-3');
+  click('Apply');
+  manual();
+  enter('Character initial d10', '2');
+  resolve();
+  await screen.findByText(/17 vs DV 17 ·/);
+  expect(await app.database.rollHistory.toArray()).toMatchObject([
+    {
+      kind: 'dv',
+      result: {
+        succeeded: false,
+        margin: 0,
+        check: {
+          total: 17,
+          bonusTotal: 2,
+          modifierTotal: -3,
+          luckSpent: 2,
+          luckRemaining: 2,
+          modifiers: [{ label: 'Rain', value: -3 }],
+        },
+      },
+    },
+  ]);
+});
+it('keeps opposed bonuses independent and awards a tie to the defender', async () => {
+  render(view());
+  click('Opposed');
+  manual();
+  fireEvent.click(screen.getByRole('button', { name: /Defender bonuses/ }));
+  enter('Luck available', '1');
+  enter('Spend on this roll', '1');
+  click('Apply');
+  enter('Attacker initial d10', '5');
+  enter('Defender initial d10', '4');
+  resolve();
+  await screen.findByText(/defender wins: 19 vs 19 ·/);
+  expect(await app.database.rollHistory.toArray()).toMatchObject([
+    {
+      kind: 'opposed',
+      result: {
+        winner: 'defender',
+        margin: 0,
+        attacker: { luckSpent: 0 },
+        defender: { luckSpent: 1 },
+      },
+    },
+  ]);
+});
+it('clears generic readings on a preset change and treats natural tens as raw dice', async () => {
+  render(view());
+  click('Roll dice');
+  manual();
+  const readings = 'Dice values (comma separated)';
+  enter(readings, '2,3');
+  click('1d10');
+  expect(input(readings)).toHaveValue('');
+  enter(readings, '10');
+  resolve();
+  await screen.findByText(/Total 10 \(10\) ·/);
+  expect(input(readings)).toHaveValue('');
+  expect(await app.database.rollHistory.toArray()).toMatchObject([
+    { kind: 'dice', result: { values: [10], total: 10 } },
+  ]);
+});
+
+it('routes Check Questions to a check without losing generic readings or an opposed setup', () => {
+  const ui = render(view());
+  click('Roll dice');
+  manual();
+  enter('Dice values (comma separated)', '2,4');
+  function follow() {
+    ui.rerender(view('oracle'));
+    fireEvent.click(screen.getByRole('link', { name: /Skill check/ }));
+    ui.rerender(view());
+  }
+  follow();
+  expect(input('Check type')).toHaveValue('dv');
+  click('Roll dice');
+  expect(input('Dice values (comma separated)')).toHaveValue('2,4');
+  click('Opposed');
+  enter('Attacker initial d10', '7');
+  follow();
+  expect(input('Check type')).toHaveValue('opposed');
+  expect(input('Attacker initial d10')).toHaveValue(7);
 });

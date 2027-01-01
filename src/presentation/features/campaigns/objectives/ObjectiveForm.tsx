@@ -126,10 +126,9 @@ export function ObjectiveForm({
 
   return (
     <form className="workspace-stack" onSubmit={submit}>
-      <h3>{original ? 'Edit objective' : 'New objective'}</h3>
-
       <fieldset disabled={busy} className="campaign-form-fields">
         <Input
+          data-dialog-focus
           label="Objective title"
           value={title}
           required

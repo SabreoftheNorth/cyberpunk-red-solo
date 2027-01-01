@@ -1,7 +1,9 @@
+import { starterPack } from '@content/street-signals';
 import { tablePackSchema } from '@content/schemas/table-pack.schema';
 import type {
   ContentLibrary,
   LibraryTable,
+  TableListing,
 } from '@application/tables/content-library.port';
 import {
   applicationFailure,
@@ -11,6 +13,34 @@ import type { ApplicationResult } from '@application/shared/application-result';
 import { createApplicationError } from '@application/shared/application-error';
 
 export class TableLibrary implements ContentLibrary {
+  private listings: readonly TableListing[] = [];
+  private listeners = new Set<() => void>();
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  catalog = () => this.listings;
+  private publish() {
+    this.listings = Object.freeze(
+      [...this.tables.values()].map(({ definition, ...pack }) => {
+        const { id, version, title, category, source, expression } = definition;
+        return Object.freeze({
+          ...pack,
+          definition: Object.freeze({
+            id,
+            version,
+            title,
+            category,
+            source,
+            expression: Object.freeze({ ...expression }),
+          }),
+        });
+      }),
+    );
+    for (const listener of this.listeners) listener();
+  }
   private readonly tables = new Map<string, LibraryTable>();
   private readonly packs = new Set<string>();
   importJson(text: string): ApplicationResult<number> {
@@ -38,13 +68,21 @@ export class TableLibrary implements ContentLibrary {
         return invalid('Duplicate table identifier: ' + definition.id);
       ids.add(definition.id);
     }
+    const original =
+      pack.id === starterPack.id &&
+      JSON.stringify(pack) ===
+        JSON.stringify(tablePackSchema.parse(starterPack));
     for (const definition of pack.tables)
       this.tables.set(definition.id, {
         packId: pack.id,
+        packTitle: pack.title,
+        packVersion: pack.version,
+        original,
         classification: pack.classification,
         definition,
       });
     this.packs.add(pack.id);
+    this.publish();
     return applicationSuccess(pack.tables.length);
   }
   replaceWith(other: TableLibrary): void {
@@ -53,6 +91,7 @@ export class TableLibrary implements ContentLibrary {
     for (const [id, table] of other.tables)
       this.tables.set(id, structuredClone(table));
     for (const id of other.packs) this.packs.add(id);
+    this.publish();
   }
   get(id: string): LibraryTable | undefined {
     const table = this.tables.get(id);

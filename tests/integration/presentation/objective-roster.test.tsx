@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import 'fake-indexeddb/auto';
+import '../../fixtures/roster-dialog';
 import '@testing-library/jest-dom/vitest';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -243,6 +244,7 @@ describe('Objective roster integration', () => {
     await user.type(titleInput(), 'Unsaved objective');
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }));
 
     expect(await screen.findByText('No objectives yet')).toBeInTheDocument();
 
@@ -254,6 +256,7 @@ describe('Objective roster integration', () => {
 
     const { user } = renderRoster();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(await screen.findByRole('button', { name: 'Complete' }));
 
     expect(await deps.database.objectives.get(original.id)).toMatchObject({
@@ -268,6 +271,7 @@ describe('Objective roster integration', () => {
       await screen.findByText('Example objective: completed.'),
     ).toBeInTheDocument();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(screen.getByRole('button', { name: 'Mark pending' }));
 
     await user.click(
@@ -289,6 +293,7 @@ describe('Objective roster integration', () => {
 
     const { user } = renderRoster();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(await screen.findByRole('button', { name: 'Skip' }));
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));

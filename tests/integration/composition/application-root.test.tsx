@@ -28,12 +28,11 @@ vi.mock('@infrastructure/persistence/database/database-lifecycle', () => ({
   openDatabase: initializeDatabase,
 }));
 
+const mockPacks = vi.hoisted(() => ({ restore: () => restoreContent() }));
 vi.mock('@composition/create-dependencies', () => ({
   createDependencies: () => ({
     database: {},
-    contentPersistence: {
-      restore: restoreContent,
-    },
+    contentPersistence: mockPacks,
   }),
 }));
 
@@ -350,4 +349,30 @@ describe('Application root startup integration', () => {
       }),
     ).toBeInTheDocument();
   });
+});
+it('requires explicit consent before opening the limited library', async () => {
+  const { createDependencies } =
+    await import('@composition/create-dependencies');
+  const packs = createDependencies().contentPersistence;
+  const proceed = vi.fn(() => true);
+  Object.assign(packs, {
+    recoveryMessage: 'broken',
+    continueValidated: proceed,
+  });
+  try {
+    initializeDatabase.mockResolvedValue(applicationSuccess(undefined));
+    restoreContent.mockResolvedValue(
+      storageFailure('Unavailable packs: broken'),
+    );
+    render(<ApplicationRoot />);
+    const button = await screen.findByText('Continue with validated packs');
+    expect(proceed).not.toHaveBeenCalled();
+    expect(screen.queryByText('Workspace ready')).toBeNull();
+    await userEvent.setup().click(button);
+    expect(proceed).toHaveBeenCalledOnce();
+    expect(screen.getByText('Workspace ready')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('broken');
+  } finally {
+    packs.recoveryMessage = '';
+  }
 });

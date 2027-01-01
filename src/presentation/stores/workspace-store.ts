@@ -3,6 +3,12 @@ import { create } from 'zustand';
 export type DisplayDensity = 'comfortable' | 'compact';
 
 export interface WorkspaceState {
+  artwork: boolean;
+  highContrast: boolean;
+  contextRevision: number;
+  setArtwork: (value: boolean) => void;
+  setContrast: (value: boolean) => void;
+  refreshContext: () => void;
   readonly sidebarCollapsed: boolean;
   readonly mobileNavigationOpen: boolean;
   readonly density: DisplayDensity;
@@ -19,6 +25,8 @@ export interface WorkspaceState {
 }
 
 const INITIAL_STATE = {
+  artwork: true,
+  highContrast: false,
   sidebarCollapsed: false,
   mobileNavigationOpen: false,
   density: 'comfortable',
@@ -27,6 +35,11 @@ const INITIAL_STATE = {
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   ...INITIAL_STATE,
 
+  contextRevision: 0,
+  refreshContext: () =>
+    set((s) => ({ contextRevision: s.contextRevision + 1 })),
+  setArtwork: (artwork) => set({ artwork }),
+  setContrast: (highContrast) => set({ highContrast }),
   setSidebarCollapsed: (collapsed) =>
     set({
       sidebarCollapsed: collapsed,

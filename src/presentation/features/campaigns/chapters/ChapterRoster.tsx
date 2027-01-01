@@ -1,3 +1,6 @@
+import { RosterView } from '../RosterView';
+import { RosterDialog } from '../RosterDialog';
+import type { RosterNavigation } from '../rosters';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Campaign } from '@domain/campaign';
@@ -15,12 +18,6 @@ import { createApplicationError } from '@application/shared/application-error';
 import { createQuery } from '@application/queries/query';
 
 import { Button } from '@presentation/components/ui/index';
-
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
 
 import { useApplication } from '@presentation/providers/use-application';
 
@@ -44,10 +41,15 @@ interface PendingTransition {
 
 interface ChapterRosterProps {
   readonly campaign: Campaign;
-  readonly onBusyChange: (busy: boolean) => void;
+  readonly navigation?: RosterNavigation;
+  readonly onBusyChange?: (busy: boolean) => void;
 }
 
-export function ChapterRoster({ campaign, onBusyChange }: ChapterRosterProps) {
+export function ChapterRoster({
+  campaign,
+  onBusyChange,
+  navigation,
+}: ChapterRosterProps) {
   const { chapterServices, executionContexts } = useApplication();
 
   const campaignId = campaign.id;
@@ -55,6 +57,7 @@ export function ChapterRoster({ campaign, onBusyChange }: ChapterRosterProps) {
 
   const [chapters, setChapters] = useState<readonly Chapter[]>([]);
 
+  const [focus, pick] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -120,7 +123,7 @@ export function ChapterRoster({ campaign, onBusyChange }: ChapterRosterProps) {
 
     mutationLock.current = true;
     setBusy(true);
-    onBusyChange(true);
+    onBusyChange?.(true);
     setError(null);
     setNotice(null);
 
@@ -130,6 +133,7 @@ export function ChapterRoster({ campaign, onBusyChange }: ChapterRosterProps) {
         executionContexts.create(),
       );
 
+      if (result.ok) pick(result.value.id);
       if (result.ok || result.error.code === 'CONFLICT') {
         await refresh();
       }
@@ -145,7 +149,7 @@ export function ChapterRoster({ campaign, onBusyChange }: ChapterRosterProps) {
     } finally {
       mutationLock.current = false;
       setBusy(false);
-      onBusyChange(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -172,145 +176,115 @@ export function ChapterRoster({ campaign, onBusyChange }: ChapterRosterProps) {
     setNotice(`${result.value.title}: ${result.value.status}.`);
   }
 
-  if (editor && !readOnly) {
-    return (
-      <ChapterForm
-        key={editor.mode === 'edit' ? editor.chapter.id : 'new'}
-        campaignId={campaignId}
-        chapter={editor.mode === 'edit' ? editor.chapter : null}
-        suggestedPosition={Math.min(
-          Number.MAX_SAFE_INTEGER,
-          chapters.reduce(
-            (maximum, chapter) => Math.max(maximum, chapter.position),
-            0,
-          ) + 1,
-        )}
-        busy={busy}
-        execute={execute}
-        onCancel={() => {
-          if (!busy) setEditor(null);
-        }}
-        onSaved={() => {
-          setNotice(
-            editor.mode === 'edit' ? 'Chapter updated.' : 'Chapter created.',
-          );
-          setEditor(null);
-        }}
-      />
-    );
-  }
-
-  if (pending && !readOnly) {
-    return (
-      <div className="workspace-stack">
-        <h3>Confirm chapter status change</h3>
-
-        <p>
-          {CHAPTER_STATUS_ACTIONS[pending.status]} {pending.chapter.title}?
-        </p>
-
-        <p className="workspace-muted">
-          Chapter records will be preserved. Status changes can be reversed.
-        </p>
-
-        <div className="campaign-actions">
-          <Button disabled={busy} onClick={() => setPending(null)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={() => void confirmTransition()}
-          >
-            Confirm status change
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="workspace-stack">
-      <p className="workspace-muted">{chapters.length} chapter(s)</p>
-
-      {readOnly && (
-        <p className="workspace-muted">
-          This campaign is archived. Chapters are read-only.
-        </p>
-      )}
-
-      <div className="campaign-actions">
-        <Button disabled={busy || loading} onClick={() => void refresh()}>
-          Refresh chapters
-        </Button>
-
-        {!readOnly && (
-          <Button
-            variant="primary"
-            disabled={busy || loading || loadError !== null}
-            onClick={() => {
+    <>
+      <RosterView
+        section="chapters"
+        records={chapters}
+        navigation={navigation}
+        campaign={campaign}
+        loading={loading}
+        loadError={loadError}
+        busy={busy}
+        error={error}
+        notice={notice}
+        refresh={() => void refresh()}
+        focus={focus}
+        pick={pick}
+        create={() => {
+          setError(null);
+          setNotice(null);
+          setEditor({ mode: 'create' });
+        }}
+      >
+        {(chapter, action) => (
+          <ChapterCard
+            key={chapter.id}
+            action={action}
+            chapter={chapter}
+            readOnly={readOnly}
+            disabled={busy}
+            onEdit={() => {
               setError(null);
               setNotice(null);
-              setEditor({ mode: 'create' });
+              setEditor({ mode: 'edit', chapter });
             }}
-          >
-            New chapter
-          </Button>
+            onTransition={(status) => {
+              setError(null);
+              setNotice(null);
+              setPending({ chapter, status });
+            }}
+          />
         )}
-      </div>
-
-      {error && (
-        <p className="campaign-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {notice && (
-        <p className="campaign-notice" role="status">
-          {notice}
-        </p>
-      )}
-
-      {loading ? (
-        <LoadingState title="Loading chapters" />
-      ) : loadError ? (
-        <ErrorState
-          title="Chapters unavailable"
-          description={loadError}
-          onRetry={() => void refresh()}
-        />
-      ) : chapters.length === 0 ? (
-        <EmptyState
-          title="No chapters yet"
-          description={
-            readOnly
-              ? 'This campaign has no chapter records.'
-              : 'Create chapters to organize your campaign narrative.'
-          }
-        />
-      ) : (
-        <div className="workspace-stack">
-          {chapters.map((chapter) => (
-            <ChapterCard
-              key={chapter.id}
-              chapter={chapter}
-              readOnly={readOnly}
-              disabled={busy}
-              onEdit={() => {
-                setError(null);
-                setNotice(null);
-                setEditor({ mode: 'edit', chapter });
-              }}
-              onTransition={(status) => {
-                setError(null);
-                setNotice(null);
-                setPending({ chapter, status });
+      </RosterView>
+      {editor && !readOnly && (
+        <RosterDialog
+          title={editor.mode === 'edit' ? 'Edit chapter' : 'New chapter'}
+          busy={busy}
+          close={() => setEditor(null)}
+        >
+          {(cancel) => (
+            <ChapterForm
+              key={editor.mode === 'edit' ? editor.chapter.id : 'new'}
+              campaignId={campaignId}
+              chapter={editor.mode === 'edit' ? editor.chapter : null}
+              suggestedPosition={Math.min(
+                Number.MAX_SAFE_INTEGER,
+                chapters.reduce(
+                  (maximum, chapter) => Math.max(maximum, chapter.position),
+                  0,
+                ) + 1,
+              )}
+              busy={busy}
+              execute={execute}
+              onCancel={cancel}
+              onSaved={() => {
+                setNotice(
+                  editor.mode === 'edit'
+                    ? 'Chapter updated.'
+                    : 'Chapter created.',
+                );
+                setEditor(null);
               }}
             />
-          ))}
-        </div>
+          )}
+        </RosterDialog>
       )}
-    </div>
+      {pending && !readOnly && (
+        <RosterDialog
+          title="Confirm chapter status change"
+          busy={busy}
+          close={() => setPending(null)}
+        >
+          {() => (
+            <div className="workspace-stack">
+              <p>
+                {CHAPTER_STATUS_ACTIONS[pending.status]} {pending.chapter.title}
+                ?
+              </p>
+
+              <p className="workspace-muted">
+                Chapter records will be preserved. Status changes can be
+                reversed.
+              </p>
+
+              <div className="campaign-actions">
+                <Button disabled={busy} onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
+
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  onClick={() => void confirmTransition()}
+                >
+                  Confirm status change
+                </Button>
+              </div>
+            </div>
+          )}
+        </RosterDialog>
+      )}
+    </>
   );
 }

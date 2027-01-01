@@ -82,9 +82,9 @@ export function SessionForm({
   }
   return (
     <form className="workspace-stack" onSubmit={submit}>
-      <h3>{original ? 'Edit session' : 'New session'}</h3>
       <fieldset disabled={busy} className="campaign-form-fields">
         <Input
+          data-dialog-focus
           label="Session title"
           required
           maxLength={SESSION_LIMITS.title}

@@ -125,10 +125,9 @@ export function SceneForm({
 
   return (
     <form className="workspace-stack" onSubmit={submit}>
-      <h3>{original ? 'Edit scene' : 'New scene'}</h3>
-
       <fieldset disabled={busy} className="campaign-form-fields">
         <Input
+          data-dialog-focus
           label="Scene title"
           value={title}
           required

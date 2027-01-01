@@ -1,151 +1,153 @@
+import { useState } from 'react';
+import { ArrowUpRight, FolderOpen, Play, Plus } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Button } from '@presentation/components/ui';
+import { ErrorState, LoadingState } from '@presentation/components/feedback';
+import { useCampaignWorkspace } from '../campaigns/workspace/use-campaign-workspace';
+import { NewCampaign } from '../campaigns/NewCampaign';
 import { NarrativeWorkspacePanel } from './NarrativeWorkspacePanel';
-import { FolderOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { SampleScene } from './SceneHub';
+import dice from '@presentation/assets/dice.svg';
+import oracle from '@presentation/assets/oracle.svg';
+import tables from '@presentation/assets/tables.svg';
+import './overview.css';
 
-import {
-  Badge,
-  Button,
-  Panel,
-  SectionHeading,
-  StatusIndicator,
-} from '@presentation/components/ui/index';
+const tools = [
+  ['dice', 'Dice & Checks', 'Roll dice or resolve a skill check.', dice],
+  ['oracle', 'Oracle', 'Ask a question and interpret the answer.', oracle],
+  [
+    'tables',
+    'Random Tables',
+    'Find a lead, a complication or a detail.',
+    tables,
+  ],
+] as const;
 
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
-
-import { useCampaignWorkspace } from '@presentation/features/campaigns/workspace/use-campaign-workspace';
-
-export function OverviewScreen({
-  title = 'Overview',
-}: {
-  readonly title?: 'Overview' | 'Missions';
-} = {}) {
-  const navigate = useNavigate();
+export function OverviewScreen() {
   const workspace = useCampaignWorkspace();
   const campaign = workspace.selectedCampaign;
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(false);
+  const returning = workspace.campaigns.length > 0;
 
-  const contextItems = [
-    {
-      label: 'Campaign',
-      value: campaign?.name ?? '—',
-      description: campaign?.status ?? 'No campaign selected',
-    },
-  ];
-
+  const library = () => navigate('/campaigns');
   return (
-    <div className="workspace-page">
-      <SectionHeading
-        eyebrow="Campaign workspace"
-        title={title}
-        description="Your journey through the Time of the Red."
-      />
-
-      <div className="workspace-context-grid">
-        {contextItems.map((item) => (
-          <Panel key={item.label}>
-            <div className="workspace-context-card">
-              <span className="ui-eyebrow">{item.label}</span>
-
-              <strong
-                className="workspace-context-card__value"
-                style={{ overflowWrap: 'anywhere' }}
-              >
-                {item.value}
-              </strong>
-
-              <span className="workspace-muted">{item.description}</span>
+    <>
+      <NewCampaign open={creating} onClose={() => setCreating(false)} />
+      {workspace.loading ? (
+        <LoadingState title="Loading campaign workspace" />
+      ) : workspace.selectionError ? (
+        <>
+          <ErrorState
+            title="Campaign selection unavailable"
+            description={workspace.selectionError.message}
+            onRetry={() => void workspace.refresh()}
+          />
+          <Button onClick={library}>Campaign manager</Button>
+        </>
+      ) : campaign ? (
+        <div className="workspace-page">
+          <NarrativeWorkspacePanel
+            key={campaign.id}
+            campaignId={campaign.id}
+            campaign={campaign}
+          />
+          <details className="campaign-facts">
+            <summary>Campaign details</summary>
+            <div className="workspace-stack">
+              <h2>{campaign.name}</h2>
+              <p>
+                {campaign.status} · {campaign.approach}
+              </p>
+              <p>
+                {[campaign.setting, campaign.settingYear]
+                  .filter(Boolean)
+                  .join(' / ') || 'Setting not specified'}
+              </p>
+              {campaign.startingLocation && (
+                <p>Starting location: {campaign.startingLocation}</p>
+              )}
+              <p>{campaign.description || 'No campaign description.'}</p>
+              <Button onClick={library}>Manage campaign</Button>
             </div>
-          </Panel>
-        ))}
-      </div>
-
-      <Panel accent>
-        {workspace.loading ? (
-          <LoadingState title="Loading campaign workspace" />
-        ) : workspace.selectionError ? (
-          <div className="workspace-stack">
+          </details>
+        </div>
+      ) : params.has('sample') ? (
+        <SampleScene />
+      ) : (
+        <div className="workspace-page arrival">
+          {workspace.listError && (
             <ErrorState
-              title="Campaign selection unavailable"
-              description={workspace.selectionError.message}
+              title="Campaign library unavailable"
+              description={workspace.listError.message}
               onRetry={() => void workspace.refresh()}
             />
-
-            <Button onClick={() => navigate('/campaigns')}>
-              Campaign manager
-            </Button>
-          </div>
-        ) : campaign ? (
-          <div className="workspace-stack">
-            <span className="ui-eyebrow">Selected campaign</span>
-
-            <h2 style={{ overflowWrap: 'anywhere' }}>{campaign.name}</h2>
-
-            <div className="campaign-card__metadata">
-              <Badge tone="accent">{campaign.approach}</Badge>
-              <Badge>{campaign.status}</Badge>
+          )}
+          <section className="opening welcome">
+            <div className="opening-copy">
+              <span className="ui-eyebrow">Time of the Red / 2045</span>
+              <h1>
+                {returning ? 'Welcome back' : 'Welcome to'} <br />
+                {returning ? 'to Night City' : 'Night City'}
+              </h1>
+              <p>
+                {returning
+                  ? 'Choose a campaign to return to your story, or play standalone.'
+                  : 'Start a campaign of your own or step into a scene already in motion.'}
+              </p>
+              <div className="play-actions">
+                {returning && (
+                  <Button
+                    variant="primary"
+                    onClick={library}
+                    leadingIcon={<FolderOpen size={18} />}
+                  >
+                    Campaign library
+                  </Button>
+                )}
+                <Button
+                  variant={returning ? 'secondary' : 'primary'}
+                  leadingIcon={<Plus size={18} />}
+                  onClick={() => setCreating(true)}
+                >
+                  New campaign
+                </Button>
+                {!returning && (
+                  <Button
+                    leadingIcon={<Play size={18} />}
+                    onClick={() => navigate('/?sample')}
+                  >
+                    Try sample scene
+                  </Button>
+                )}
+              </div>
             </div>
-
-            <p className="workspace-muted">
-              {[campaign.setting, campaign.settingYear]
-                .filter(Boolean)
-                .join(' / ') || 'Setting not specified'}
-            </p>
-
-            {campaign.startingLocation && (
-              <p>Starting location: {campaign.startingLocation}</p>
-            )}
-
-            <p
-              style={{
-                whiteSpace: 'pre-wrap',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {campaign.description || 'No campaign description.'}
-            </p>
-
-            <div>
-              <Button variant="primary" onClick={() => navigate('/campaigns')}>
-                Manage campaign
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <EmptyState
-            title="No active campaign"
-            description="Create or select a campaign to begin your journey."
-            icon={<FolderOpen size={28} />}
-            action={
-              <Button variant="primary" onClick={() => navigate('/campaigns')}>
+            <span className="stamp">NC // PACIFIC COAST</span>
+          </section>
+          <div className="play-rule">
+            <h2 className="ui-eyebrow">Standalone play</h2>
+            <span>No campaign required</span>
+            {!returning && (
+              <Button variant="ghost" size="sm" onClick={library}>
                 Campaign manager
               </Button>
-            }
-          />
-        )}
-      </Panel>
-
-      {campaign && !workspace.loading && (
-        <NarrativeWorkspacePanel key={campaign.id} campaignId={campaign.id} />
-      )}
-      <Panel heading="Workspace status">
-        <div className="workspace-stack">
-          <StatusIndicator label="Local database initialized" tone="success" />
-
-          <StatusIndicator label="Offline-first workspace" tone="success" />
-
-          {campaign ? (
-            <StatusIndicator
-              label={`Campaign selected: ${campaign.status}`}
-              tone="success"
-            />
-          ) : (
-            <StatusIndicator label="No campaign selected" />
-          )}
+            )}
+          </div>
+          <div className="play-tiles">
+            {tools.map(([path, name, description, icon]) => (
+              <Link key={path} to={'/' + path}>
+                <img src={icon} alt="" />
+                <div>
+                  <h2>{name}</h2>
+                  <p>{description}</p>
+                </div>
+                <ArrowUpRight size={18} />
+              </Link>
+            ))}
+          </div>
         </div>
-      </Panel>
-    </div>
+      )}
+    </>
   );
 }

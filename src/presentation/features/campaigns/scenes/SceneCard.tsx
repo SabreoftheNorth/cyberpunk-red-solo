@@ -9,6 +9,7 @@ interface SceneCardProps {
   readonly scene: Scene;
   readonly readOnly: boolean;
   readonly disabled: boolean;
+  readonly action: React.ReactNode;
   readonly onEdit: () => void;
   readonly onTransition: (status: SceneStatus) => void;
 }
@@ -17,12 +18,13 @@ export function SceneCard({
   scene,
   readOnly,
   disabled,
+  action,
   onEdit,
   onTransition,
 }: SceneCardProps) {
   return (
     <Panel
-      heading={scene.title}
+      heading={'Scene / ' + scene.position + '\n' + scene.title}
       className="campaign-card"
       actions={
         <Badge
@@ -56,26 +58,35 @@ export function SceneCard({
         )}
 
         {scene.location && (
-          <p className="campaign-card__description">{scene.location}</p>
+          <p className="campaign-card__description">
+            <strong>Location</strong>
+            <br />
+            {scene.location}
+          </p>
         )}
 
         {!readOnly && (
           <div className="campaign-actions">
+            {action}
             <Button disabled={disabled} onClick={onEdit}>
               Edit scene
             </Button>
-
-            {SCENE_STATUSES.filter((status) =>
-              canTransitionScene(scene.status, status),
-            ).map((status) => (
-              <Button
-                key={status}
-                disabled={disabled}
-                onClick={() => onTransition(status)}
-              >
-                {SCENE_STATUS_ACTIONS[status]}
-              </Button>
-            ))}
+            <details className="status-choices">
+              <summary>Change status</summary>
+              <div className="campaign-actions">
+                {SCENE_STATUSES.filter((status) =>
+                  canTransitionScene(scene.status, status),
+                ).map((status) => (
+                  <Button
+                    key={status}
+                    disabled={disabled}
+                    onClick={() => onTransition(status)}
+                  >
+                    {SCENE_STATUS_ACTIONS[status]}
+                  </Button>
+                ))}
+              </div>
+            </details>
           </div>
         )}
       </div>

@@ -1,3 +1,6 @@
+import { SceneHub } from './SceneHub';
+import type { Campaign } from '@domain/campaign';
+import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CampaignId } from '@domain/shared';
 import type { Chapter } from '@domain/narrative/chapters';
@@ -15,7 +18,9 @@ import { createQuery } from '@application/queries/query';
 
 export function NarrativeWorkspacePanel({
   campaignId,
+  campaign,
 }: {
+  readonly campaign?: Campaign | undefined;
   readonly campaignId: CampaignId;
 }) {
   const deps = useApplication();
@@ -32,7 +37,7 @@ export function NarrativeWorkspacePanel({
     const request = ++version.current;
     setBusy(true);
     setError('');
-    setData(null);
+
     try {
       const [w, c, m, s, o] = await Promise.all([
         deps.narrativeWorkspace.get(campaignId),
@@ -60,13 +65,16 @@ export function NarrativeWorkspacePanel({
       if (!s.ok) throw new Error(s.error.message);
       if (!o.ok) throw new Error(o.error.message);
       setData(w.value);
+      useWorkspaceStore.getState().refreshContext();
       setChapters(c.value);
       setMissions(m.value);
       setScenes(s.value);
       setObjectives(o.value);
     } catch (e) {
-      if (request === version.current)
+      if (request === version.current) {
+        setData(null);
         setError(e instanceof Error ? e.message : 'Workspace unavailable.');
+      }
     } finally {
       if (request === version.current) setBusy(false);
     }
@@ -106,24 +114,18 @@ export function NarrativeWorkspacePanel({
   const selectedObjectives = objectives.filter(
     (o) => o.missionId === selection.missionId,
   );
-  return (
+  const controls = (
     <Panel
-      heading="Narrative workspace"
+      heading={campaign ? 'Selection' : 'Narrative workspace'}
       actions={
         <Button disabled={busy} onClick={() => void refresh()}>
           Refresh workspace
         </Button>
       }
     >
-      <div className="workspace-stack">
+      <div className="workspace-stack context-picker">
         {busy && <p role="status">Loading narrative workspace…</p>}
         {error && <p role="alert">{error}</p>}
-        <Button
-          disabled={busy}
-          onClick={() => void select(emptyNarrativeSelection)}
-        >
-          Clear narrative selection
-        </Button>
         {data && (
           <>
             <p>
@@ -140,6 +142,7 @@ export function NarrativeWorkspacePanel({
             <label>
               Chapter{' '}
               <select
+                className="ui-control ui-select"
                 disabled={busy}
                 value={selection.chapterId ?? ''}
                 onChange={(e) =>
@@ -162,6 +165,7 @@ export function NarrativeWorkspacePanel({
             <label>
               Mission{' '}
               <select
+                className="ui-control ui-select"
                 disabled={busy}
                 value={selection.missionId ?? ''}
                 onChange={(e) => {
@@ -186,6 +190,7 @@ export function NarrativeWorkspacePanel({
             <label>
               Scene{' '}
               <select
+                className="ui-control ui-select"
                 disabled={busy}
                 value={selection.sceneId ?? ''}
                 onChange={(e) =>
@@ -206,7 +211,7 @@ export function NarrativeWorkspacePanel({
                   ))}
               </select>
             </label>
-            {selectedMission && (
+            {selectedMission && !campaign && (
               <>
                 <h2>{selectedMission.title}</h2>
                 <Badge>{selectedMission.status}</Badge>
@@ -231,7 +236,28 @@ export function NarrativeWorkspacePanel({
             )}
           </>
         )}
+        <Button
+          disabled={busy}
+          onClick={() => void select(emptyNarrativeSelection)}
+        >
+          Clear narrative selection
+        </Button>
       </div>
     </Panel>
+  );
+
+  if (campaign && !data && busy)
+    return <p role="status">Loading story context…</p>;
+  if (!campaign || !data) return controls;
+  return (
+    <SceneHub
+      busy={busy}
+      campaign={campaign}
+      scene={scenes.find((s) => s.id === selection.sceneId)}
+      mission={selectedMission}
+      objectives={selectedObjectives}
+    >
+      {controls}
+    </SceneHub>
   );
 }

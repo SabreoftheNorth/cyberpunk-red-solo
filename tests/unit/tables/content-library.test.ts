@@ -75,3 +75,24 @@ describe('Content library', () => {
     );
   });
 });
+
+it.each(['sample', 'missing'])(
+  'rejects unsupported reference %s atomically instead of treating it as plain text',
+  (target) => {
+    const library = new TableLibrary();
+    const linked = {
+      ...table,
+      entries: table.entries.map((entry) => ({ ...entry, tableId: target })),
+    };
+    expect(
+      library.importJson(
+        JSON.stringify({
+          ...pack,
+          tables: [{ ...table, id: 'independent' }, linked],
+        }),
+      ).ok,
+    ).toBe(false);
+    expect(library.catalog()).toHaveLength(0);
+    expect(library.importJson(JSON.stringify(pack)).ok).toBe(true);
+  },
+);

@@ -16,13 +16,15 @@ import { useCampaignWorkspace } from './workspace/use-campaign-workspace';
 
 interface CampaignFormProps {
   readonly campaign: Campaign | null;
-  readonly onSaved: () => void;
+  readonly onSaved: (saved: Campaign | null) => void;
+  readonly openAfterCreate?: boolean;
   readonly onCancel: () => void;
 }
 
 export function CampaignForm({
   campaign,
   onSaved,
+  openAfterCreate,
   onCancel,
 }: CampaignFormProps) {
   const { execute, busy } = useCampaignWorkspace();
@@ -87,14 +89,15 @@ export function CampaignForm({
       return;
     }
 
-    onSaved();
+    onSaved(result.value);
   }
 
   return (
-    <form className="workspace-stack" onSubmit={submit}>
+    <form className="workspace-stack campaign-editor" onSubmit={submit}>
       <fieldset disabled={busy} className="campaign-form-fields">
         <Input
           label="Campaign name"
+          data-dialog-focus
           value={name}
           required
           maxLength={CAMPAIGN_LIMITS.name}
@@ -113,46 +116,54 @@ export function CampaignForm({
           }
         />
 
-        <Textarea
-          label="Description"
-          value={description}
-          maxLength={CAMPAIGN_LIMITS.description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
+        <p className="workspace-muted">
+          Your approach describes how you play. All tools remain available.
+        </p>
+        <details>
+          <summary>Setting, description &amp; notes</summary>
+          <div className="workspace-stack">
+            <Textarea
+              label="Description"
+              value={description}
+              maxLength={CAMPAIGN_LIMITS.description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
 
-        <div className="campaign-form-grid">
-          <Input
-            label="Setting"
-            value={setting}
-            maxLength={CAMPAIGN_LIMITS.setting}
-            onChange={(event) => setSetting(event.target.value)}
-          />
+            <div className="campaign-form-grid">
+              <Input
+                label="Setting"
+                value={setting}
+                maxLength={CAMPAIGN_LIMITS.setting}
+                onChange={(event) => setSetting(event.target.value)}
+              />
 
-          <Input
-            label="Setting year"
-            type="number"
-            min={CAMPAIGN_LIMITS.minSettingYear}
-            max={CAMPAIGN_LIMITS.maxSettingYear}
-            step={1}
-            value={year}
-            onChange={(event) => setYear(event.target.value)}
-          />
-        </div>
+              <Input
+                label="Setting year"
+                type="number"
+                min={CAMPAIGN_LIMITS.minSettingYear}
+                max={CAMPAIGN_LIMITS.maxSettingYear}
+                step={1}
+                value={year}
+                onChange={(event) => setYear(event.target.value)}
+              />
+            </div>
 
-        <Input
-          label="Starting location"
-          value={location}
-          maxLength={CAMPAIGN_LIMITS.startingLocation}
-          onChange={(event) => setLocation(event.target.value)}
-        />
+            <Input
+              label="Starting location"
+              value={location}
+              maxLength={CAMPAIGN_LIMITS.startingLocation}
+              onChange={(event) => setLocation(event.target.value)}
+            />
 
-        <Textarea
-          label="Campaign notes"
-          value={notes}
-          maxLength={CAMPAIGN_LIMITS.notes}
-          rows={5}
-          onChange={(event) => setNotes(event.target.value)}
-        />
+            <Textarea
+              label="Campaign notes"
+              value={notes}
+              maxLength={CAMPAIGN_LIMITS.notes}
+              rows={3}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </div>
+        </details>
       </fieldset>
 
       {error && (
@@ -167,7 +178,11 @@ export function CampaignForm({
         </Button>
 
         <Button type="submit" variant="primary" loading={busy}>
-          {original ? 'Save changes' : 'Create campaign'}
+          {original
+            ? 'Save changes'
+            : openAfterCreate
+              ? 'Create & open'
+              : 'Create campaign'}
         </Button>
       </div>
     </form>

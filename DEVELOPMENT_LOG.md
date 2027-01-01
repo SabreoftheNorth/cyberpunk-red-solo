@@ -12,12 +12,12 @@
 | Current Version | 0.1.0-dev.0 |
 | Target Version | v0.1.0 |
 | Current Phase | Phase 3 |
-| Current Milestone | 3.5 B · Correctness and data safety |
-| Application Implementation | Phase 3.5 B awaiting owner acceptance |
+| Current Milestone | 3.6 · Formal Phase 3 review |
+| Application Implementation | Integration verified, scope decisions pending |
 | Architecture Status | Modular monolith, IndexedDB v10 |
-| Latest Accepted Implementation | Phases 0–2 functionally accepted |
+| Latest Accepted Implementation | 3.5 F accepted |
 | Design Reference | Phase 3.5 A visually accepted |
-| Next Milestone | 3.5 C1 requires separate approval |
+| Next Milestone | Owner decisions and formal Phase 3 acceptance |
 
 ## 2. Development Responsibilities
 
@@ -1423,16 +1423,18 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2026-12-31 · Phase 3.5 B
+## Current handoff · 2027-01-01 · Phase 3.6
 
-This status supersedes earlier milestone and authorization summaries.
-The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
-visually accepted. The prototype is the application-wide design reference.
-Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
-IndexedDB remains at v10. Production visual acceptance remains open.
-See [recovery and scope](docs/phase-3/RECOVERY.md) and
-[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
-No C1 work, startup policy change, schema change or Git commit is authorized.
+Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
+accepted the entire 3.5 visual recovery through F, including artwork.
+[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
+integration, outstanding requirements and decisions for formal acceptance.
+IndexedDB remains at v10. Preserve the private library and design archive.
+
+Stop for owner decisions and formal Phase 3 acceptance. The standing
+“Weak Kingsley” sequence ends here. New scope, persisted changes,
+destructive operations and unresolved rules require separate approval.
+No Phase 4 work, staging or commit is authorized.
 
 ### Phase 3.5 A · Visual acceptance
 
@@ -1460,3 +1462,109 @@ nine new regression cases failed against the pre-fix implementation.
 - An isolated Brave profile exercised 01, blank extra rejection,
   11 against DV 15, route draft recovery and saved note reload.
   Owner manual acceptance is pending. No commit was made.
+
+### 2026-12-31 · B acceptance, recovery follow-up and C1
+
+The owner confirmed “Weak Kingsley” for B's original corrections,
+approved explicit pack recovery and authorized C1 after verification.
+Recovery passed 2,440 tests across 106 files and a 489 ms build before C1.
+Damaged rows remain untouched. Continuing requires player consent.
+
+Implemented shared styles, navigation, campaign context, History access
+and session display preferences. Targeted shell and mobile tests passed
+38 cases. Final npm run verify passed TypeScript, ESLint, 2,444 tests
+in 106 files, a 486 ms production build and Prettier. Vite flagged the
+661.36 kB minified JavaScript chunk. See [C1 review](docs/phase-3/PHASE_3_5_C1.md)
+for isolated browser checks, screenshots and pending owner acceptance.
+
+### 2026-12-31 · C1 acceptance and C2 implementation
+
+The owner confirmed “Weak Kingsley” after manual visual and functional
+review of C1 and authorized C2. The new welcome screen, standalone entry
+points, campaign library, editors, lifecycle controls and scene-led hub
+use the C1 shell. The read-only sample writes no campaign data. The
+existing roster dialogs remain available pending C3.
+
+- Targeted checks passed 129 tests in 10 files. The first full run exposed
+  duplicate H1 headings in empty Missions and two stale routing assertions.
+  Corrected the empty route and checked the new welcome title explicitly.
+- Final npm run verify passed TypeScript, ESLint, 2,449 tests in 106 files,
+  the production build in 553 ms and Prettier. The 675.21 kB minified
+  JavaScript chunk still triggers Vite's size warning.
+- Brave restored the selected campaign, scene and independent session.
+  Stored fixture rows matched across navigation and reload. Checked
+  keyboard dialog entry and dismissal, confirmed archive and restore,
+  and reviewed widths from 320 to 1920 CSS pixels.
+- The [C2 review](docs/phase-3/PHASE_3_5_C2.md) covers 11 production states
+  at both desktop sizes plus three mobile captures. Owner visual and
+  functional acceptance is pending. No C3 work or commit is authorized.
+
+### 2027-01-01 · C2 acceptance and C3 verification
+
+The owner accepted C2 with “Weak Kingsley”. C3 introduced a shared
+browser for six narrative rosters, a dedicated Missions view, linked
+records, guarded dialogs and explicit story selection. The earlier
+targeted run passed 171 tests across 11 files. Isolated Brave checks
+confirmed unchanged fixture records after browsing and discarding edits.
+
+The original verification stopped during Vitest. Its retry exited
+successfully. On resume, npm run verify passed TypeScript, ESLint,
+2,453 tests in 106 files, a 614 ms production build and Prettier.
+Vite warned about the 680.54 kB minified JavaScript bundle. IndexedDB
+remains at v10. [C3](docs/phase-3/PHASE_3_5_C3.md) awaits owner review.
+Phase D starts only after acceptance. No Git commit is authorized.
+
+### 2027-01-01 · C3 acceptance and D verification
+
+The owner accepted C3 visually and functionally with “Weak Kingsley”.
+[D](docs/phase-3/PHASE_3_5_D.md) added the playable table browser,
+optional original Street Signals content, Settings pack management,
+source-bound prompt presets and a private, locally verified library.
+No private data was bundled. IndexedDB remains at v10.
+
+Full npm run verify passed with 2,460 tests in 107 files, TypeScript,
+ESLint, a 550 ms production build and Prettier. The existing chunk-size
+warning remains. Private engine and production browser checks are
+summarized in the D review. D awaits owner acceptance before E.
+
+### 2027-01-01 · D acceptance and E verification
+
+The owner accepted D visually and functionally with “Weak Kingsley”.
+[E](docs/phase-3/PHASE_3_5_E.md) adds the Oracle workspace, accessible
+prompt rerolls, session choices, inline interpretation and searchable
+history. The owner approved atmospheric artwork for player campaigns
+and gameplay screens in F. Artwork remains unchanged during E.
+
+Targeted checks passed 55 tests. Full npm run verify passed 2,462 tests
+in 107 files, TypeScript, ESLint, a 577 ms build and Prettier. Vite's
+chunk-size warning remains. The production browser verified the private
+1d100 trio, selective reroll, interpretation search and reload.
+E awaits owner visual and functional acceptance. No commit authorized.
+
+### 2027-01-01 · E acceptance and F verification
+
+The owner accepted E visually and functionally with “Weak Kingsley”.
+[F](docs/phase-3/PHASE_3_5_F.md) implements the Dice & Checks layout,
+player-campaign artwork and shared gameplay presentation. Existing
+mechanics and IndexedDB v10 remain unchanged. Keep and Pass remain
+session-only and are recorded for 3.6 review.
+
+Targeted tests passed 140 cases. Full npm run verify passed 2,465 tests
+in 107 files, TypeScript, ESLint, a 557 ms build and Prettier. The
+chunk-size warning remains. Production browser checks and local
+captures are documented in the F review. F awaits owner acceptance.
+No 3.6 implementation or commit was made.
+
+### 2027-01-01 · F acceptance and Phase 3.6 integration
+
+The owner accepted F, artwork and the application-wide visual recovery
+with “Weak Kingsley”. [Phase 3 review](docs/phase-3/PHASE_3_6.md)
+reconciles requirements and documents unresolved acceptance decisions.
+The Oracle shortcut now enters a check after generic dice. Regression
+coverage includes draft retention and atomic rejection of unsupported
+reference fields. No mechanics, stored formats or migrations changed.
+
+Full npm run verify passed 2,468 tests across 107 files, TypeScript,
+ESLint, a 570 ms build and Prettier. The existing bundle warning remains.
+Isolated browser, private library and scale checks are in the review.
+Formal acceptance is pending. No Phase 4 work, staging or commit.

@@ -12,6 +12,7 @@ interface MissionCardProps {
   readonly mission: Mission;
   readonly readOnly: boolean;
   readonly disabled: boolean;
+  readonly action: React.ReactNode;
   readonly onEdit: () => void;
   readonly onTransition: (status: MissionStatus) => void;
 }
@@ -20,12 +21,13 @@ export function MissionCard({
   mission,
   readOnly,
   disabled,
+  action,
   onEdit,
   onTransition,
 }: MissionCardProps) {
   return (
     <Panel
-      heading={mission.title}
+      heading={'Mission / ' + mission.position + '\n' + mission.title}
       className="campaign-card"
       actions={
         <Badge
@@ -66,21 +68,26 @@ export function MissionCard({
 
         {!readOnly && (
           <div className="campaign-actions">
+            {action}
             <Button disabled={disabled} onClick={onEdit}>
               Edit mission
             </Button>
-
-            {MISSION_STATUSES.filter((status) =>
-              canTransitionMission(mission.status, status),
-            ).map((status) => (
-              <Button
-                key={status}
-                disabled={disabled}
-                onClick={() => onTransition(status)}
-              >
-                {MISSION_STATUS_ACTIONS[status]}
-              </Button>
-            ))}
+            <details className="status-choices">
+              <summary>Change status</summary>
+              <div className="campaign-actions">
+                {MISSION_STATUSES.filter((status) =>
+                  canTransitionMission(mission.status, status),
+                ).map((status) => (
+                  <Button
+                    key={status}
+                    disabled={disabled}
+                    onClick={() => onTransition(status)}
+                  >
+                    {MISSION_STATUS_ACTIONS[status]}
+                  </Button>
+                ))}
+              </div>
+            </details>
           </div>
         )}
       </div>

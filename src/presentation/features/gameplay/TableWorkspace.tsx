@@ -1,10 +1,21 @@
+import { OracleTabs, ToolHeading, Waiting } from './OracleControls';
+import { RotateCcw } from 'lucide-react';
+import { TableChoices } from './TableChoices';
 import { useState } from 'react';
 import { useRollWorkspace } from './use-roll-workspace';
 import { useOracleTab } from './gameplay-session';
-import { RollHistory, SelectionStatus } from './RollHistory';
+import { AudioLines, Layers, Dices } from 'lucide-react';
+import {
+  notation,
+  origin,
+  useCatalog,
+  packList,
+  promptPreset,
+} from './table-catalog';
+import { Interpretation, RollHistory, SelectionStatus } from './RollHistory';
 import { useApplication } from '@presentation/providers/use-application';
 
-import { Button, Panel, SectionHeading } from '@presentation/components/ui';
+import { Button, Panel } from '@presentation/components/ui';
 import { Input, Select, Textarea } from '@presentation/components/forms';
 import type { RollPayload } from '@application/gameplay/roll-history';
 import type { ApplicationResult } from '@application/shared/application-result';
@@ -33,20 +44,26 @@ function ResultCard({ result }: { result: TableResult }) {
         {result.table.title} · v{result.table.version}
       </span>
       <strong className="roll-total">{result.entry.text}</strong>
-      <div className="roll-dice">
-        {result.roll.values.map((v, i) => (
-          <span key={i}>{v}</span>
-        ))}
-      </div>
-      <span>
-        Total {result.roll.total} · Modifier {result.roll.expression.modifier} ·{' '}
-        {result.roll.origin}
-      </span>
+      <details>
+        <summary>
+          Roll details · {notation(result.roll.expression)} ·{' '}
+          {result.roll.origin} · Total {result.roll.total}
+        </summary>
+        <div className="roll-dice">
+          {result.roll.values.map((v, i) => (
+            <span key={i}>{v}</span>
+          ))}
+        </div>
+        <span>
+          Modifier {result.roll.expression.modifier} · Range {result.entry.min}–
+          {result.entry.max}
+        </span>
+      </details>
       <small>{result.table.source}</small>
     </div>
   );
 }
-function Snapshot({ payload }: { payload: RollPayload }) {
+export function Snapshot({ payload }: { payload: RollPayload }) {
   if (payload.kind === 'table') return <ResultCard result={payload.result} />;
   if (payload.kind !== 'open') return null;
   return (
@@ -72,26 +89,8 @@ function Snapshot({ payload }: { payload: RollPayload }) {
   );
 }
 export function OracleWorkspace() {
-  const { open, setOpen } = useOracleTab();
-  return (
-    <>
-      <div className="table-toolbar">
-        <Button
-          {...(!open ? { variant: 'primary' as const } : {})}
-          onClick={() => setOpen(false)}
-        >
-          Closed Questions
-        </Button>
-        <Button
-          {...(open ? { variant: 'primary' as const } : {})}
-          onClick={() => setOpen(true)}
-        >
-          Open Questions
-        </Button>
-      </div>
-      {open ? <TableWorkspace open /> : <GameplayScreen oracle />}
-    </>
-  );
+  const { open } = useOracleTab();
+  return open ? <TableWorkspace open /> : <GameplayScreen oracle />;
 }
 export function TableWorkspace({ open = false }: { open?: boolean }) {
   const {
@@ -102,15 +101,7 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
     gameplay,
   } = useApplication();
   const workspace = useRollWorkspace(open ? 'open' : 'table');
-  const {
-    campaignId,
-    standalone,
-    setStandalone,
-    selectedCampaign,
-    update,
-    draft,
-    run,
-  } = workspace;
+  const { campaignId, selectedCampaign, update, draft, run } = workspace;
   const {
     query,
     category,
@@ -126,13 +117,101 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
     error,
   } = draft;
   const [replace, setReplace] = useState<{
+    pack: string;
     scope: typeof campaignId;
     previous: typeof requests;
     next: typeof requests;
   } | null>(null);
+  const catalog = useCatalog();
   if (workspace.blocked) return <SelectionStatus workspace={workspace} />;
-  const tables = tableLibrary?.search(query, category || undefined) ?? [];
-  const chosen = tables.find((t) => t.definition.id === selected);
+  const { pack } = draft;
+  const packs = packList(catalog);
+  const source = catalog.filter((t) => !pack || t.packId === pack);
+  const categories = [
+    ...new Set(source.map((t) => t.definition.category)),
+  ].sort();
+  const term = query.trim().toLowerCase();
+  const tables = source.filter(
+    ({ definition: t, packTitle, packId }) =>
+      (!category || category === t.category) &&
+      [t.id, t.title, t.source, t.category, packTitle, packId].some((v) =>
+        v.toLowerCase().includes(term),
+      ),
+  );
+  const chosen = tables.some((t) => t.definition.id === selected)
+    ? tableLibrary?.get(selected)
+    : undefined;
+  const locked = busy || pending !== null;
+  const record =
+    current && workspace.history?.records.find((r) => r.id === current.id);
+  const picker = (
+    <>
+      {' '}
+      <div className="table-filters">
+        <Input
+          label="Search tables"
+          placeholder="Search titles or sources"
+          value={query}
+          onChange={(e) => update({ query: e.target.value })}
+        />
+        <Select
+          label="Category"
+          value={category}
+          options={[
+            { label: 'All categories', value: '' },
+            ...categories.map((v) => ({ value: v, label: v })),
+          ]}
+          onChange={(e) => update({ category: e.target.value })}
+        />
+      </div>
+      <TableChoices
+        key={JSON.stringify([query, category, pack, campaignId])}
+        tables={tables}
+        selected={selected}
+        open={open}
+        showPack={packs.length > 1}
+        update={update}
+      />{' '}
+      {!tables.length && (
+        <p>No tables match your search. Try another category or search term.</p>
+      )}
+      {chosen ? (
+        <div className="table-selected">
+          <div>
+            <strong>
+              {chosen.definition.title} ·{' '}
+              {notation(chosen.definition.expression)}
+            </strong>
+            <small>
+              {chosen.packTitle} · {origin(chosen)}
+            </small>
+          </div>
+          <details key={chosen.definition.id}>
+            <summary>View entries</summary>
+            <p>
+              {chosen.definition.source} · {chosen.definition.id} · v
+              {chosen.definition.version}
+            </p>
+            <ol>
+              {chosen.definition.entries.map((e) => (
+                <li key={e.id}>
+                  <b>
+                    {e.min}
+                    {e.max !== e.min ? '–' + e.max : ''}
+                  </b>{' '}
+                  {e.text}
+                </li>
+              ))}
+            </ol>
+          </details>
+        </div>
+      ) : (
+        <span className="workspace-muted">
+          Choose a table to see its source and entries.
+        </span>
+      )}
+    </>
+  );
   function consumeRequests() {
     return manual
       ? { requests: requests.map((r) => ({ ...r, values: '' })) }
@@ -148,7 +227,7 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
           kind: 'open',
           result: unwrap(openQuestions.ask(question, configured())),
         }),
-        consumeRequests,
+        () => ({ ...consumeRequests(), values: '' }),
       );
     else if (chosen)
       workspace.resolve(
@@ -172,20 +251,17 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
             : openQuestions.reroll(current.result, index, dice(manual, values)),
         ),
       }),
-      index === undefined ? consumeRequests : manual ? { values: '' } : {},
+      () => ({ ...(index === undefined ? consumeRequests() : {}), values: '' }),
     );
   }
   return (
-    <div className="gameplay-screen table-workspace">
-      <SectionHeading
-        title={open ? 'Open Questions' : 'Random Tables'}
-        eyebrow="Gameplay"
-        description={
-          open
-            ? 'Generate prompts and decide what they mean.'
-            : 'Choose a table and roll for inspiration.'
-        }
-      />
+    <div
+      className={
+        'gameplay-screen table-workspace' +
+        (open ? ' oracle-play' : ' table-play')
+      }
+    >
+      <ToolHeading workspace={workspace} open={open} tables={!open} />
       {!tableLibrary ||
       !contentPersistence ||
       !tableService ||
@@ -194,145 +270,125 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
         <Panel heading="Table tools unavailable" />
       ) : (
         <>
-          <Panel heading="Table library">
-            <details className="table-settings">
-              <summary>
-                Roll settings · {manual ? 'Manual' : 'Automatic'} ·{' '}
-                {campaignId ? selectedCampaign?.name : 'Standalone'}
-              </summary>
-              <label>
-                <input
-                  type="checkbox"
-                  disabled={!selectedCampaign}
-                  checked={!selectedCampaign || standalone}
-                  onChange={(e) => setStandalone(e.target.checked)}
-                />{' '}
-                Standalone roll
-              </label>
-              <p>
-                {campaignId ? selectedCampaign?.name : 'Standalone history'}
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  disabled={busy || pending !== null}
-                  checked={manual}
-                  onChange={(e) => update({ manual: e.target.checked })}
-                />{' '}
-                {open ? 'Manual prompt dice' : 'Manual table dice'}
-              </label>
-            </details>
-
-            <fieldset
-              className="gameplay-fields"
-              disabled={busy || pending !== null}
-            >
-              <Input
-                label="Search tables"
-                value={query}
-                onChange={(e) => update({ query: e.target.value })}
-              />
-              <Select
-                label="Category"
-                value={category}
-                options={[
-                  { value: '', label: 'All categories' },
-                  ...tableLibrary
-                    .categories()
-                    .map((v) => ({ value: v, label: v })),
-                ]}
-                onChange={(e) => update({ category: e.target.value })}
-              />
-              <div className="table-card-grid" aria-label="Available tables">
-                {tables.map((t) => (
-                  <button
-                    type="button"
-                    key={t.definition.id}
-                    className="table-choice"
-                    aria-pressed={selected === t.definition.id}
-                    onClick={() => {
-                      update({
-                        selected: t.definition.id,
-                        ...(!open && selected !== t.definition.id
-                          ? { values: '' }
-                          : {}),
-                      });
-                    }}
-                  >
-                    <strong>{t.definition.title}</strong>
-                    <small>
-                      {t.definition.category} · {t.definition.expression.count}d
-                      {t.definition.expression.sides}
-                    </small>
-                    <small>{t.classification}</small>
-                  </button>
-                ))}
-              </div>
-              {tables.length === 0 && (
-                <p>
-                  {tableLibrary.search().length === 0
-                    ? 'Your library is empty. Open Content packs below and install a pack to get started.'
-                    : 'No tables match your search. Try another category or search term.'}
+          <Panel aria-label="Table library">
+            {open && <OracleTabs />}
+            <fieldset className="gameplay-fields" disabled={locked}>
+              {open && (
+                <Textarea
+                  label="Open question"
+                  placeholder="What do you want to discover?"
+                  maxLength={10000}
+                  value={question}
+                  onChange={(e) => update({ question: e.target.value })}
+                />
+              )}
+              {contentPersistence.degraded && (
+                <p role="status">
+                  Unavailable packs are excluded. Imports and presets are
+                  suspended. History remains readable.
                 </p>
               )}
-              {chosen && (
-                <p>
-                  {chosen.definition.category} · {chosen.classification} ·{' '}
-                  {chosen.definition.expression.count}d
-                  {chosen.definition.expression.sides} ·{' '}
-                  {chosen.definition.source}
-                </p>
+              {catalog.length === 0 ? (
+                <div className="table-empty">
+                  <Layers size={48} aria-hidden="true" />
+                  {contentPersistence.degraded ? (
+                    <p>No validated tables are available.</p>
+                  ) : (
+                    <>
+                      <strong>Your library is empty</strong>
+                      <p>
+                        Start with Street Signals. Six original 1d6 tables for
+                        scenes, encounters and prompts. Unofficial, saved
+                        locally.
+                      </p>
+                      <Button
+                        onClick={() =>
+                          void run(async () => {
+                            unwrap(await contentPersistence.installStarter());
+                            update({ message: 'Street Signals added.' });
+                          })
+                        }
+                      >
+                        Add Street Signals
+                      </Button>
+                    </>
+                  )}
+                  <a href="#/settings?tab=content">Content packs in Settings</a>
+                </div>
+              ) : (
+                <>
+                  {packs.length > 1 && (
+                    <Select
+                      label="Source pack"
+                      value={pack}
+                      options={[
+                        { label: 'All packs', value: '' },
+                        ...packs.map(({ table: t }) => ({
+                          label: t.packTitle + ' · ' + t.packId,
+                          value: t.packId,
+                        })),
+                      ]}
+                      onChange={(e) => {
+                        setReplace(null);
+                        update({
+                          pack: e.target.value,
+                          category: '',
+                          error: '',
+                        });
+                      }}
+                    />
+                  )}
+                  {open ? (
+                    <details
+                      className="oracle-picker"
+                      key={pack}
+                      open={
+                        source.length > 0 && source.length <= 5
+                          ? true
+                          : undefined
+                      }
+                    >
+                      <summary>
+                        Choose tables · {tables.length} available
+                      </summary>
+                      {picker}
+                      <Button
+                        disabled={!chosen || requests.length >= 100}
+                        onClick={() =>
+                          update({
+                            requests: [
+                              ...requests,
+                              { tableId: selected, values: '' },
+                            ],
+                          })
+                        }
+                      >
+                        Add table
+                      </Button>
+                    </details>
+                  ) : (
+                    picker
+                  )}
+                </>
               )}
               {open ? (
                 <>
-                  <Textarea
-                    label="Open question"
-                    value={question}
-                    onChange={(e) => update({ question: e.target.value })}
-                  />
-                  <div className="table-toolbar">
+                  <div className="oracle-preset">
                     <Button
-                      disabled={!chosen || requests.length >= 100}
-                      onClick={() =>
-                        update({
-                          requests: [
-                            ...requests,
-                            { tableId: selected, values: '' },
-                          ],
-                        })
-                      }
-                    >
-                      Add table
-                    </Button>
-                    <Button
+                      size="sm"
+                      disabled={contentPersistence.degraded}
                       onClick={() => {
-                        const all = tableLibrary.search();
-                        const matches = ['verb', 'noun', 'adjective'].map(
-                          (word) =>
-                            all.filter((t) =>
-                              [t.definition.title, t.definition.category].some(
-                                (v) =>
-                                  [word, word + 's'].includes(
-                                    v.trim().toLowerCase(),
-                                  ),
-                              ),
-                            ),
-                        );
-                        if (matches.some((m) => m.length !== 1)) {
+                        const next = promptPreset(catalog, pack);
+                        if (!next) {
                           update({
                             error:
-                              'Preset requires exactly one matching Verb, Noun and Adjective table. Select tables manually.',
+                              'Choose one source pack with a distinct Verb, Noun and Adjective table or add tables manually.',
                           });
                           return;
                         }
-                        const next = matches.flatMap((m) =>
-                          m.map((t) => ({
-                            tableId: t.definition.id,
-                            values: '',
-                          })),
-                        );
                         if (requests.length)
                           setReplace({
+                            pack,
                             scope: campaignId,
                             previous: requests,
                             next,
@@ -342,14 +398,25 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                     >
                       Verb / Noun / Adjective
                     </Button>
+                    <small>
+                      {packs.length > 1 && !pack
+                        ? 'Choose one source for the preset'
+                        : source[0]
+                          ? source[0].packTitle + ' · ' + origin(source[0])
+                          : 'No source'}{' '}
+                      · {requests.length} selected
+                    </small>
                   </div>
                   {replace &&
                     replace.scope === campaignId &&
+                    replace.pack === pack &&
+                    !contentPersistence.degraded &&
                     replace.previous === requests && (
                       <div>
                         <p role="alert">
-                          Replace the configured prompts? This clears their
-                          manual dice.
+                          Replace the configured prompts with{' '}
+                          {replace.next.map((r) => r.tableId).join(', ')}? This
+                          clears their manual dice.
                         </p>
                         <Button onClick={() => setReplace(null)}>
                           Cancel replacement
@@ -364,36 +431,51 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                         </Button>
                       </div>
                     )}
-                  {requests.map((r, i) => (
-                    <div className="roll-breakdown" key={i}>
-                      <strong>
-                        {tableLibrary.get(r.tableId)?.definition.title ??
-                          r.tableId}
-                      </strong>
-                      {manual && (
-                        <Input
-                          label={`Prompt ${i + 1} dice values`}
-                          value={r.values}
-                          onChange={(e) =>
+                  <div className="oracle-requests">
+                    {requests.map((r, i) => (
+                      <div className="prompt-request" key={i}>
+                        <strong>
+                          {catalog
+                            .filter((t) => t.definition.id === r.tableId)
+                            .map(
+                              (t) =>
+                                t.definition.title +
+                                ' · ' +
+                                notation(t.definition.expression) +
+                                ' · ',
+                            )
+                            .join('')}
+                          {r.tableId}
+                        </strong>
+                        {manual && (
+                          <Input
+                            label={`Prompt ${i + 1} dice values`}
+                            value={r.values}
+                            onChange={(e) =>
+                              update({
+                                requests: requests.map((v, j) =>
+                                  j === i
+                                    ? { ...v, values: e.target.value }
+                                    : v,
+                                ),
+                              })
+                            }
+                          />
+                        )}
+                        <Button
+                          size="sm"
+                          aria-label={`Remove prompt ${i + 1}`}
+                          onClick={() =>
                             update({
-                              requests: requests.map((v, j) =>
-                                j === i ? { ...v, values: e.target.value } : v,
-                              ),
+                              requests: requests.filter((_, j) => j !== i),
                             })
                           }
-                        />
-                      )}
-                      <Button
-                        onClick={() =>
-                          update({
-                            requests: requests.filter((_, j) => j !== i),
-                          })
-                        }
-                      >
-                        Remove prompt {i + 1}
-                      </Button>
-                    </div>
-                  ))}
+                        >
+                          ×
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 </>
               ) : (
                 manual && (
@@ -406,43 +488,25 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
               )}
               <Button
                 variant="primary"
+                leadingIcon={<Dices size={18} />}
                 disabled={open ? !question.trim() || !requests.length : !chosen}
                 onClick={resolve}
               >
                 {open ? 'Generate prompts' : 'Roll table'}
               </Button>
-              <details
-                className="table-settings"
-                open={tableLibrary.search().length === 0 ? true : undefined}
-              >
-                <summary>Content packs</summary>
-                <p>
-                  Install a compatible JSON pack once. Your tables are saved
-                  locally.
-                </p>
-                <label>
-                  Import JSON content pack
-                  <input
-                    type="file"
-                    accept=".json,application/json"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = '';
-                      if (file)
-                        void run(async () => {
-                          if (file.size > 10000000)
-                            throw new Error('Pack exceeds size limit.');
-                          const count = unwrap(
-                            await contentPersistence.importJson(
-                              await file.text(),
-                            ),
-                          );
-                          update({ message: `Imported ${count} tables.` });
-                        });
-                    }}
-                  />
-                </label>
-              </details>
+              {!open && catalog.length > 0 && (
+                <details className="table-settings">
+                  <summary>
+                    Roll settings · {manual ? 'Manual' : 'Automatic'} ·{' '}
+                    {campaignId ? selectedCampaign?.name : 'Standalone'}
+                  </summary>
+                  <p>
+                    Manual rolls use one value per die. Apply follow-up
+                    instructions yourself.
+                  </p>
+                  <a href="#/settings?tab=content">Manage content packs</a>
+                </details>
+              )}
             </fieldset>
             {error && <p role="alert">{error}</p>}
             {message && <p role="status">{message}</p>}
@@ -452,46 +516,94 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
               </Button>
             )}
           </Panel>
-          <Panel heading="Latest result">
+          <Panel
+            className="table-outcome"
+            heading="Latest result"
+            headingIcon={<AudioLines size={18} />}
+            actions={
+              current?.kind === 'open' ? (
+                <small>{current.result.prompts.length} prompts</small>
+              ) : current?.kind === 'table' ? (
+                <small>{current.result.roll.origin} roll</small>
+              ) : undefined
+            }
+          >
             {current ? (
               <>
-                <Snapshot payload={current} />
+                {current.kind === 'table' && (
+                  <div aria-live="polite">
+                    <Snapshot payload={current} />
+                  </div>
+                )}
                 {current.kind === 'open' && (
-                  <fieldset
-                    className="gameplay-fields"
-                    disabled={busy || pending !== null}
-                  >
-                    {manual && (
-                      <Input
-                        label="Reroll dice values (comma separated)"
-                        value={values}
-                        onChange={(e) => update({ values: e.target.value })}
-                      />
-                    )}
-                    <div className="table-toolbar">
-                      {current.result.prompts.map((_, i) => (
-                        <Button key={i} onClick={() => revise(i)}>
-                          Reroll prompt {i + 1}
+                  <>
+                    <strong>{current.result.question}</strong>
+                    <fieldset className="gameplay-fields" disabled={locked}>
+                      <div className="oracle-cards" aria-live="polite">
+                        {current.result.prompts.map((p, i) => {
+                          const a = p.attempts.at(-1);
+                          return (
+                            a && (
+                              <div key={i}>
+                                <small>
+                                  {a.table.title} ·{' '}
+                                  {notation(a.roll.expression)} → {a.roll.total}
+                                </small>
+                                <strong>{a.entry.text}</strong>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  aria-label={`Reroll prompt ${i + 1}`}
+                                  onClick={() => revise(i)}
+                                >
+                                  <RotateCcw size={16} />
+                                </Button>
+                              </div>
+                            )
+                          );
+                        })}
+                      </div>
+                      {manual && (
+                        <Input
+                          label="Reroll dice values (comma separated)"
+                          value={values}
+                          onChange={(e) => update({ values: e.target.value })}
+                        />
+                      )}
+                      <div className="oracle-preset">
+                        <span>Use any or all of these prompts.</span>
+                        <Button
+                          size="sm"
+                          aria-label="Add configured prompts to result"
+                          disabled={!requests.length}
+                          onClick={() => revise()}
+                        >
+                          + Add configured prompts
                         </Button>
-                      ))}
-                    </div>
-                    <Button
-                      disabled={!requests.length}
-                      onClick={() => revise()}
-                    >
-                      Add configured prompts to result
-                    </Button>
-                  </fieldset>
+                      </div>
+                    </fieldset>
+                    <details className="oracle-attempts">
+                      <summary>Roll details &amp; attempts</summary>
+                      <Snapshot payload={current} />
+                    </details>
+                  </>
+                )}
+                {record && (
+                  <Interpretation record={record} workspace={workspace} />
                 )}
               </>
+            ) : open ? (
+              <Waiting />
             ) : (
-              <p>
-                Choose a table or configure prompts, then roll to see your
-                result here.
-              </p>
+              <div className="table-empty">
+                <Layers aria-hidden="true" size={64} />
+                <strong>Ready for a prompt</strong>
+                <span>Roll the selected table to see a suggestion here.</span>
+              </div>
             )}
           </Panel>
           <RollHistory
+            inline
             workspace={workspace}
             include={(r) => r.kind === (open ? 'open' : 'table')}
             summary={(r) =>

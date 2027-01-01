@@ -4,6 +4,7 @@ import { classNames } from '@presentation/utils/class-names';
 
 export interface PanelProps extends HTMLAttributes<HTMLElement> {
   readonly heading?: string;
+  readonly headingIcon?: ReactNode;
   readonly description?: string;
   readonly actions?: ReactNode;
   readonly footer?: ReactNode;
@@ -12,6 +13,7 @@ export interface PanelProps extends HTMLAttributes<HTMLElement> {
 
 export function Panel({
   heading,
+  headingIcon,
   description,
   actions,
   footer,
@@ -34,7 +36,12 @@ export function Panel({
       {hasHeader && (
         <div className="ui-panel__header">
           <div>
-            {heading && <h2 className="ui-panel__heading">{heading}</h2>}
+            {heading && (
+              <h2 className="ui-panel__heading">
+                {headingIcon}
+                {heading}
+              </h2>
+            )}
 
             {description && (
               <p className="ui-panel__description">{description}</p>

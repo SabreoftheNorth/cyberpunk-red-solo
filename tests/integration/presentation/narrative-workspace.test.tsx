@@ -7,6 +7,9 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createDependencies } from '@composition/create-dependencies';
+import { MemoryRouter } from 'react-router-dom';
+import { OverviewScreen } from '@presentation/features/overview/OverviewScreen';
+import { CampaignWorkspaceProvider } from '@presentation/features/campaigns/workspace/CampaignWorkspaceProvider';
 import { ApplicationProvider } from '@presentation/providers/ApplicationProvider';
 import { NarrativeWorkspacePanel } from '@presentation/features/overview/NarrativeWorkspacePanel';
 import { emptyNarrativeSelection } from '@application/campaign/workspace/narrative-workspace';
@@ -327,4 +330,64 @@ it('reflects active session lifecycle after refreshing', async () => {
 
   await user.click(screen.getByRole('button', { name: 'Refresh workspace' }));
   expect(await screen.findByText('Active session: None')).toBeInTheDocument();
+});
+
+it('restores the campaign hub and scoped outcomes without advancing an independent session or story', async () => {
+  const c = await campaign();
+  const m = await mission(c.id);
+  const s = await scene(c.id, m.id);
+  const independent = await session(c.id);
+  const selection = { chapterId: null, missionId: m.id, sceneId: s.id };
+  expect(
+    (
+      await deps.campaignServices.commands.select.execute(
+        { type: 'workspace.select-campaign', payload: { campaignId: c.id } },
+        deps.executionContexts.create(),
+      )
+    ).ok,
+  ).toBe(true);
+  expect((await deps.narrativeWorkspace.set(c.id, selection)).ok).toBe(true);
+  const events = await deps.database.campaignEvents.count();
+  for (const scope of [null, c.id]) {
+    const record = deps.gameplay.prepare(
+      {
+        kind: 'closed',
+        result: {
+          question: scope ? 'Is the gate open?' : 'Standalone question',
+          probability: '50/50',
+          roll: 90,
+          origin: 'manual',
+          outcome: 'yes',
+        },
+      },
+      scope,
+    );
+    expect((await deps.gameplay.save(record)).ok).toBe(true);
+  }
+  deps.database.close();
+  await deps.database.open();
+  render(
+    <MemoryRouter>
+      <ApplicationProvider dependencies={deps}>
+        <CampaignWorkspaceProvider>
+          <OverviewScreen />
+        </CampaignWorkspaceProvider>
+      </ApplicationProvider>
+    </MemoryRouter>,
+  );
+  expect(
+    await screen.findByRole('heading', { name: s.title, level: 1 }),
+  ).toBeVisible();
+  expect(screen.getByRole('heading', { name: m.title })).toBeVisible();
+  expect(await screen.findByText('Is the gate open?')).toBeVisible();
+  expect(screen.queryByText('Standalone question')).toBeNull();
+  expect(await deps.database.sessions.get(independent.id)).toEqual(independent);
+  expect(await deps.database.campaigns.get(c.id)).toEqual(c);
+  expect(await deps.database.missions.get(m.id)).toEqual(m);
+  expect(await deps.database.scenes.get(s.id)).toEqual(s);
+  expect(await deps.database.campaignEvents.count()).toBe(events);
+  expect(await deps.narrativeWorkspace.get(c.id)).toMatchObject({
+    ok: true,
+    value: { selection },
+  });
 });

@@ -37,6 +37,7 @@ export function Dialog({
 
     if (open && !dialog.open) {
       dialog.showModal();
+      dialog.querySelector<HTMLElement>('[data-dialog-focus]')?.focus();
     }
 
     if (!open && dialog.open) {

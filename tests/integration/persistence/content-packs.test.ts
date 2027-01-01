@@ -135,3 +135,76 @@ it('identifies malformed JSON without deleting either row or replacing the last 
     await deps.database.delete();
   }
 });
+it('stages only independent packs, excludes all colliding owners, preserves history and refuses imports until healthy restore', async () => {
+  const deps = createDependencies('recovery-' + crypto.randomUUID());
+  try {
+    const roll = deps.tableService.roll(
+      { ...table, expression: { count: 1, sides: 6, modifier: 0 } },
+      { mode: 'manual', values: [2] },
+    );
+    if (!roll.ok) throw Error('fixture');
+    const saved = await deps.gameplay.record(
+      { kind: 'table', result: roll.value },
+      null,
+    );
+    const rows = ['first', 'second', 'healthy'].map((id) => ({
+      id,
+      text: JSON.stringify({
+        ...pack,
+        id,
+        tables: [id === 'healthy' ? { ...table, id } : table],
+      }),
+    }));
+    rows.push(
+      { id: 'broken', text: '{' },
+      {
+        id: 'wrong',
+        text: JSON.stringify({
+          ...pack,
+          tables: [{ ...table, id: 'distinct' }],
+        }),
+      },
+    );
+    await deps.database.contentPacks.bulkAdd(rows);
+    const before = await deps.database.contentPacks.toArray();
+    const packs = deps.contentPersistence;
+    expect((await packs.restore()).ok).toBe(false);
+    expect(deps.tableLibrary.search()).toEqual([]);
+    for (const id of ['first', 'second', 'broken', 'wrong'])
+      expect(packs.recoveryMessage).toContain(id);
+    expect(JSON.parse(packs.exportExcluded())).toHaveLength(4);
+    expect(packs.continueValidated()).toBe(true);
+    expect(deps.tableLibrary.search().map((t) => t.packId)).toEqual([
+      'healthy',
+    ]);
+    expect((await packs.importJson(JSON.stringify(pack))).ok).toBe(false);
+    expect(await deps.database.contentPacks.toArray()).toEqual(before);
+    expect(await deps.gameplay.list(null)).toEqual({
+      ok: true,
+      value: [saved.ok && saved.value],
+    });
+    expect((await packs.restore()).ok).toBe(false);
+  } finally {
+    await deps.database.delete();
+  }
+});
+it('revalidates after an unavailable library and keeps malformed fields intact across reopen', async () => {
+  const name = 'recover-' + crypto.randomUUID();
+  const app = createDependencies(name);
+  const reopened = createDependencies(name);
+  try {
+    const broken = { id: 'invalid-type', text: 42 };
+    await app.database.table('contentPacks').add(broken);
+    expect((await app.contentPersistence.restore()).ok).toBe(false);
+    expect(app.contentPersistence.recoveryMessage).toContain(broken.id);
+    expect(app.contentPersistence.continueValidated()).toBe(true);
+    expect(app.tableLibrary.search()).toEqual([]);
+    app.database.close();
+    expect((await reopened.contentPersistence.restore()).ok).toBe(false);
+    expect(reopened.contentPersistence.degraded).toBe(false);
+    expect(await reopened.database.contentPacks.get(broken.id)).toEqual(broken);
+  } finally {
+    app.database.close();
+    await reopened.database.delete();
+  }
+});

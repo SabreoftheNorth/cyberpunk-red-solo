@@ -2,18 +2,13 @@
 
 ## 1. Current Development Handoff
 
-Last updated 2026-12-31 · 0.1.0-dev.0 · IndexedDB v10
+Last updated 2027-01-01 · 0.1.0-dev.0 · IndexedDB v10
 
-**Phase 3.5 B · Correctness and data safety** is implemented and awaiting
-owner review. Phases 0–2 are functionally accepted. Phase 3.1–3.4 are
-implemented. The owner visually accepted the Phase 3.5 A prototype as
-the application-wide reference. Production presentation remains open.
-No C1 implementation, startup recovery change or Git commit is authorized.
-
-Read [the recovery roadmap](docs/phase-3/RECOVERY.md) and
-[the current batch](docs/phase-3/PHASE_3_5_B.md) before continuing.
-Keep the approved, Git-ignored `.local-data/phase-3.5-a/` archive intact.
-The working tree contains uncommitted Phase 3 implementation and tests.
+**Phase 3.6 · Integration verified, formal acceptance pending.**
+The owner accepted F and the application-wide visual recovery.
+Review the [completion report and decisions](docs/phase-3/PHASE_3_6.md)
+and [recovery roadmap](docs/phase-3/RECOVERY.md). Preserve the
+design archive, captures and private library separately from Git.
 
 ## 2. Project Purpose
 
@@ -246,7 +241,7 @@ Netrunning and Black Chrome remain deferred.
 
 ## 10. Verification
 
-Phase 3.5 B passed npm run verify with 2,438 tests in 106 files.
+Phase 3.6 passed npm run verify with 2,468 tests in 107 files.
 See DEVELOPMENT_LOG.md for the observed build and remaining warning.
 
 ### Historical foundation baseline
@@ -271,7 +266,7 @@ Do not impose arbitrary test-count targets.
 ## 11. Known Limitations
 
 - Unsaved drafts and pending saves survive in-app navigation only.
-- Malformed stored packs can block startup. Recovery policy awaits approval.
+- Limited pack recovery suspends imports and automatic presets. Unreadable stores block startup.
 - A corrupt history row can prevent a scope from loading.
 - Backup and restoration are not implemented.
 - Browser storage eviction remains a risk.
@@ -662,13 +657,15 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2026-12-31 · Phase 3.5 B
+## Current handoff · 2027-01-01 · Phase 3.6
 
-This status supersedes earlier milestone and authorization summaries.
-The owner confirmed Phases 0–2 functionally accepted and Phase 3.5 A
-visually accepted. The prototype is the application-wide design reference.
-Phase 3.1–3.4 are implemented. Phase 3.5 B awaits owner acceptance.
-IndexedDB remains at v10. Production visual acceptance remains open.
-See [recovery and scope](docs/phase-3/RECOVERY.md) and
-[correctness and recovery policy](docs/phase-3/PHASE_3_5_B.md).
-No C1 work, startup policy change, schema change or Git commit is authorized.
+Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
+accepted the entire 3.5 visual recovery through F, including artwork.
+[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
+integration, outstanding requirements and decisions for formal acceptance.
+IndexedDB remains at v10. Preserve the private library and design archive.
+
+Stop for owner decisions and formal Phase 3 acceptance. The standing
+“Weak Kingsley” sequence ends here. New scope, persisted changes,
+destructive operations and unresolved rules require separate approval.
+No Phase 4 work, staging or commit is authorized.

@@ -313,6 +313,24 @@ export function DesignSystemShowcase() {
       </div>
 
       <Panel
+        heading="Narrative records"
+        description="Previewing leaves story selection unchanged."
+      >
+        <div className="workspace-stack">
+          <div className="campaign-actions">
+            <Badge>Archived · Read only</Badge>
+            <Badge tone="success">Selected</Badge>
+            <Badge tone="warning">Unsaved changes</Badge>
+            <Button disabled>Change status</Button>
+          </div>
+          <p className="campaign-notice">Scene updated.</p>
+          <p className="campaign-error">
+            Revision conflict. Keep the draft available while the player reviews
+            the saved record.
+          </p>
+        </div>
+      </Panel>
+      <Panel
         heading="Interaction monitor"
         actions={
           <Button

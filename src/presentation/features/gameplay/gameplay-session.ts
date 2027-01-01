@@ -6,14 +6,14 @@ import type { RollRecord, RollId } from '@application/gameplay/roll-history';
 import { useCampaignWorkspace } from '@presentation/features/campaigns/workspace/use-campaign-workspace';
 
 type Scope = CampaignId | null;
-export type Tool = 'dice' | 'closed' | 'table' | 'open';
+export type Tool = 'dice' | 'closed' | 'table' | 'open' | 'history';
 
 const check = {
   stat: '8',
   skill: '6',
   luckAvailable: '0',
   luckSpent: '0',
-  modifiers: '',
+  modifiers: [] as { label: string; value: string }[],
   complementary: false,
   extraTime: false,
   initial: '',
@@ -38,7 +38,10 @@ const emptyTool = {
   defender: check,
   prob: '50/50' as OracleProbability,
   roll: '',
+  pack: '',
   query: '',
+  historyFilter: '',
+  choices: new Map<RollId, 'Kept' | 'Passed'>(),
   category: '',
   selected: '',
   requests: [] as { tableId: string; values: string }[],

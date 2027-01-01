@@ -66,4 +66,4 @@ No Git commit or release tag is authorized.
 Phase 3 added table and Open Question history and v10 pack persistence.
 Printed-to-PDF mappings for the reviewed sections are in RULES_REFERENCE.md.
 Phase 3.5 B introduces stable retry identity and guarded interpretation edits.
-Its implementation awaits separate acceptance.
+The owner accepted these corrections on 2026-12-31.

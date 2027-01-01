@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
 
 import 'fake-indexeddb/auto';
+import '../../fixtures/roster-dialog';
 import '@testing-library/jest-dom/vitest';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { RosterScreen } from '@presentation/features/campaigns/RosterScreen';
+import { CampaignWorkspaceProvider } from '@presentation/features/campaigns/workspace/CampaignWorkspaceProvider';
+import { emptyNarrativeSelection } from '@application/campaign/workspace/narrative-workspace';
 import { createDependencies } from '@composition/create-dependencies';
 import { ApplicationProvider } from '@presentation/providers/ApplicationProvider';
 import { MissionRoster } from '@presentation/features/campaigns/missions/MissionRoster';
@@ -211,6 +216,7 @@ describe('Mission roster integration', () => {
     await user.type(titleInput(), 'Unsaved mission');
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }));
 
     expect(await screen.findByText('No missions yet')).toBeInTheDocument();
 
@@ -222,6 +228,7 @@ describe('Mission roster integration', () => {
 
     const { user } = renderRoster();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(await screen.findByRole('button', { name: 'Complete' }));
 
     expect(await deps.database.missions.get(original.id)).toMatchObject({
@@ -236,6 +243,7 @@ describe('Mission roster integration', () => {
       await screen.findByText('Example mission: completed.'),
     ).toBeInTheDocument();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(screen.getByRole('button', { name: 'Mark planned' }));
 
     await user.click(
@@ -257,6 +265,7 @@ describe('Mission roster integration', () => {
 
     const { user } = renderRoster();
 
+    await user.click(await screen.findByText('Change status'));
     await user.click(await screen.findByRole('button', { name: 'Abandon' }));
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -528,4 +537,153 @@ describe('Mission-specific roster behavior', () => {
       screen.getByRole('region', { name: 'Standalone missions' }),
     ).toHaveTextContent('Independent mission');
   });
+});
+
+async function browse(path = '/missions') {
+  const result = await deps.campaignServices.commands.select.execute(
+    { type: 'workspace.select-campaign', payload: { campaignId: campaign.id } },
+    deps.executionContexts.create(),
+  );
+  if (!result.ok) throw Error(result.error.message);
+  render(
+    <ApplicationProvider dependencies={deps}>
+      <CampaignWorkspaceProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/missions" element={<RosterScreen />} />
+            <Route
+              path="/campaigns/:campaignId/:section"
+              element={<RosterScreen />}
+            />
+            <Route path="/" element={<p>Back at Overview</p>} />
+          </Routes>
+        </MemoryRouter>
+      </CampaignWorkspaceProvider>
+    </ApplicationProvider>,
+  );
+  return userEvent.setup();
+}
+
+it('keeps browsing separate from selecting a linked scene and derives its parents without progression', async () => {
+  const chapter = await deps.chapterServices.commands.execute.execute(
+    {
+      type: 'chapter.create',
+      payload: {
+        campaignId: campaign.id,
+        input: { title: 'Radio silence', position: 1 },
+      },
+    },
+    deps.executionContexts.create(),
+  );
+  if (!chapter.ok) throw Error(chapter.error.message);
+  const m = await deps.missionServices.commands.execute.execute(
+    {
+      type: 'mission.create',
+      payload: {
+        campaignId: campaign.id,
+        input: {
+          title: 'Signal trace',
+          category: 'main',
+          origin: 'authored',
+          position: 1,
+          chapterId: chapter.value.id,
+        },
+      },
+    },
+    deps.executionContexts.create(),
+  );
+  if (!m.ok) throw Error(m.error.message);
+  const s = await deps.sceneServices.commands.execute.execute(
+    {
+      type: 'scene.create',
+      payload: {
+        campaignId: campaign.id,
+        input: { title: 'At the tower', position: 1, missionId: m.value.id },
+      },
+    },
+    deps.executionContexts.create(),
+  );
+  if (!s.ok) throw Error(s.error.message);
+  const user = await browse();
+  const events = await deps.database.campaignEvents.count();
+  await user.click(await screen.findByRole('button', { name: /At the tower/ }));
+  expect(
+    await screen.findByRole('heading', { name: /At the tower/ }),
+  ).toBeVisible();
+  expect(await deps.narrativeWorkspace.get(campaign.id)).toMatchObject({
+    ok: true,
+    value: { selection: emptyNarrativeSelection },
+  });
+  await user.click(await screen.findByRole('button', { name: 'Select scene' }));
+  expect(await screen.findByText('Back at Overview')).toBeVisible();
+  expect(await deps.narrativeWorkspace.get(campaign.id)).toMatchObject({
+    ok: true,
+    value: {
+      selection: {
+        sceneId: s.value.id,
+        missionId: m.value.id,
+        chapterId: chapter.value.id,
+      },
+    },
+  });
+  expect(await deps.database.missions.get(m.value.id)).toEqual(m.value);
+  expect(await deps.database.scenes.get(s.value.id)).toEqual(s.value);
+  expect(await deps.database.campaignEvents.count()).toBe(events);
+  expect(await deps.database.sessions.count()).toBe(0);
+});
+it('does not substitute a local record for a foreign linked ID or change the selected campaign', async () => {
+  const foreign = await seedMission('Foreign mission', 1, otherCampaign);
+  const local = await seedMission('Local mission');
+  const user = await browse(
+    '/campaigns/' + otherCampaign.id + '/missions?record=' + local.id,
+  );
+  expect(await screen.findByText('Record unavailable')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Edit mission' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: /Foreign mission/ }));
+  expect(
+    screen.getByRole('heading', { name: /Foreign mission/ }),
+  ).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Select mission' })).toBeNull();
+  expect(await deps.workspaceSelection.getSelectedCampaignId()).toEqual({
+    ok: true,
+    value: campaign.id,
+  });
+  expect(await deps.database.missions.get(foreign.id)).toEqual(foreign);
+});
+it('requires confirmation before clearing story context', async () => {
+  const mission = await seedMission();
+  const selection = { ...emptyNarrativeSelection, missionId: mission.id };
+  expect((await deps.narrativeWorkspace.set(campaign.id, selection)).ok).toBe(
+    true,
+  );
+  const user = await browse();
+  await screen.findByRole('button', { name: 'Return to overview' });
+  await user.click(
+    screen.getByRole('button', { name: 'Clear narrative selection' }),
+  );
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(await deps.narrativeWorkspace.get(campaign.id)).toMatchObject({
+    ok: true,
+    value: { selection },
+  });
+  await user.click(
+    screen.getByRole('button', { name: 'Clear narrative selection' }),
+  );
+  await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+  await screen.findByText('Back at Overview');
+  expect(await deps.narrativeWorkspace.get(campaign.id)).toMatchObject({
+    ok: true,
+    value: { selection: emptyNarrativeSelection },
+  });
+});
+it('keeps a dirty editor intact when the player rejects discard', async () => {
+  const original = await seedMission();
+  const { user } = renderRoster();
+  await user.click(await screen.findByRole('button', { name: 'Edit mission' }));
+  expect(titleInput()).toHaveFocus();
+  await user.type(titleInput(), ' draft');
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+  expect(titleInput()).toHaveValue(original.title + ' draft');
+  expect(await deps.database.missions.get(original.id)).toEqual(original);
 });

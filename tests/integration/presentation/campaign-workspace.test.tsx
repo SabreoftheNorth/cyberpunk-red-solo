@@ -26,6 +26,7 @@ import { CampaignManagerScreen } from '@presentation/features/campaigns/Campaign
 
 import { CampaignForm } from '@presentation/features/campaigns/CampaignForm';
 
+import { OverviewScreen } from '@presentation/features/overview/OverviewScreen';
 import { CampaignContext } from '@presentation/components/navigation/CampaignContext';
 
 import { useCampaignWorkspace } from '@presentation/features/campaigns/workspace/use-campaign-workspace';
@@ -388,6 +389,7 @@ describe('Campaign workspace persistence integration', () => {
 
     await waitUntilReady();
 
+    await user.click(screen.getByRole('button', { name: 'Status & archive' }));
     await user.click(screen.getByRole('button', { name: 'Archive' }));
 
     const dialog = await screen.findByRole('dialog');
@@ -419,5 +421,119 @@ describe('Campaign workspace persistence integration', () => {
     expect(events.value.map((event) => event.type)).toContain(
       'campaign.archived',
     );
+  });
+});
+
+describe('C2 campaign journeys', () => {
+  it('opens the sample and standalone tools without seeding campaign records', async () => {
+    const user = userEvent.setup();
+    renderWorkspace(<OverviewScreen />);
+    await waitUntilReady();
+    for (const path of ['dice', 'oracle', 'tables'])
+      expect(
+        screen
+          .getAllByRole('link')
+          .some((a) => a.getAttribute('href') === '/' + path),
+      ).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Try sample scene' }));
+    expect(
+      screen.getByRole('heading', { name: 'Rooftop Relay' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/standalone history/i, { selector: 'p' }),
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Leave sample' }));
+    expect(await dependencies.database.campaigns.count()).toBe(0);
+    expect(await dependencies.database.sessions.count()).toBe(0);
+    expect(await dependencies.database.campaignEvents.count()).toBe(0);
+  });
+  it('creates and opens a draft by name, without activating it or starting a session', async () => {
+    const user = userEvent.setup();
+    const view = renderWorkspace(<OverviewScreen />);
+    await waitUntilReady();
+    await user.click(screen.getByRole('button', { name: 'New campaign' }));
+    const field = screen.getByLabelText(/Campaign name/);
+    expect(field).toHaveFocus();
+    await user.type(field, 'Open Circuit');
+    await user.click(screen.getByRole('button', { name: 'Create & open' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Open Circuit', level: 1 }),
+    ).toBeVisible();
+    const [campaign] = await dependencies.database.campaigns.toArray();
+    expect(campaign).toMatchObject({
+      name: 'Open Circuit',
+      status: 'draft',
+      revision: 1,
+    });
+    expect(
+      await dependencies.workspaceSelection.getSelectedCampaignId(),
+    ).toEqual({ ok: true, value: campaign?.id });
+    view.unmount();
+    dependencies.database.close();
+    await dependencies.database.open();
+    renderWorkspace(<OverviewScreen />);
+    expect(
+      await screen.findByRole('heading', { name: 'Open Circuit', level: 1 }),
+    ).toBeVisible();
+    expect(await dependencies.database.campaigns.toArray()).toEqual([campaign]);
+    expect(await dependencies.database.sessions.count()).toBe(0);
+  });
+  it('keeps a returning player standalone and previews records without selecting them', async () => {
+    const user = userEvent.setup();
+    await seedCampaign('Northern Lights');
+    await seedCampaign('Desert Rain');
+    const original = await dependencies.database.campaigns.toArray();
+    const view = renderWorkspace(<OverviewScreen />);
+    await waitUntilReady();
+    expect(
+      screen.getByRole('button', { name: 'Campaign library' }),
+    ).toBeVisible();
+    view.unmount();
+    renderWorkspace(<CampaignManagerScreen />);
+    await waitUntilReady();
+    for (const c of original) {
+      const row = screen.getByRole('button', { name: c.name });
+      row.focus();
+      await user.keyboard('{Enter}');
+      expect(row).toHaveAttribute('aria-pressed', 'true');
+    }
+    expect(
+      await dependencies.workspaceSelection.getSelectedCampaignId(),
+    ).toEqual({ ok: true, value: null });
+    expect(await dependencies.database.campaigns.toArray()).toEqual(original);
+  });
+  it('restores an archived campaign only on confirmation and leaves selection clear', async () => {
+    const user = userEvent.setup();
+    const c = await seedCampaign();
+    const archived =
+      await dependencies.campaignServices.commands.lifecycle.execute(
+        {
+          type: 'campaign.archive',
+          payload: { campaignId: c.id, expectedRevision: c.revision },
+        },
+        dependencies.executionContexts.create(),
+      );
+    expect(archived.ok).toBe(true);
+    renderWorkspace(<CampaignManagerScreen />);
+    await waitUntilReady();
+    expect(
+      screen.queryByRole('button', { name: 'Select campaign' }),
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sessions' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Restore campaign' }));
+    expect(await dependencies.database.campaigns.get(c.id)).toMatchObject({
+      status: 'archived',
+    });
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await screen.findByRole('button', { name: 'Select campaign' });
+    expect(await dependencies.database.campaigns.get(c.id)).toMatchObject({
+      name: c.name,
+      status: 'draft',
+      id: c.id,
+    });
+    expect(
+      await dependencies.workspaceSelection.getSelectedCampaignId(),
+    ).toEqual({ ok: true, value: null });
   });
 });

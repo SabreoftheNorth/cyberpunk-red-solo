@@ -1,3 +1,6 @@
+import { RosterView } from '../RosterView';
+import { RosterDialog } from '../RosterDialog';
+import type { RosterNavigation } from '../rosters';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Campaign } from '@domain/campaign';
@@ -16,12 +19,6 @@ import { createApplicationError } from '@application/shared/application-error';
 import { createQuery } from '@application/queries/query';
 
 import { Button } from '@presentation/components/ui/index';
-
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-} from '@presentation/components/feedback/index';
 
 import { useApplication } from '@presentation/providers/use-application';
 
@@ -45,12 +42,14 @@ interface PendingTransition {
 
 interface ObjectiveRosterProps {
   readonly campaign: Campaign;
-  readonly onBusyChange: (busy: boolean) => void;
+  readonly navigation?: RosterNavigation;
+  readonly onBusyChange?: (busy: boolean) => void;
 }
 
 export function ObjectiveRoster({
   campaign,
   onBusyChange,
+  navigation,
 }: ObjectiveRosterProps) {
   const { objectiveServices, missionServices, executionContexts } =
     useApplication();
@@ -61,6 +60,7 @@ export function ObjectiveRoster({
   const [objectives, setObjectives] = useState<readonly Objective[]>([]);
   const [missions, setMissions] = useState<readonly Mission[]>([]);
 
+  const [focus, pick] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -135,7 +135,7 @@ export function ObjectiveRoster({
 
     mutationLock.current = true;
     setBusy(true);
-    onBusyChange(true);
+    onBusyChange?.(true);
     setError(null);
     setNotice(null);
 
@@ -145,6 +145,7 @@ export function ObjectiveRoster({
         executionContexts.create(),
       );
 
+      if (result.ok) pick(result.value.id);
       if (result.ok || result.error.code === 'CONFLICT') {
         await refresh();
       }
@@ -160,7 +161,7 @@ export function ObjectiveRoster({
     } finally {
       mutationLock.current = false;
       setBusy(false);
-      onBusyChange(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -187,168 +188,112 @@ export function ObjectiveRoster({
     setNotice(`${result.value.title}: ${result.value.status}.`);
   }
 
-  if (editor && !readOnly) {
-    return (
-      <ObjectiveForm
-        key={editor.mode === 'edit' ? editor.objective.id : 'new'}
-        campaignId={campaignId}
-        objective={editor.mode === 'edit' ? editor.objective : null}
-        missions={missions}
-        objectives={objectives}
-        busy={busy}
-        execute={execute}
-        onCancel={() => {
-          if (!busy) setEditor(null);
-        }}
-        onSaved={() => {
-          setNotice(
-            editor.mode === 'edit'
-              ? 'Objective updated.'
-              : 'Objective created.',
-          );
-          setEditor(null);
-        }}
-      />
-    );
-  }
-
-  if (pending && !readOnly) {
-    return (
-      <div className="workspace-stack">
-        <h3>Confirm objective status change</h3>
-
-        <p>
-          {OBJECTIVE_STATUS_ACTIONS[pending.status]} {pending.objective.title}?
-        </p>
-
-        <p className="workspace-muted">
-          Objective records will be preserved. Status changes can be reversed.
-        </p>
-
-        <div className="campaign-actions">
-          <Button disabled={busy} onClick={() => setPending(null)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="primary"
-            loading={busy}
-            onClick={() => void confirmTransition()}
-          >
-            Confirm status change
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="workspace-stack">
-      <p className="workspace-muted">{objectives.length} objective(s)</p>
-
-      {readOnly && (
-        <p className="workspace-muted">
-          This campaign is archived. Objectives are read-only.
-        </p>
-      )}
-
-      <div className="campaign-actions">
-        <Button disabled={busy || loading} onClick={() => void refresh()}>
-          Refresh objectives
-        </Button>
-
-        {!readOnly && (
-          <Button
-            variant="primary"
-            disabled={
-              busy || loading || loadError !== null || missions.length === 0
-            }
-            onClick={() => {
+    <>
+      <RosterView
+        missions={missions}
+        section="objectives"
+        records={objectives}
+        navigation={navigation}
+        campaign={campaign}
+        loading={loading}
+        loadError={loadError}
+        busy={busy}
+        error={error}
+        notice={notice}
+        refresh={() => void refresh()}
+        focus={focus}
+        pick={pick}
+        blocked={missions.length === 0}
+        create={() => {
+          setError(null);
+          setNotice(null);
+          setEditor({ mode: 'create' });
+        }}
+      >
+        {(objective, action) => (
+          <ObjectiveCard
+            key={objective.id}
+            action={action}
+            objective={objective}
+            readOnly={readOnly}
+            disabled={busy}
+            onEdit={() => {
               setError(null);
               setNotice(null);
-              setEditor({ mode: 'create' });
+              setEditor({ mode: 'edit', objective });
             }}
-          >
-            New objective
-          </Button>
+            onTransition={(status) => {
+              setError(null);
+              setNotice(null);
+              setPending({ objective, status });
+            }}
+          />
         )}
-      </div>
-
-      {!readOnly && !loading && !loadError && missions.length === 0 && (
-        <p className="workspace-muted">
-          Create a mission before adding objectives.
-        </p>
+      </RosterView>
+      {editor && !readOnly && (
+        <RosterDialog
+          title={editor.mode === 'edit' ? 'Edit objective' : 'New objective'}
+          busy={busy}
+          close={() => setEditor(null)}
+        >
+          {(cancel) => (
+            <ObjectiveForm
+              key={editor.mode === 'edit' ? editor.objective.id : 'new'}
+              campaignId={campaignId}
+              objective={editor.mode === 'edit' ? editor.objective : null}
+              missions={missions}
+              objectives={objectives}
+              busy={busy}
+              execute={execute}
+              onCancel={cancel}
+              onSaved={() => {
+                setNotice(
+                  editor.mode === 'edit'
+                    ? 'Objective updated.'
+                    : 'Objective created.',
+                );
+                setEditor(null);
+              }}
+            />
+          )}
+        </RosterDialog>
       )}
+      {pending && !readOnly && (
+        <RosterDialog
+          title="Confirm objective status change"
+          busy={busy}
+          close={() => setPending(null)}
+        >
+          {() => (
+            <div className="workspace-stack">
+              <p>
+                {OBJECTIVE_STATUS_ACTIONS[pending.status]}{' '}
+                {pending.objective.title}?
+              </p>
 
-      {error && (
-        <p className="campaign-error" role="alert">
-          {error}
-        </p>
-      )}
+              <p className="workspace-muted">
+                Objective records will be preserved. Status changes can be
+                reversed.
+              </p>
 
-      {notice && (
-        <p className="campaign-notice" role="status">
-          {notice}
-        </p>
-      )}
+              <div className="campaign-actions">
+                <Button disabled={busy} onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
 
-      {loading ? (
-        <LoadingState title="Loading objectives" />
-      ) : loadError ? (
-        <ErrorState
-          title="Objectives unavailable"
-          description={loadError}
-          onRetry={() => void refresh()}
-        />
-      ) : objectives.length === 0 ? (
-        <EmptyState
-          title="No objectives yet"
-          description={
-            readOnly
-              ? 'This campaign has no objective records.'
-              : 'Create an objective within a mission.'
-          }
-        />
-      ) : (
-        <div className="workspace-stack">
-          {missions
-            .map((mission) => ({
-              id: mission.id,
-              title: mission.title,
-              records: objectives.filter(
-                (objective) => objective.missionId === mission.id,
-              ),
-            }))
-            .filter((group) => group.records.length > 0)
-            .map((group) => (
-              <section
-                key={group.id}
-                className="workspace-stack"
-                aria-label={group.title}
-              >
-                <h3>{group.title}</h3>
-                {group.records.map((objective) => (
-                  <ObjectiveCard
-                    key={objective.id}
-                    objective={objective}
-                    readOnly={readOnly}
-                    disabled={busy}
-                    onEdit={() => {
-                      setError(null);
-                      setNotice(null);
-                      setEditor({ mode: 'edit', objective });
-                    }}
-                    onTransition={(status) => {
-                      setError(null);
-                      setNotice(null);
-                      setPending({ objective, status });
-                    }}
-                  />
-                ))}
-              </section>
-            ))}
-        </div>
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  onClick={() => void confirmTransition()}
+                >
+                  Confirm status change
+                </Button>
+              </div>
+            </div>
+          )}
+        </RosterDialog>
       )}
-    </div>
+    </>
   );
 }
