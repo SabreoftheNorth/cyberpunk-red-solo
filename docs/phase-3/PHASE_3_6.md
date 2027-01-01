@@ -1,9 +1,9 @@
 # Phase 3 completion review · 1 January 2027
 
-**Visual recovery accepted. Integration verified. Formal acceptance pending.**
+**The owner formally accepted Phase 3 with “Weak Kingsley” on 1 January 2027, including the 3.6 follow-up and application-wide visual recovery.**
 The owner accepted F, including artwork, with “Weak Kingsley”. The original
 [roadmap §6](../../ROADMAP.md) and [project context §§6.4–6.5](../../PROJECT_CONTEXT.md)
-still govern functional acceptance. The choices below have not been waived.
+still govern functional acceptance. The owner approved the four follow-up requirements and their necessary persisted changes.
 
 ## Requirement coverage
 
@@ -11,30 +11,59 @@ still govern functional acceptance. The choices below have not been waived.
 | --- | --- | --- |
 | Reusable domain model, dice-based selection, ranges and deterministic resolution | Implemented and verified | Domain and application tests cover reachable totals, modifiers, boundaries, gaps and invalid definitions independently of React. |
 | Manual and automatic table dice | Implemented and verified | Physical values and automatic dice both resolve through the same engine. |
-| Direct manual selection of a result | Outstanding and required for Phase 3 acceptance | Entry previews do not select or record a result. A physical die reading cannot represent a player choice. |
-| Nested references, conditions, missing targets and cycles | Partially implemented | Players choose conditions and follow printed directions. Schema v1 rejects reference fields including self-links and missing targets atomically. No graph traversal or cycle detection exists. Required where linked execution is expected. |
+| Direct manual selection of a result | Implemented and verified | View entries → Choose saves the entry, origin and null roll. Manual and automatic rolls retain their dice. |
+| Nested references, conditions, missing targets and cycles | Implemented and verified | Schema 2 validates same-pack exact revisions, all paths and an eight-table limit. Players resolve optional and conditional decisions. History records each step. |
 | Versioned JSON definitions, pack validation, loading and reuse | Implemented and verified | Pack schema, pack and table versions are distinct. Duplicate IDs fail without replacement. Settings imports and restores validated packs. |
 | User-created random tables | Implemented and verified | User-authored v1 JSON can be imported, persisted, rolled and reloaded. In-app authoring would be new scope requiring owner approval. |
-| Content provenance and version tracking | Partially implemented | Installed packs retain declared ID, title, version and classification. Every table result snapshots table ID, version, source, entry and dice. Open prompts also store pack ID and classification. Neither stores pack version. Standalone table results lack pack ID and classification. Declarations cannot authenticate authorship. |
+| Content provenance and version tracking | Implemented and verified | New catalog results and prompt attempts capture declared pack ID, title, version and classification alongside the table and entry. Legacy gaps remain unknown. Declarations do not prove authorship. |
 | Content distribution and permissions | Implemented and verified | The local private pack and sourcebooks are ignored and excluded from public builds. Only original Street Signals prompts ship. |
 | Random Tables, Settings management and degraded recovery | Implemented and verified | Search, filters, entry previews, explicit startup choice, excluded-record export, suspended imports and presets, no fallback or destructive repair. |
 | Check, Closed and Open Questions, probability and prompt combinations | Implemented and verified | Skill check link opens a check, Closed uses the chosen probability, Open supports explicit tables, the optional trio, additions and individual rerolls. Checks record mechanics and support notes. They have no separate persisted question field. |
 | Player interpretation, authority and isolation | Implemented and verified | Saved editable notes, explicit blank edits, stale-write checks, campaign or standalone scope. No generated result writes narrative facts. |
-| Acceptance, modification and rejection | Partially implemented | Keep and Pass are reversible session markers. Notes persist independently. No durable disposition or separate modified suggestion is recorded. Original outcomes remain immutable. |
+| Acceptance, modification and rejection | Implemented and verified | Keep, Pass, clearing a decision, edited suggestions and notes persist independently of originals and prompt attempts. |
 | Table result history, rerolls and save reliability | Implemented and verified | Scoped snapshots survive reload and pack loss. Attempts remain available. Retrying reuses the original record and handles ambiguous writes. Damaged-history recovery is limited as described below. |
 | Supported official library | Implemented and verified | [D inventory](PHASE_3_5_D.md) covers 112 lookups, 2,387 ranges and all 5,257 reachable totals in each mode. Includes ten condition rows, eighteen templates and one artwork locator. |
-| Complete automated book procedures | Partially implemented | The player handles branches, condition choice, quantities and external references. Page 64 artwork requires the book. Template slots need player meanings. Page 90 is a visual aid. |
+| Complete automated book procedures | Partially implemented | Five selector groups have optional navigation. Players handle other instructions, conditions, quantities, external references and template meanings. Pages 64 and 90 require visual reference. Comprehensive automation is outside the approved scope. |
 | Deferred work | Explicitly deferred | Mission Builder and beat sequencing belong to Phase 4. Custom uploads, PWA and live cross-tab registry updates remain outside this batch. Quick and Dirty Combat is excluded. |
-| Persistent format changes and substantial extensions | Requiring owner approval | No format or migration changes were made. See decisions below. |
+| Persistent format changes | Implemented and verified | Owner authorized the four changes. IndexedDB v11 preserves old rows and permits mixed snapshot versions. |
 
-## Decisions before formal acceptance
+## Authorized follow-up · 1 January 2027
 
-1. **Direct selection.** Recommend a distinct chosen-entry result with source, entry and no fabricated dice. Approve a versioned history extension or explicitly defer the requirement.
-2. **References.** Approve a bounded linked-table format and resolver with target/version checks, cycle and depth guards, explicit choices and recorded steps, or explicitly accept manual follow-through for this release.
-3. **Disposition and modification.** Confirm whether session markers and persistent interpretation satisfy this release. Otherwise approve separate saved dispositions and player-edited text alongside immutable outcomes.
-4. **Provenance.** Decide whether current table-level history is sufficient. Recommend capturing full pack identity, version and declared classification on new results in the same approved revision as direct selection. Preserve older snapshots with unknown metadata. Never infer old provenance from the current library.
-
-For any persisted change, review compatibility, old-reader behavior and migration tests before implementation. No owner decision is implied by automated success.
+- **Choice and links**. View entries supports a direct choice in Random Tables.
+  Automatic rolls resolve required links. Manual rolls and direct choices
+  pause for the next input. Optional and conditional links always wait for
+  the player. Each continuation creates a new cumulative result. Continue
+  follow-up in History can branch from an earlier pending snapshot.
+  [Pack contract and private import instructions](CONTENT_PACKS.md).
+- **History**. The original roll, its ordered path and each prompt attempt
+  stay immutable. A player can save a separate suggestion and interpretation
+  and can toggle Keep or Pass on a table, Closed or Open result. Changes
+  compare the edited field against its saved baseline within the original
+  scope and transaction. Replaying a save cannot replace later edits.
+- **Compatibility**. Close older builds before upgrading. Version 11 marks
+  a mixed-format boundary with unchanged stores, keys and indexes. It does
+  not rewrite campaigns, roll history or pack JSON. Version 1 snapshots
+  remain readable and editable, including explicitly cleared notes. Bare
+  non-catalog snapshots retain the legacy shape. Newly generated catalog
+  results use version 2. All steps share one declared pack revision per
+  chain. Missing old provenance stays unknown and old decisions stay unset.
+  Prior clients cannot reliably read the new formats. Downgrade is unsupported.
+- **Recovery**. Existing snapshots render without registry lookups.
+  A new target or reroll requires the matching source. Damaged packs
+  retain the existing explicit recovery and export flow.
+- **Verification**. Full npm run verify passed 2,475 tests in 108 files,
+  TypeScript, ESLint, production build (599 ms) and formatting. JavaScript
+  is 713.18 kB (202.21 kB gzip) with the existing chunk warning.
+  Tests include a populated v10 upgrade, invalid graphs, selection without
+  random draws, manual continuation after remount, stale and archived writes,
+  retry, scope, pack loss and integrity checks.
+- **Local checks**. All 5,257 original totals passed in each dice mode.
+  The optional private companion matched the original 32 definitions for
+  ranges, entries, dice and source references. All 27 links resolved and
+  skipped. Isolated Brave profiles exercised coexistence, resume after
+  reload, manual and skipped steps, independent edits, search, official
+  prompts, rerolls and explicit degraded recovery. The linked result had
+  no page overflow at 390, 1366 and 1920 pixels.
 
 ## Rules and conventions
 
@@ -46,7 +75,7 @@ checks, ties, critical dice and Luck. See [rules provenance](../../RULES_REFEREN
 The 1d6 starters, pack IDs, filters, reroll snapshots, limits, notes and
 Keep/Pass controls are application conventions. No house rules were added.
 
-## Verification and technical review
+## Initial integration and technical review before the follow-up
 
 - Targeted checks passed 78 tests in eight files before two additional reference-rejection cases. Full npm run verify passed 2,468 tests in 107 files, TypeScript, ESLint, production build (570 ms) and Prettier. Migration tests cover populated v8 and v9 upgrades. IndexedDB remains v10 and roll snapshots v1.
 - Isolated production Brave sessions exercised first run, standalone and two campaigns, checks and generic dice, Closed and Open Questions, scene creation and selection, reload, archive, read-only access, restoration and separate histories. The Skill check link now leaves generic mode while preserving input and any selected opposed setup.
@@ -54,16 +83,18 @@ Keep/Pass controls are application conventions. No house rules were added.
 - Official book and private pack checksums matched the D inventory. The local harness reran all totals in both modes. The production JavaScript chunk is 701.70 kB (198.84 kB gzip), above Vite's warning threshold. City and relay PNGs are 2.45 and 2.87 MB. Each ships once. Retain approved art and measure before compression or splitting.
 - An isolated fake IndexedDB run loaded, validated and sorted 1,000 synthetic records in 516 ms. It included 900 dice rolls and 100 successive snapshots of one prompt. The 100 snapshots used about 1.84 million JSON characters versus 36,074 for the last snapshot. This is a diagnostic sample, not a browser latency guarantee. Standalone listing scans all scopes. Campaign queries use an index. Both validate and sort the full scope.
 - Catalog metadata avoids copying every entry during search. Import still reparses stored packs. Broad campaign transactions, equal-time event ordering and multi-tab changes remain review items. A corrupt history row blocks its scoped list without deletion. Agree on an explicit recovery policy before changing that behavior.
-- Unsent drafts, pending retries, display settings and Keep/Pass survive in-app navigation only. Closing or reloading can lose them. Persistent history and settings have different lifetimes. Durable drafts, backup, eviction and cross-tab protection remain open risks.
+- Unsent drafts, pending retries and display settings survive in-app navigation only. The follow-up made saved Keep and Pass decisions durable. Closing or reloading can lose them. Persistent history and settings have different lifetimes. Durable drafts, backup, eviction and cross-tab protection remain open risks.
 - F covered narrow screens, compact mode, contrast, focus return and artwork suppression. This checkpoint used Brave on Linux. Screen readers, other browser engines, long-text stress and full browser zoom remain unverified.
 
-## Owner checklist
+## Manual regression checklist retained for future checks
 
 - [ ] Try a standalone check and Oracle question, then create or select a campaign. Verify separate history.
 - [ ] Choose an independent scene, reload and confirm the context and artwork. Toggle artwork off and back on.
 - [ ] Try a natural 1 or 10, an opposed tie, a custom DV and generic dice. Check the arithmetic and note.
-- [ ] Compare original and private tables, reroll one prompt and edit an interpretation. Reload and check attempts, saved text and cleared session markers.
+- [ ] Compare original and private tables, reroll one prompt and edit an interpretation. Save a modified suggestion and Keep, reload and check attempts, original text and both edits. Switch to Pass and then clear it.
 - [ ] Review archived records and restore a test campaign. Review degraded recovery evidence without damaging real data.
-- [ ] Record the four scope decisions above and formal acceptance only after outstanding items are implemented or explicitly deferred.
+- [ ] Check an old campaign and its notes and packs after upgrade. Confirm older unknown provenance and unset decisions.
+- [ ] Compare Choose with manual and automatic rolls. Confirm direct choice has no dice. Follow a linked entry, then reopen a pending snapshot from History and skip an optional branch. Check sources and steps.
+- [x] Formal owner acceptance recorded on 1 January 2027.
 
-**Phase 4 readiness.** The flat table engine is usable. Formal Phase 3 exit is blocked by unresolved scope decisions. Phase 4 also requires separate verification of mission and Beat Chart procedures and explicit authorization. No Phase 4 work has begun.
+**Phase 4 readiness.** The four approved gaps are addressed. Phase 3 is complete. Phase 4 requires separate verification of mission and Beat Chart procedures and explicit authorization. No Phase 4 work has begun.

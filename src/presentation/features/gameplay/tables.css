@@ -97,7 +97,9 @@
 }
 .table-selected li {
   display: grid;
-  grid-template-columns: 4rem 1fr;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  align-items: center;
   padding: 0.4rem;
   border-bottom: 1px solid var(--color-border);
 }
@@ -192,4 +194,31 @@
   .table-workspace .table-selected {
     min-height: 2.65rem;
   }
+}
+.table-chain,
+.table-follow {
+  display: grid;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.table-follow {
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--color-border);
+}
+.table-follow legend {
+  color: var(--color-success);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.table-follow ol {
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0;
+}
+.table-follow li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.4rem;
 }

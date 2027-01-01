@@ -19,7 +19,7 @@ export function useRollWorkspace(tool: Tool) {
   const { update, read, campaignId, blocked } = session;
   const { gameplay } = useApplication();
   const historySession = useTool('history');
-  const { refresh } = historySession.draft;
+  const { refresh, edits } = historySession.draft;
   const [history, setHistory] = useState<History | null>(null);
   useEffect(() => {
     if (!gameplay || blocked) return;
@@ -50,8 +50,12 @@ export function useRollWorkspace(tool: Tool) {
     return () => {
       active = false;
     };
-  }, [gameplay, campaignId, refresh, blocked]);
+  }, [gameplay, campaignId, refresh, edits, blocked]);
 
+  // Keep focused editors mounted while re-reading this scope after an edit.
+  function refreshEdits() {
+    historySession.update((s) => ({ edits: s.edits + 1 }));
+  }
   function reload() {
     historySession.update((s) => ({ refresh: s.refresh + 1 }));
   }
@@ -81,9 +85,22 @@ export function useRollWorkspace(tool: Tool) {
   function resolve(build: () => RollPayload, consume: Change) {
     if (!gameplay || read().pending) return;
     void run(async () => {
-      const record = gameplay.prepare(build(), campaignId);
+      const payload = build();
+      const record = gameplay.prepare(payload, campaignId);
       update(consume);
-      update({ latest: record, pending: record });
+      update((s) => {
+        const followValues = new Map(s.followValues);
+        const previous = s.latest;
+        if (previous?.kind === 'open' && payload.kind === 'open') {
+          for (const [i, p] of previous.result.prompts.entries()) {
+            const text = followValues.get(previous.id + '/' + i);
+            if (text && p === payload.result.prompts[i])
+              followValues.set(record.id + '/' + i, text);
+          }
+        }
+
+        return { latest: record, pending: record, followValues };
+      });
       await save(record);
     });
   }
@@ -95,6 +112,14 @@ export function useRollWorkspace(tool: Tool) {
     history?.scope === campaignId && history.version === refresh && !blocked
       ? history
       : null;
-  return { ...session, run, resolve, retry, reload, history: visible };
+  return {
+    ...session,
+    run,
+    resolve,
+    retry,
+    reload,
+    refreshEdits,
+    history: visible,
+  };
 }
 export type RollWorkspace = ReturnType<typeof useRollWorkspace>;

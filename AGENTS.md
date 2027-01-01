@@ -494,15 +494,13 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3.6
+## Current handoff · 2027-01-01 · Phase 3 accepted
 
-Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
-accepted the entire 3.5 visual recovery through F, including artwork.
-[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
-integration, outstanding requirements and decisions for formal acceptance.
-IndexedDB remains at v10. Preserve the private library and design archive.
+The owner formally accepted Phase 3 with “Weak Kingsley”, including
+the four-item 3.6 follow-up and application-wide visual recovery.
+Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
+records verification, limitations and deferred work. IndexedDB v11
+preserves v10 data. Keep the private library and design archive outside Git.
 
-Stop for owner decisions and formal Phase 3 acceptance. The standing
-“Weak Kingsley” sequence ends here. New scope, persisted changes,
-destructive operations and unresolved rules require separate approval.
-No Phase 4 work, staging or commit is authorized.
+The owner authorized one local Phase 3 checkpoint. Stop here.
+No push, release, additional commit or Phase 4 work is authorized.

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { Disposition } from '@application/gameplay/roll-history';
 import { kindLabels, outcome } from './history-display';
 import { History } from 'lucide-react';
 import { interpretationOf } from '@application/gameplay/roll-history';
@@ -10,46 +12,124 @@ import type { RollWorkspace } from './use-roll-workspace';
 import { useTool } from './gameplay-session';
 import type { NoteDraft } from './gameplay-session';
 
-export function Interpretation({
-  record,
-  workspace,
-}: {
+interface EditorProps {
   record: RollRecord;
   workspace: RollWorkspace;
-}) {
+}
+export function Interpretation(props: EditorProps) {
+  const { record } = props;
+  const { draft } = useTool('history');
+  const reviewable = ['open', 'closed', 'table'].includes(record.kind);
+  return (
+    <>
+      <TextEditor {...props} reviewable={reviewable} />
+      {reviewable && (
+        <details
+          open={
+            draft.suggestions.has(record.id) || !!record.suggestion || undefined
+          }
+        >
+          <summary>
+            {record.suggestion
+              ? 'Player-modified suggestion'
+              : 'Modify suggestion'}
+          </summary>
+          <TextEditor {...props} suggestion />
+        </details>
+      )}
+    </>
+  );
+}
+function DispositionButtons({ record, workspace }: EditorProps) {
+  const { gameplay } = useApplication();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  async function toggle(choice: Disposition) {
+    if (!gameplay || saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const result = await gameplay.review(record.id, record.campaignId, {
+        field: 'disposition',
+        expected: record.disposition ?? null,
+        value: record.disposition === choice ? null : choice,
+      });
+      if (!result.ok) {
+        if (result.error.code === 'CONFLICT') workspace.refreshEdits();
+        throw Error(result.error.message);
+      }
+      workspace.refreshEdits();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to save disposition.');
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div>
+      {(['Kept', 'Passed'] as const).map((choice) => (
+        <Button
+          key={choice}
+          size="sm"
+          disabled={saving}
+          aria-pressed={record.disposition === choice}
+          onClick={() => void toggle(choice)}
+        >
+          {choice === 'Kept' ? 'Keep' : 'Pass'}
+        </Button>
+      ))}
+      {error && <span role="alert">{error}</span>}
+    </div>
+  );
+}
+function TextEditor({
+  record,
+  workspace,
+  suggestion = false,
+  reviewable = false,
+}: EditorProps & { suggestion?: boolean; reviewable?: boolean }) {
+  const field = suggestion ? 'suggestions' : 'notes';
   const { gameplay } = useApplication();
   const { draft, read, update } = useTool('history');
-  const { reload } = workspace;
-  const saved = interpretationOf(record);
-  const note = draft.notes.get(record.id);
+  const { refreshEdits: reload } = workspace;
+  const saved = suggestion
+    ? (record.suggestion ?? '')
+    : interpretationOf(record);
+  const note = draft[field].get(record.id);
   const text = note?.text ?? saved;
   const busy = note?.saving ?? false;
   const conflict = note && note.baseline !== saved && text !== saved;
   function edit(next: NoteDraft | undefined) {
     update((s) => {
-      const notes = new Map(s.notes);
+      const notes = new Map(s[field]);
       if (next) notes.set(record.id, next);
       else notes.delete(record.id);
-      return { notes, savedNote: null };
+      return { [field]: notes, savedNote: null };
     });
   }
   async function save() {
-    if (!gameplay || !note || read().notes.get(record.id)?.saving || conflict)
+    if (!gameplay || !note || read()[field].get(record.id)?.saving || conflict)
       return;
     edit({ ...note, saving: true, message: '' });
     try {
-      const result = await gameplay.interpret(
-        record.id,
-        record.campaignId,
-        text,
-        note.baseline,
-      );
+      const result = suggestion
+        ? await gameplay.review(record.id, record.campaignId, {
+            field: 'suggestion',
+            value: text,
+            expected: note.baseline,
+          })
+        : await gameplay.interpret(
+            record.id,
+            record.campaignId,
+            text,
+            note.baseline,
+          );
       if (!result.ok) {
         if (result.error.code === 'CONFLICT') reload();
         throw Error(result.error.message);
       }
       edit(undefined);
-      update({ savedNote: record.id });
+      update({ savedNote: record.id, savedField: field });
       reload();
     } catch (e) {
       edit({
@@ -62,8 +142,12 @@ export function Interpretation({
   return (
     <div className="note-editor">
       <Textarea
-        placeholder="What does this mean for the story?"
-        label="Narrative interpretation"
+        placeholder={
+          suggestion
+            ? 'Your version of the suggestion'
+            : 'What does this mean for the story?'
+        }
+        label={suggestion ? 'Modified suggestion' : 'Narrative interpretation'}
         value={text}
         maxLength={10000}
         disabled={busy}
@@ -78,7 +162,10 @@ export function Interpretation({
       />
       {conflict && (
         <div role="alert">
-          <p>The saved interpretation changed. Your draft is still here.</p>
+          <p>
+            The saved {suggestion ? 'suggestion' : 'interpretation'} changed.
+            Your draft is still here.
+          </p>
           <pre>Saved text: {saved || '(empty)'}</pre>
           <Button
             onClick={() => edit({ ...note, baseline: saved, message: '' })}
@@ -91,39 +178,26 @@ export function Interpretation({
         </div>
       )}
       <div className="note-actions">
-        {['open', 'closed', 'table'].includes(record.kind) && (
-          <div>
-            {(['Kept', 'Passed'] as const).map((choice) => (
-              <Button
-                key={choice}
-                size="sm"
-                aria-pressed={draft.choices.get(record.id) === choice}
-                onClick={() =>
-                  update((s) => {
-                    const choices = new Map(s.choices);
-                    if (choices.get(record.id) === choice)
-                      choices.delete(record.id);
-                    else choices.set(record.id, choice);
-                    return { choices };
-                  })
-                }
-              >
-                {choice === 'Kept' ? 'Keep' : 'Pass'}
-              </Button>
-            ))}{' '}
-            <small>This session only</small>
-          </div>
+        {reviewable && (
+          <DispositionButtons
+            key={record.id}
+            record={record}
+            workspace={workspace}
+          />
         )}
         <Button
           size="sm"
           disabled={busy || text === saved || !!conflict}
           onClick={() => void save()}
         >
-          Save interpretation
+          {suggestion ? 'Save suggestion' : 'Save interpretation'}
         </Button>
       </div>
       <p role="status">
-        {note?.message ?? (draft.savedNote === record.id ? 'Saved.' : '')}
+        {note?.message ??
+          (draft.savedNote === record.id && draft.savedField === field
+            ? 'Saved.'
+            : '')}
       </p>
     </div>
   );
@@ -177,7 +251,9 @@ export function RollHistory({
               key={r.id}
               open={
                 (!latest &&
-                  (draft.notes.has(r.id) || draft.savedNote === r.id)) ||
+                  (draft.notes.has(r.id) ||
+                    draft.suggestions.has(r.id) ||
+                    draft.savedNote === r.id)) ||
                 undefined
               }
             >
@@ -198,8 +274,7 @@ export function RollHistory({
                         : ''}
                     </span>
                     <small>
-                      {draft.choices.get(r.id) ??
-                        (interpretationOf(r) ? 'Note' : '')}
+                      {r.disposition ?? (interpretationOf(r) ? 'Note' : '')}
                     </small>
                     <strong>{outcome(r)}</strong>
                   </span>

@@ -1,3 +1,5 @@
+import type { Resolution } from '@application/tables/resolution';
+import { lastStep } from '@application/tables/resolution';
 import type { RollRecord } from '@application/gameplay/roll-history';
 import { interpretationOf } from '@application/gameplay/roll-history';
 export const kindLabels = {
@@ -12,7 +14,10 @@ export function outcome(r: RollRecord) {
   switch (r.kind) {
     case 'open':
       return r.result.prompts
-        .map((p) => p.attempts.at(-1)?.entry.text)
+        .map((p) => {
+          const a = p.attempts.at(-1);
+          return a && lastStep(a).entry.text;
+        })
         .join(' · ');
     case 'closed':
       return r.result.outcome.replaceAll('-', ' ');
@@ -23,7 +28,7 @@ export function outcome(r: RollRecord) {
     case 'dice':
       return String(r.result.total);
     case 'table':
-      return r.result.entry.text;
+      return lastStep(r.result).entry.text;
   }
 }
 export function topic(r: RollRecord) {
@@ -35,7 +40,7 @@ export function topic(r: RollRecord) {
     case 'dice':
       return r.result.expression.count + 'd' + r.result.expression.sides;
     case 'table':
-      return r.result.table.title;
+      return r.result.table.title + (r.result.roll ? '' : ' · Player-selected');
     default:
       return r.result.question;
   }
@@ -47,14 +52,26 @@ export function matches(r: RollRecord, query: string) {
     topic(r),
     outcome(r),
     interpretationOf(r),
+    r.suggestion ?? '',
+    r.disposition ?? '',
     kindLabels[r.kind],
   ];
+  function index(a: Resolution) {
+    if (a.pack)
+      fields.push(a.pack.packTitle, a.pack.packId, a.pack.classification);
+    for (const step of [a, ...(a.steps ?? [])])
+      fields.push(
+        step.table.title,
+        step.entry.text,
+        step.table.source,
+        step.roll?.origin ?? 'Player-selected',
+      );
+  }
   if (r.kind === 'open')
     for (const p of r.result.prompts) {
       fields.push(p.packId);
-      for (const a of p.attempts)
-        fields.push(a.table.title, a.entry.text, a.table.source);
+      for (const a of p.attempts) index(a);
     }
-  if (r.kind === 'table') fields.push(r.result.table.source);
+  if (r.kind === 'table') index(r.result);
   return fields.some((value) => value.toLowerCase().includes(term));
 }

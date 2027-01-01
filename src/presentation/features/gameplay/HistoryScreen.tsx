@@ -1,3 +1,8 @@
+import { useNavigate } from 'react-router-dom';
+import { useOracleTab, useTool } from './gameplay-session';
+import type { RollRecord } from '@application/gameplay/roll-history';
+import { pendingLink } from '@application/tables/resolution';
+import { Button } from '@presentation/components/ui';
 import { Input, Select } from '@presentation/components/forms';
 import { kindLabels, topic, matches } from './history-display';
 import { SectionHeading } from '@presentation/components/ui';
@@ -6,6 +11,35 @@ import { useRollWorkspace } from './use-roll-workspace';
 import { Breakdown } from './GameplayScreen';
 import { Snapshot } from './TableWorkspace';
 
+function Resume({ record }: { record: RollRecord }) {
+  const navigate = useNavigate();
+  const { setOpen } = useOracleTab();
+  const { update, draft, campaignId } = useTool(
+    record.kind === 'open' ? 'open' : 'table',
+  );
+  const pending =
+    record.kind === 'table'
+      ? pendingLink(record.result)
+      : record.kind === 'open' &&
+        record.result.prompts.some((p) => {
+          const a = p.attempts.at(-1);
+          return a && pendingLink(a);
+        });
+  if (!pending || record.campaignId !== campaignId) return null;
+  return (
+    <Button
+      size="sm"
+      disabled={draft.busy || !!draft.pending}
+      onClick={() => {
+        update({ latest: record, error: '', message: '' });
+        if (record.kind === 'open') setOpen(true);
+        navigate(record.kind === 'open' ? '/oracle' : '/tables');
+      }}
+    >
+      Continue follow-up
+    </Button>
+  );
+}
 export function HistoryScreen() {
   const workspace = useRollWorkspace('history');
   if (workspace.blocked) return <SelectionStatus workspace={workspace} />;
@@ -60,7 +94,10 @@ export function HistoryScreen() {
         summary={topic}
         render={(r) =>
           r.kind === 'open' || r.kind === 'table' ? (
-            <Snapshot payload={r} />
+            <>
+              <Snapshot payload={r} />
+              <Resume record={r} />
+            </>
           ) : (
             <Breakdown payload={r} />
           )

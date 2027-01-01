@@ -41,7 +41,8 @@ const emptyTool = {
   pack: '',
   query: '',
   historyFilter: '',
-  choices: new Map<RollId, 'Kept' | 'Passed'>(),
+  suggestions: new Map<RollId, NoteDraft>(),
+  followValues: new Map<string, string>(),
   category: '',
   selected: '',
   requests: [] as { tableId: string; values: string }[],
@@ -51,6 +52,8 @@ const emptyTool = {
   error: '',
   message: '',
   refresh: 0,
+  edits: 0,
+  savedField: '',
   savedNote: null as RollId | null,
   notes: new Map<RollId, NoteDraft>(),
 };

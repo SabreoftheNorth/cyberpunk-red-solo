@@ -109,7 +109,8 @@ export function Breakdown({ payload }: { payload: RollPayload }) {
         <div className="roll-breakdown">
           <strong>{payload.result.entry.text}</strong>
           <span>
-            {payload.result.table.title} · {payload.result.roll.total}
+            {payload.result.table.title} ·{' '}
+            {payload.result.roll?.total ?? 'Player-selected'}
           </span>
         </div>
       );

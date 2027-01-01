@@ -62,8 +62,9 @@ export function ContentPacks() {
       >
         <div className="workspace-stack">
           <p>
-            Choose a version 1 JSON pack. Imports stay in this browser.
-            Duplicate IDs are rejected. Source declarations are unverified.
+            Choose a flat (v1) or linked (v2) JSON pack. Imports stay in this
+            browser. Duplicate IDs are rejected. Source declarations are
+            unverified.
           </p>
           {contentPersistence.degraded && (
             <p role="alert">

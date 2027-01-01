@@ -3,6 +3,10 @@
 1 January 2027. The owner accepted C3 visually and functionally with
 “Weak Kingsley”. D was subsequently accepted visually and functionally with “Weak Kingsley”.
 
+The [3.6 extension](CONTENT_PACKS.md) adds direct choice and a separate
+private linked companion. The D inventory below describes the unchanged
+flat library.
+
 ## Play and import
 
 Random Tables opens directly into the library. A fresh workspace offers

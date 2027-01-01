@@ -12,3 +12,14 @@ are installed. The prepared private pack uses fixed role IDs and 1d100,
 Street Signals uses its own fixed IDs and 1d6. Other imports support
 unambiguous singular or plural role names within that source. Ambiguity
 requires explicit table choices. Recovery mode suspends presets.
+
+## Phase 3.6 history
+
+Each new catalog attempt captures the declared pack identity, title,
+version and classification. A linked prompt shows its last resolved
+entry and retains the full path. Follow-up controls apply only to the
+latest attempt. Earlier snapshots remain readable. A reroll begins at
+the root. An edited suggestion, reversible Keep or Pass and the narrative
+interpretation belong to the saved result independently. They never
+replace a generated answer or propagate automatically to new results.
+See [Phase 3 review](PHASE_3_6.md) for compatibility and acceptance.

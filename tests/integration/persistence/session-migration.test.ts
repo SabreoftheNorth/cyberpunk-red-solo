@@ -70,7 +70,7 @@ async function openCurrent() {
 }
 
 describe('Session database migration', () => {
-  it('upgrades version seven to version ten', async () => {
+  it('upgrades version seven to version eleven', async () => {
     const legacy = await openLegacy();
 
     expect(legacy.verno).toBe(7);
@@ -79,7 +79,7 @@ describe('Session database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(10);
+    expect(current.verno).toBe(11);
     expect(await current.sessions.count()).toBe(0);
   });
 

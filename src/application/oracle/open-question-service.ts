@@ -1,3 +1,6 @@
+import { samePack } from '@application/tables/resolution';
+import type { Resolution } from '@application/tables/resolution';
+import type { FollowInput } from '@application/tables/table-service';
 import type {
   ContentLibrary,
   ContentClassification,
@@ -21,7 +24,7 @@ export interface PromptRequest {
 export interface OraclePrompt {
   readonly packId: string;
   readonly classification: ContentClassification;
-  readonly attempts: readonly TableResult[];
+  readonly attempts: readonly Resolution<TableResult>[];
 }
 export interface OpenQuestionResult {
   readonly question: string;
@@ -54,10 +57,16 @@ export class OpenQuestionService {
     for (const [index, result] of results.value.entries()) {
       const selection = selected[index];
       if (!selection) return invalid('Missing table selection.');
+      const resolved = this.tables.complete(
+        this.library,
+        selection.table,
+        result,
+      );
+      if (!resolved.ok) return resolved;
       prompts.push({
         packId: selection.table.packId,
         classification: selection.table.classification,
-        attempts: [result],
+        attempts: [resolved.value],
       });
     }
     return applicationSuccess(prompts);
@@ -113,17 +122,40 @@ export class OpenQuestionService {
     if (
       !table ||
       table.packId !== prompt.packId ||
+      table.classification !== prompt.classification ||
+      !samePack(table, original.pack) ||
       table.definition.version !== original.table.version
     )
       return invalid('Original table version unavailable.');
     const result = this.tables.roll(table.definition, dice);
     if (!result.ok) return result;
+    const resolved = this.tables.complete(this.library, table, result.value);
+    if (!resolved.ok) return resolved;
     return applicationSuccess({
       ...previous,
       prompts: previous.prompts.map((item, i) =>
         i === index
-          ? { ...item, attempts: [...item.attempts, result.value] }
+          ? { ...item, attempts: [...item.attempts, resolved.value] }
           : item,
+      ),
+    });
+  }
+  follow(
+    previous: OpenQuestionResult,
+    index: number,
+    input: FollowInput,
+  ): ApplicationResult<OpenQuestionResult> {
+    const attempt = previous.prompts[index]?.attempts.at(-1);
+    if (!Number.isSafeInteger(index) || !attempt)
+      return invalid('Unknown prompt.');
+    const next = this.tables.follow<TableResult>(this.library, attempt, input);
+    if (!next.ok) return next;
+    return applicationSuccess({
+      ...previous,
+      prompts: previous.prompts.map((p, i) =>
+        i === index
+          ? { ...p, attempts: [...p.attempts.slice(0, -1), next.value] }
+          : p,
       ),
     });
   }

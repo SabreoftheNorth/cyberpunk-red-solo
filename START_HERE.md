@@ -2,11 +2,11 @@
 
 ## 1. Current Development Handoff
 
-Last updated 2027-01-01 · 0.1.0-dev.0 · IndexedDB v10
+Last updated 2027-01-01 · 0.1.0-dev.0 · IndexedDB v11
 
-**Phase 3.6 · Integration verified, formal acceptance pending.**
+**Phase 3 · Formally accepted.**
 The owner accepted F and the application-wide visual recovery.
-Review the [completion report and decisions](docs/phase-3/PHASE_3_6.md)
+Review the [completion report and manual checklist](docs/phase-3/PHASE_3_6.md)
 and [recovery roadmap](docs/phase-3/RECOVERY.md). Preserve the
 design archive, captures and private library separately from Git.
 
@@ -173,11 +173,14 @@ Database name:
 
     cyberpunk-red-solo
 
-Database schema version 10 contains metadata, campaignEvents, campaigns,
+Database schema version 11 contains metadata, campaignEvents, campaigns,
 participants, chapters, missions, objectives, scenes, sessions,
 rollHistory and contentPacks. Campaign selection, narrative workspaces,
 automatic and manual checks, Closed and Open Questions, random tables,
-history and persistent imports are implemented.
+history and persistent imports are implemented. The v11 upgrade leaves
+existing rows unchanged. New catalog snapshots retain pack metadata and
+resolution steps. See [linked pack instructions](docs/phase-3/CONTENT_PACKS.md)
+for the optional private companion. Close older builds before upgrading.
 
 ## 8. Development Workflow
 
@@ -241,7 +244,7 @@ Netrunning and Black Chrome remain deferred.
 
 ## 10. Verification
 
-Phase 3.6 passed npm run verify with 2,468 tests in 107 files.
+The 3.6 follow-up passed npm run verify with 2,475 tests in 108 files.
 See DEVELOPMENT_LOG.md for the observed build and remaining warning.
 
 ### Historical foundation baseline
@@ -657,15 +660,13 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3.6
+## Current handoff · 2027-01-01 · Phase 3 accepted
 
-Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
-accepted the entire 3.5 visual recovery through F, including artwork.
-[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
-integration, outstanding requirements and decisions for formal acceptance.
-IndexedDB remains at v10. Preserve the private library and design archive.
+The owner formally accepted Phase 3 with “Weak Kingsley”, including
+the four-item 3.6 follow-up and application-wide visual recovery.
+Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
+records verification, limitations and deferred work. IndexedDB v11
+preserves v10 data. Keep the private library and design archive outside Git.
 
-Stop for owner decisions and formal Phase 3 acceptance. The standing
-“Weak Kingsley” sequence ends here. New scope, persisted changes,
-destructive operations and unresolved rules require separate approval.
-No Phase 4 work, staging or commit is authorized.
+The owner authorized one local Phase 3 checkpoint. Stop here.
+No push, release, additional commit or Phase 4 work is authorized.

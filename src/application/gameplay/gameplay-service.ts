@@ -1,4 +1,4 @@
-import type { RollId } from './roll-history';
+import type { RollId, ReviewChange } from './roll-history';
 import type { CampaignId } from '@domain/shared';
 import type { DiceService } from '@application/dice/dice-service';
 import type { CheckService } from '@application/checks/check-service';
@@ -21,6 +21,9 @@ export class GameplayService {
     private readonly clock: ClockPort,
     private readonly ids: IdGeneratorPort,
   ) {}
+  review(id: RollId, campaignId: CampaignId | null, change: ReviewChange) {
+    return this.history.review(id, campaignId, change);
+  }
   interpret(
     id: RollId,
     campaignId: CampaignId | null,
@@ -33,7 +36,14 @@ export class GameplayService {
     return {
       ...structuredClone(payload),
       id: this.ids.generate('roll'),
-      schemaVersion: 1,
+      // Bare, non-catalog dice snapshots have no pack to identify.
+      schemaVersion:
+        (payload.kind === 'table' && payload.result.pack) ||
+        (payload.kind === 'open' &&
+          payload.result.prompts[0]?.attempts[0]?.pack) ||
+        payload.kind === 'closed'
+          ? 2
+          : 1,
       occurredAt: this.clock.now(),
       campaignId,
     };

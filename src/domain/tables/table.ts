@@ -1,3 +1,5 @@
+import { validLink } from './links';
+import type { TableLink } from './links';
 import { resolveDice, validateDiceExpression } from '@domain/dice/index';
 import type { DiceExpression, DiceRoll } from '@domain/dice/index';
 import { createDomainError } from '@domain/shared/domain-error';
@@ -9,6 +11,7 @@ export interface TableEntry {
   readonly min: number;
   readonly max: number;
   readonly text: string;
+  readonly link?: TableLink | undefined;
 }
 export interface TableDefinition {
   readonly id: string;
@@ -57,6 +60,7 @@ export function validateTable(input: TableDefinition): Result<TableDefinition> {
   for (const entry of input.entries) {
     if (
       !entry ||
+      (entry.link !== undefined && !validLink(entry.link)) ||
       !validId(entry.id) ||
       ids.has(entry.id) ||
       !validText(entry.text, 10000) ||
@@ -73,6 +77,7 @@ export function validateTable(input: TableDefinition): Result<TableDefinition> {
       min: entry.min,
       max: entry.max,
       text: entry.text,
+      ...(entry.link ? { link: { ...entry.link } } : {}),
     });
   }
   entries.sort((a, b) => a.min - b.min);
@@ -118,4 +123,22 @@ export function resolveTable(
   );
   if (!entry) return invalid('No matching table entry.');
   return success({ table, entry, roll: canonical.value });
+}
+
+export interface ChosenEntry {
+  readonly table: TableResult['table'];
+  readonly entry: TableEntry;
+  readonly origin: 'selected';
+  readonly roll: null;
+}
+export function selectEntry(
+  input: TableDefinition,
+  id: string,
+): Result<ChosenEntry> {
+  const valid = validateTable(input);
+  if (!valid.ok) return valid;
+  const { entries, ...table } = valid.value;
+  const entry = entries.find((e) => e.id === id);
+  if (!entry) return invalid('Unknown entry in selected table.');
+  return success({ table, entry, origin: 'selected', roll: null });
 }

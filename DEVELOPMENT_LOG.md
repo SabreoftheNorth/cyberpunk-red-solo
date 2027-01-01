@@ -12,12 +12,12 @@
 | Current Version | 0.1.0-dev.0 |
 | Target Version | v0.1.0 |
 | Current Phase | Phase 3 |
-| Current Milestone | 3.6 · Formal Phase 3 review |
-| Application Implementation | Integration verified, scope decisions pending |
-| Architecture Status | Modular monolith, IndexedDB v10 |
-| Latest Accepted Implementation | 3.5 F accepted |
+| Current Milestone | Phase 3 complete |
+| Application Implementation | Phase 3 and visual recovery accepted |
+| Architecture Status | Modular monolith, IndexedDB v11 |
+| Latest Accepted Implementation | Phase 3 including the 3.6 follow-up |
 | Design Reference | Phase 3.5 A visually accepted |
-| Next Milestone | Owner decisions and formal Phase 3 acceptance |
+| Next Milestone | Await owner direction |
 
 ## 2. Development Responsibilities
 
@@ -1423,18 +1423,16 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3.6
+## Current handoff · 2027-01-01 · Phase 3 accepted
 
-Phases 0–2 remain accepted. Phase 3.1–3.4 are implemented. The owner
-accepted the entire 3.5 visual recovery through F, including artwork.
-[Phase 3 completion review](docs/phase-3/PHASE_3_6.md) records verified
-integration, outstanding requirements and decisions for formal acceptance.
-IndexedDB remains at v10. Preserve the private library and design archive.
+The owner formally accepted Phase 3 with “Weak Kingsley”, including
+the four-item 3.6 follow-up and application-wide visual recovery.
+Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
+records verification, limitations and deferred work. IndexedDB v11
+preserves v10 data. Keep the private library and design archive outside Git.
 
-Stop for owner decisions and formal Phase 3 acceptance. The standing
-“Weak Kingsley” sequence ends here. New scope, persisted changes,
-destructive operations and unresolved rules require separate approval.
-No Phase 4 work, staging or commit is authorized.
+The owner authorized one local Phase 3 checkpoint. Stop here.
+No push, release, additional commit or Phase 4 work is authorized.
 
 ### Phase 3.5 A · Visual acceptance
 
@@ -1568,3 +1566,31 @@ Full npm run verify passed 2,468 tests across 107 files, TypeScript,
 ESLint, a 570 ms build and Prettier. The existing bundle warning remains.
 Isolated browser, private library and scale checks are in the review.
 Formal acceptance is pending. No Phase 4 work, staging or commit.
+
+### 2027-01-01 · Phase 3.6 authorized follow-up
+
+The owner approved all four outstanding requirements and the necessary
+persisted changes. Direct selection records no dice. Linked packs support
+versioned, acyclic paths of up to eight tables. The player controls
+optional and conditional branches. New catalog snapshots retain declared
+pack provenance. Keep, Pass, modified suggestions and interpretations
+persist independently. IndexedDB v11 keeps existing rows and indexes.
+Legacy unknowns remain unknown. No installed private pack was modified.
+
+Full npm run verify passed 2,475 tests across 108 files, TypeScript,
+ESLint, production build (599 ms) and Prettier. The 713.18 kB JavaScript
+chunk still triggers Vite's size warning. The private original and separate
+linked companion passed local checks. Isolated Brave workflows covered
+reload, manual choice, edits, rerolls, pack loss and degraded recovery.
+See the [acceptance report](docs/phase-3/PHASE_3_6.md). Formal Phase 3
+acceptance remains pending. No Phase 4 work, staging or commit.
+
+
+### 2027-01-01 · Formal Phase 3 acceptance
+
+Owner confirmation “Weak Kingsley” accepts Phase 3, including the 3.6
+follow-up and the application-wide visual recovery. Accepted baseline
+0.1.0-dev.0, IndexedDB v11, 2,475 tests across 108 files, TypeScript,
+ESLint, production build (599 ms) and Prettier passed. All limitations
+and deferrals remain recorded. The owner authorized the local checkpoint
+only. Phase 4 has not begun.

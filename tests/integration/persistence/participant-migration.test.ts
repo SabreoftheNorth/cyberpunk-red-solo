@@ -64,7 +64,7 @@ describe('Participant database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(10);
+    expect(current.verno).toBe(11);
     expect(await current.participants.count()).toBe(0);
   });
 

@@ -55,7 +55,7 @@ describe('Persistent content packs', () => {
       );
       legacy.close();
       await deps.database.open();
-      expect(deps.database.verno).toBe(10);
+      expect(deps.database.verno).toBe(11);
       expect(await deps.database.metadata.get(row.key)).toEqual(row);
       for (const [name, keys] of indexes)
         expect(

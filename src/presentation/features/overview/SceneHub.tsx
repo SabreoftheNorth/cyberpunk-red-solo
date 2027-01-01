@@ -1,3 +1,4 @@
+import { lastStep } from '@application/tables/resolution';
 import { rosterPath, sectionNames } from '../campaigns/rosters';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -48,7 +49,10 @@ function result(record: RollRecord) {
         'Open',
         record.result.question,
         record.result.prompts
-          .map((p) => p.attempts.at(-1)?.entry.text)
+          .map((p) => {
+            const a = p.attempts.at(-1);
+            return a && lastStep(a).entry.text;
+          })
           .join(' · '),
       ];
     case 'dv':
@@ -60,7 +64,11 @@ function result(record: RollRecord) {
     case 'opposed':
       return ['Opposed', 'Opposed check', record.result.winner + ' wins'];
     case 'table':
-      return ['Table', record.result.table.title, record.result.entry.text];
+      return [
+        record.result.roll ? 'Table' : 'Selected',
+        record.result.table.title,
+        lastStep(record.result).entry.text,
+      ];
   }
 }
 

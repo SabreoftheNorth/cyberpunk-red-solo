@@ -5,6 +5,7 @@ import { resolveDice } from '@domain/dice/index';
 import { resolveDVCheck, resolveOpposedCheck } from '@domain/checks/index';
 import { resolveClosedQuestion } from '@domain/oracle/index';
 import type {
+  ReviewChange,
   RollHistoryRepository,
   RollRecord,
   RollId,
@@ -16,8 +17,16 @@ import {
 import { createApplicationError } from '@application/shared/application-error';
 import type { SoloDatabase } from '../database/solo-database';
 import { toPersistenceError } from '../database/persistence-error';
-import { resolveTable } from '@domain/tables/index';
-import type { TableResult } from '@domain/tables/index';
+import {
+  MAX_TABLE_DEPTH,
+  selectEntry,
+  resolveTable,
+} from '@domain/tables/index';
+import type {
+  Step,
+  Resolution,
+  PackSnapshot,
+} from '@application/tables/resolution';
 import type { OpenQuestionResult } from '@application/oracle/open-question-service';
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
@@ -33,7 +42,7 @@ function canonical(value: unknown): string {
   return JSON.stringify(value) ?? 'undefined';
 }
 // Validate a snapshot without depending on the currently imported library.
-function validTableSnapshot(r: TableResult): boolean {
+function validStep(r: Step): boolean {
   const { count, sides, modifier } = r.table.expression;
   const min = count + modifier;
   const max = count * sides + modifier;
@@ -64,10 +73,71 @@ function validTableSnapshot(r: TableResult): boolean {
           : 'validation-high',
       ),
     );
-  const resolved = resolveTable({ ...r.table, entries }, r.roll);
+  const resolved =
+    r.roll === null
+      ? selectEntry({ ...r.table, entries }, r.entry.id)
+      : resolveTable({ ...r.table, entries }, r.roll);
   return resolved.ok && canonical(resolved.value) === canonical(r);
 }
-function validOpenSnapshot(r: OpenQuestionResult): boolean {
+function validPack(p: PackSnapshot) {
+  return (
+    !!p &&
+    typeof p.packId === 'string' &&
+    /^[a-z0-9][a-z0-9._-]{0,127}$/.test(p.packId) &&
+    typeof p.packTitle === 'string' &&
+    !!p.packTitle.trim() &&
+    p.packTitle.length <= 200 &&
+    Number.isSafeInteger(p.packVersion) &&
+    p.packVersion > 0 &&
+    ['official', 'custom', 'homebrew'].includes(p.classification)
+  );
+}
+function validTableSnapshot(r: Resolution, version: number) {
+  const { pack, steps, skipped, ...root } = r;
+  if (version === 1)
+    return (
+      !('pack' in r || 'steps' in r || 'skipped' in r) &&
+      !!root.roll &&
+      !root.entry.link &&
+      validStep(root)
+    );
+  if (!pack || !validPack(pack) || !validStep(root)) return false;
+  if (
+    steps !== undefined &&
+    (!Array.isArray(steps) || !steps.length || steps.length >= MAX_TABLE_DEPTH)
+  )
+    return false;
+  const seen = new Set([root.table.id]);
+  let link = root.entry.link;
+  let last = root;
+  for (const step of steps ?? []) {
+    if (
+      !link ||
+      step.table.id !== link.tableId ||
+      step.table.version !== link.version ||
+      seen.has(step.table.id) ||
+      !validStep(step)
+    )
+      return false;
+    seen.add(step.table.id);
+    link = step.entry.link;
+    last = step;
+  }
+  // Even a pending target must fit the graph. Automatic required rolls
+  // are recorded together and cannot terminate in a waiting state.
+  if (
+    link &&
+    (seen.size >= MAX_TABLE_DEPTH ||
+      seen.has(link.tableId) ||
+      (link.mode === 'required' && last.roll?.origin === 'automatic'))
+  )
+    return false;
+  return (
+    skipped === undefined ||
+    (skipped === true && !!link && link.mode !== 'required')
+  );
+}
+function validOpenSnapshot(r: OpenQuestionResult, version: number): boolean {
   return (
     typeof r.question === 'string' &&
     r.question.trim() === r.question &&
@@ -87,8 +157,13 @@ function validOpenSnapshot(r: OpenQuestionResult): boolean {
         p.attempts.length >= 1 &&
         p.attempts.length <= 100 &&
         p.attempts.every(
-          (a: TableResult) =>
-            validTableSnapshot(a) &&
+          (a: Resolution) =>
+            !!a.roll &&
+            validTableSnapshot(a, version) &&
+            (version === 1 ||
+              (a.pack?.packId === p.packId &&
+                a.pack?.classification === p.classification &&
+                canonical(a.pack) === canonical(p.attempts[0].pack))) &&
             canonical(a.table) === canonical(p.attempts[0]?.table),
         ),
     )
@@ -99,7 +174,14 @@ export function validRollRecord(record: RollRecord): boolean {
     if (
       !parseEntityId(record.id, 'roll').ok ||
       !parseTimestamp(record.occurredAt).ok ||
-      record.schemaVersion !== 1 ||
+      ![1, 2].includes(record.schemaVersion) ||
+      ((record.disposition !== undefined || record.suggestion !== undefined) &&
+        !['table', 'open', 'closed'].includes(record.kind)) ||
+      (record.disposition !== undefined &&
+        !['Kept', 'Passed'].includes(record.disposition)) ||
+      (record.suggestion !== undefined &&
+        (typeof record.suggestion !== 'string' ||
+          record.suggestion.length > 10000)) ||
       (record.campaignId !== null && !parseCampaignId(record.campaignId).ok) ||
       (record.interpretation !== undefined &&
         (typeof record.interpretation !== 'string' ||
@@ -107,8 +189,9 @@ export function validRollRecord(record: RollRecord): boolean {
     )
       return false;
     const r = record;
-    if (r.kind === 'table') return validTableSnapshot(r.result);
-    if (r.kind === 'open') return validOpenSnapshot(r.result);
+    if (r.kind === 'table')
+      return validTableSnapshot(r.result, r.schemaVersion);
+    if (r.kind === 'open') return validOpenSnapshot(r.result, r.schemaVersion);
     const resolved =
       r.kind === 'dice'
         ? resolveDice(r.result.expression, r.result.values, r.result.origin)
@@ -168,8 +251,18 @@ export class DexieRollHistoryRepository implements RollHistoryRepository {
           const existing = await this.database.rollHistory.get(copy.id);
           if (existing) {
             if (!validRollRecord(existing)) return invalid();
-            const { interpretation: _stored, ...original } = existing;
-            const { interpretation: _incoming, ...retry } = copy;
+            const {
+              interpretation: _stored,
+              disposition: _oldChoice,
+              suggestion: _oldSuggestion,
+              ...original
+            } = existing;
+            const {
+              interpretation: _incoming,
+              disposition: _newChoice,
+              suggestion: _newSuggestion,
+              ...retry
+            } = copy;
             return canonical(original) === canonical(retry)
               ? applicationSuccess(undefined)
               : applicationFailure(
@@ -187,6 +280,62 @@ export class DexieRollHistoryRepository implements RollHistoryRepository {
     } catch (error) {
       return applicationFailure(
         toPersistenceError(error, 'rollHistory.append'),
+      );
+    }
+  }
+  async review(
+    id: RollId,
+    campaignId: CampaignId | null,
+    change: ReviewChange,
+  ) {
+    const { field, value, expected } = change;
+    if (
+      field === 'disposition'
+        ? ![null, 'Kept', 'Passed'].includes(value)
+        : field !== 'suggestion' ||
+          typeof value !== 'string' ||
+          value.length > 10000
+    )
+      return invalid();
+    try {
+      return await this.database.transaction(
+        'rw',
+        this.database.campaigns,
+        this.database.rollHistory,
+        async () => {
+          const row = await this.database.rollHistory.get(id);
+          if (
+            !row ||
+            row.campaignId !== campaignId ||
+            !(await this.writable(campaignId))
+          )
+            return unavailable();
+          if (
+            !validRollRecord(row) ||
+            !['table', 'closed', 'open'].includes(row.kind)
+          )
+            return invalid();
+          const current = row[field] ?? (field === 'disposition' ? null : '');
+          if (current === value) return applicationSuccess(undefined);
+          if (current !== expected)
+            return applicationFailure(
+              createApplicationError(
+                'CONFLICT',
+                'This result changed elsewhere. Review the saved value before retrying.',
+              ),
+            );
+          const next = { ...row };
+          if (field === 'suggestion') next.suggestion = value;
+          else if (value === null) delete next.disposition;
+          else next.disposition = value;
+          if (!validRollRecord(next)) return invalid();
+          await this.database.rollHistory.put(next);
+          return applicationSuccess(undefined);
+        },
+      );
+    } catch (error) {
+      return applicationFailure(
+        toPersistenceError(error, 'rollHistory.review'),
       );
     }
   }

@@ -20,7 +20,14 @@ import { Input, Select, Textarea } from '@presentation/components/forms';
 import type { RollPayload } from '@application/gameplay/roll-history';
 import type { ApplicationResult } from '@application/shared/application-result';
 import type { TableRollInput } from '@application/tables/table-service';
-import type { TableResult } from '@domain/tables/index';
+import {
+  lastStep,
+  pendingLink,
+  samePack,
+} from '@application/tables/resolution';
+import type { Resolution, Step } from '@application/tables/resolution';
+import type { FollowInput } from '@application/tables/table-service';
+import type { RollWorkspace } from './use-roll-workspace';
 import { GameplayScreen } from './GameplayScreen';
 import './gameplay.css';
 import './tables.css';
@@ -37,29 +44,68 @@ function dice(manual: boolean, text: string): TableRollInput {
       }
     : { mode: 'automatic' };
 }
-function ResultCard({ result }: { result: TableResult }) {
+function ResultCard({ result }: { result: Resolution }) {
+  const pack = result.pack;
+  return (
+    <div className="table-chain">
+      {[result, ...(result.steps ?? [])].map((step, index) => (
+        <StepCard key={index} result={step} />
+      ))}
+      {result.skipped ? (
+        <small>Follow-up declined</small>
+      ) : pendingLink(result) ? (
+        <small>Awaiting player decision</small>
+      ) : null}
+      <small>
+        {pack
+          ? pack.packTitle +
+            ' · ' +
+            pack.packId +
+            ' · v' +
+            pack.packVersion +
+            ' · ' +
+            (pack.classification === 'official'
+              ? 'Declared official · unverified'
+              : pack.classification)
+          : 'Original pack version unknown'}
+      </small>
+    </div>
+  );
+}
+function StepCard({ result }: { result: Step }) {
+  const link = result.entry.link;
   return (
     <div className="roll-breakdown">
       <span>
         {result.table.title} · v{result.table.version}
       </span>
       <strong className="roll-total">{result.entry.text}</strong>
-      <details>
-        <summary>
-          Roll details · {notation(result.roll.expression)} ·{' '}
-          {result.roll.origin} · Total {result.roll.total}
-        </summary>
-        <div className="roll-dice">
-          {result.roll.values.map((v, i) => (
-            <span key={i}>{v}</span>
-          ))}
-        </div>
-        <span>
-          Modifier {result.roll.expression.modifier} · Range {result.entry.min}–
-          {result.entry.max}
-        </span>
-      </details>
+      {result.roll ? (
+        <details>
+          <summary>
+            Roll details · {notation(result.roll.expression)} ·{' '}
+            {result.roll.origin} · Total {result.roll.total}
+          </summary>
+          <div className="roll-dice">
+            {result.roll.values.map((v, i) => (
+              <span key={i}>{v}</span>
+            ))}
+          </div>
+          <span>
+            Modifier {result.roll.expression.modifier} · Range{' '}
+            {result.entry.min}–{result.entry.max}
+          </span>
+        </details>
+      ) : (
+        <small>Player-selected · no dice</small>
+      )}
       <small>{result.table.source}</small>
+      {link && (
+        <small>
+          {link.mode} → {link.tableId} v{link.version}
+          {link.mode === 'conditional' ? ' · ' + link.condition : ''}
+        </small>
+      )}
     </div>
   );
 }
@@ -86,6 +132,124 @@ export function Snapshot({ payload }: { payload: RollPayload }) {
         </div>
       ))}
     </div>
+  );
+}
+function FollowUp({
+  result,
+  index,
+  workspace,
+}: {
+  result: Resolution;
+  index: number;
+  workspace: RollWorkspace;
+}) {
+  const { tableService, tableLibrary, openQuestions } = useApplication();
+  const { draft, update } = workspace;
+  const link = pendingLink(result);
+  const current = draft.latest;
+  if (!link || !current || !tableService || !tableLibrary || !openQuestions)
+    return null;
+  const target = tableLibrary.get(link.tableId);
+  const key = current.id + '/' + index;
+  const text = draft.followValues.get(key) ?? '';
+  function follow(input: FollowInput) {
+    if (!current || !tableService || !tableLibrary || !openQuestions) return;
+    workspace.resolve(
+      () => {
+        if (current.kind === 'open')
+          return {
+            kind: 'open',
+            result: unwrap(openQuestions.follow(current.result, index, input)),
+          };
+        if (current.kind === 'table')
+          return {
+            kind: 'table',
+            result: unwrap(
+              tableService.follow<Step>(tableLibrary, current.result, input),
+            ),
+          };
+        throw Error('Missing table result.');
+      },
+      (s) => {
+        const followValues = new Map(s.followValues);
+        if (input.mode === 'manual') followValues.delete(key);
+        // Other prompts are unchanged in the new snapshot.
+        return { followValues };
+      },
+    );
+  }
+  const available =
+    target &&
+    target.definition.version === link.version &&
+    samePack(target, result.pack);
+  return (
+    <fieldset
+      className="gameplay-fields table-follow"
+      disabled={draft.busy || !!draft.pending}
+    >
+      <legend>
+        {current.kind === 'open' ? 'Prompt ' + (index + 1) + ' · ' : ''}
+        {link.mode} follow-up
+      </legend>
+      {link.mode === 'conditional' && <p>{link.condition}</p>}
+      {available ? (
+        <>
+          <strong>
+            {target.definition.title} · {notation(target.definition.expression)}
+          </strong>
+          {draft.manual && (
+            <Input
+              label="Follow-up dice values (comma separated)"
+              value={text}
+              onChange={(e) =>
+                update({
+                  followValues: new Map(draft.followValues).set(
+                    key,
+                    e.target.value,
+                  ),
+                })
+              }
+            />
+          )}
+          <Button size="sm" onClick={() => follow(dice(draft.manual, text))}>
+            {link.mode === 'conditional' ? 'Condition met · ' : ''}
+            {draft.manual ? 'Use manual dice' : 'Roll follow-up'}
+          </Button>
+          <details>
+            <summary>
+              {link.mode === 'conditional' ? 'Condition met · ' : ''}Choose a
+              follow-up entry
+            </summary>
+            <ol>
+              {target.definition.entries.map((e) => (
+                <li key={e.id}>
+                  <span>
+                    {e.min}
+                    {e.min === e.max ? '' : '–' + e.max} · {e.text}
+                  </span>
+                  <Button
+                    aria-label={
+                      'Choose follow-up entry ' + e.min + ' without rolling'
+                    }
+                    size="sm"
+                    onClick={() => follow({ mode: 'selected', entryId: e.id })}
+                  >
+                    Choose
+                  </Button>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </>
+      ) : (
+        <p role="alert">Original linked table unavailable.</p>
+      )}
+      {link.mode !== 'required' && (
+        <Button size="sm" onClick={() => follow({ mode: 'skip' })}>
+          {link.mode === 'conditional' ? 'Condition not met' : 'Skip follow-up'}
+        </Button>
+      )}
+    </fieldset>
   );
 }
 export function OracleWorkspace() {
@@ -188,6 +352,9 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
           </div>
           <details key={chosen.definition.id}>
             <summary>View entries</summary>
+            {!open && (
+              <small>Choose an entry to save it without rolling.</small>
+            )}
             <p>
               {chosen.definition.source} · {chosen.definition.id} · v
               {chosen.definition.version}
@@ -199,7 +366,16 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                     {e.min}
                     {e.max !== e.min ? '–' + e.max : ''}
                   </b>{' '}
-                  {e.text}
+                  <span>{e.text}</span>
+                  {!open && (
+                    <Button
+                      size="sm"
+                      aria-label={'Choose entry ' + e.min + ' without rolling'}
+                      onClick={() => resolve(e.id)}
+                    >
+                      Choose
+                    </Button>
+                  )}
                 </li>
               ))}
             </ol>
@@ -219,8 +395,8 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
   }
   const configured = () =>
     requests.map((r) => ({ tableId: r.tableId, dice: dice(manual, r.values) }));
-  function resolve() {
-    if (!tableService || !openQuestions) return;
+  function resolve(entryId?: string) {
+    if (!tableLibrary || !tableService || !openQuestions) return;
     if (open)
       workspace.resolve(
         () => ({
@@ -234,10 +410,14 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
         () => ({
           kind: 'table',
           result: unwrap(
-            tableService.roll(chosen.definition, dice(manual, values)),
+            tableService.start(
+              tableLibrary,
+              chosen.definition.id,
+              entryId ? { mode: 'selected', entryId } : dice(manual, values),
+            ),
           ),
         }),
-        manual ? { values: '' } : {},
+        manual && !entryId ? { values: '' } : {},
       );
   }
   function revise(index?: number) {
@@ -490,7 +670,7 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                 variant="primary"
                 leadingIcon={<Dices size={18} />}
                 disabled={open ? !question.trim() || !requests.length : !chosen}
-                onClick={resolve}
+                onClick={() => resolve()}
               >
                 {open ? 'Generate prompts' : 'Roll table'}
               </Button>
@@ -501,8 +681,9 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                     {campaignId ? selectedCampaign?.name : 'Standalone'}
                   </summary>
                   <p>
-                    Manual rolls use one value per die. Apply follow-up
-                    instructions yourself.
+                    Manual rolls use one value per die. Choose an entry under
+                    View entries to bypass dice. Resolve unlinked instructions
+                    yourself.
                   </p>
                   <a href="#/settings?tab=content">Manage content packs</a>
                 </details>
@@ -518,13 +699,18 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
           </Panel>
           <Panel
             className="table-outcome"
+            aria-label="Latest table result"
             heading="Latest result"
             headingIcon={<AudioLines size={18} />}
             actions={
               current?.kind === 'open' ? (
                 <small>{current.result.prompts.length} prompts</small>
               ) : current?.kind === 'table' ? (
-                <small>{current.result.roll.origin} roll</small>
+                <small>
+                  {current.result.roll
+                    ? current.result.roll.origin + ' roll'
+                    : 'Player-selected'}
+                </small>
               ) : undefined
             }
           >
@@ -533,6 +719,11 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                 {current.kind === 'table' && (
                   <div aria-live="polite">
                     <Snapshot payload={current} />
+                    <FollowUp
+                      workspace={workspace}
+                      index={0}
+                      result={current.result}
+                    />
                   </div>
                 )}
                 {current.kind === 'open' && (
@@ -541,13 +732,18 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                     <fieldset className="gameplay-fields" disabled={locked}>
                       <div className="oracle-cards" aria-live="polite">
                         {current.result.prompts.map((p, i) => {
-                          const a = p.attempts.at(-1);
+                          const attempt = p.attempts.at(-1);
+                          const a = attempt && lastStep(attempt);
                           return (
                             a && (
                               <div key={i}>
                                 <small>
                                   {a.table.title} ·{' '}
-                                  {notation(a.roll.expression)} → {a.roll.total}
+                                  {a.roll
+                                    ? notation(a.roll.expression) +
+                                      ' → ' +
+                                      a.roll.total
+                                    : 'Player-selected'}
                                 </small>
                                 <strong>{a.entry.text}</strong>
                                 <Button
@@ -582,6 +778,19 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
                         </Button>
                       </div>
                     </fieldset>
+                    {current.result.prompts.map((p, i) => {
+                      const attempt = p.attempts.at(-1);
+                      return (
+                        attempt && (
+                          <FollowUp
+                            key={i}
+                            workspace={workspace}
+                            result={attempt}
+                            index={i}
+                          />
+                        )
+                      );
+                    })}
                     <details className="oracle-attempts">
                       <summary>Roll details &amp; attempts</summary>
                       <Snapshot payload={current} />
@@ -608,7 +817,10 @@ export function TableWorkspace({ open = false }: { open?: boolean }) {
             include={(r) => r.kind === (open ? 'open' : 'table')}
             summary={(r) =>
               r.kind === 'table'
-                ? r.result.table.title + ': ' + r.result.entry.text
+                ? r.result.table.title +
+                  ': ' +
+                  lastStep(r.result).entry.text +
+                  (r.result.roll ? '' : ' · Player-selected')
                 : r.kind === 'open'
                   ? r.result.question
                   : r.kind

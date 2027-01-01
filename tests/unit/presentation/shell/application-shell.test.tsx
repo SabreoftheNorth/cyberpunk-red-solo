@@ -649,7 +649,7 @@ describe('Table sources', () => {
   });
 });
 
-it('finds the saved Oracle note by text and type and keeps session choices independent', async () => {
+it('finds the saved Oracle note by text and type and persists choices independently', async () => {
   const user = userEvent.setup();
   renderWorkspace('/oracle');
   await user.type(screen.getByLabelText('Question'), 'Is it clear?');
@@ -668,12 +668,101 @@ it('finds the saved Oracle note by text and type and keeps session choices indep
   expect(screen.getByText('No matching rolls.')).toBeVisible();
   await user.selectOptions(screen.getByLabelText('Show'), 'closed');
   await user.click(screen.getByText('Pass'));
-  expect(screen.getByText('Passed')).toBeVisible();
+  expect(await screen.findByText('Passed')).toBeVisible();
   expect(await dependencies.database.rollHistory.toArray()).toMatchObject([
     {
       kind: 'closed',
       interpretation: 'A hidden exit',
+      disposition: 'Passed',
       result: { question: 'Is it clear?' },
     },
   ]);
+});
+
+it('chooses without dice and resumes a linked manual lookup after reopening history', async () => {
+  const user = userEvent.setup();
+  const table = {
+    id: 'route',
+    version: 1,
+    title: 'Routes',
+    source: 'Fixture',
+    category: 'Test',
+    expression: { count: 1, sides: 6, modifier: 0 },
+  };
+  const entry = { id: 'a', min: 1, max: 6, text: 'Detour' };
+  const pack = {
+    schemaVersion: 2,
+    id: 'routes',
+    title: 'Waypoints',
+    version: 4,
+    classification: 'custom',
+    tables: [
+      {
+        ...table,
+        entries: [
+          {
+            ...entry,
+            link: {
+              mode: 'conditional',
+              condition: 'Is the gate open?',
+              tableId: 'exit',
+              version: 1,
+            },
+          },
+        ],
+      },
+      {
+        ...table,
+        id: 'exit',
+        title: 'Exit',
+        entries: [{ ...entry, text: 'Pier' }],
+      },
+    ],
+  };
+  expect(
+    (await dependencies.contentPersistence.importJson(JSON.stringify(pack))).ok,
+  ).toBe(true);
+  const view = renderWorkspace('/tables');
+  await user.click(screen.getByRole('button', { name: /^Routes/ }));
+  await user.click(screen.getByText('View entries'));
+  await user.click(
+    screen.getByRole('button', { name: 'Choose entry 1 without rolling' }),
+  );
+  expect(await screen.findByText('Player-selected · no dice')).toBeVisible();
+  await screen.findByText('Save interpretation');
+  view.unmount();
+  renderWorkspace('/history');
+  await user.click(await screen.findByText(/Routes · Player-selected/));
+  await user.click(screen.getByText('Continue follow-up'));
+  expect(await screen.findByText('Is the gate open?')).toBeVisible();
+  await user.click(screen.getByLabelText('Manual table dice'));
+  await user.click(screen.getByText('Condition met · Use manual dice'));
+  expect(await screen.findByRole('alert')).toBeVisible();
+  expect(await dependencies.database.rollHistory.count()).toBe(1);
+  await user.type(screen.getByLabelText(/Follow-up dice values/), '4');
+  await user.click(screen.getByText('Condition met · Use manual dice'));
+  await screen.findByText(/Routes: Pier/);
+  const latest = within(
+    screen.getByRole('region', { name: 'Latest table result' }),
+  );
+  await user.click(latest.getByText('Modify suggestion'));
+  await user.type(latest.getByLabelText('Modified suggestion'), 'Dock three');
+  await user.click(latest.getByText('Save suggestion'));
+  await latest.findByText('Player-modified suggestion');
+  await user.click(latest.getByText('Keep'));
+  await screen.findByText('Kept');
+  const rows = await dependencies.database.rollHistory.toArray();
+  expect(rows).toHaveLength(2);
+  expect(rows.find((r) => r.disposition)).toMatchObject({
+    suggestion: 'Dock three',
+    disposition: 'Kept',
+    result: {
+      origin: 'selected',
+      roll: null,
+      pack: { packVersion: 4 },
+      steps: [
+        { roll: { origin: 'manual', total: 4 }, entry: { text: 'Pier' } },
+      ],
+    },
+  });
 });

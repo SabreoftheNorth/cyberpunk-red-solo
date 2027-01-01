@@ -1,3 +1,4 @@
+import { registerVersion11 } from '../migrations/version-11';
 import Dexie from 'dexie';
 import { registerVersion10 } from '../migrations/version-10';
 import type { StoredContentPack } from '../../content/persistent-content-packs';
@@ -65,5 +66,6 @@ export class SoloDatabase extends Dexie {
     registerVersion8(this);
     registerVersion9(this);
     registerVersion10(this);
+    registerVersion11(this);
   }
 }
