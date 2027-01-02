@@ -73,7 +73,7 @@ async function openCurrent() {
 }
 
 describe('Roll history database migration', () => {
-  it('upgrades version eight to version eleven', async () => {
+  it('upgrades version eight to version twelve', async () => {
     const legacy = await openLegacy();
 
     expect(legacy.verno).toBe(8);
@@ -82,7 +82,7 @@ describe('Roll history database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(11);
+    expect(current.verno).toBe(12);
     expect(await current.rollHistory.count()).toBe(0);
   });
 

@@ -193,6 +193,14 @@ export function RosterView<T extends RecordItem>({
             >
               Refresh {section}
             </Button>
+            {section === 'missions' && (
+              <a
+                className="ui-button ui-button--secondary ui-button--md"
+                href={'#/builder?campaign=' + campaign.id}
+              >
+                Mission Builder
+              </a>
+            )}
             {!readOnly && (
               <Button
                 variant="primary"

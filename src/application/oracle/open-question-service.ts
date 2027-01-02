@@ -1,10 +1,14 @@
 import { samePack } from '@application/tables/resolution';
-import type { Resolution } from '@application/tables/resolution';
-import type { FollowInput } from '@application/tables/table-service';
 import type {
-  ContentLibrary,
-  ContentClassification,
-} from '@application/tables/content-library.port';
+  OraclePrompt,
+  OpenQuestionResult,
+} from '@domain/tables/snapshots';
+export type {
+  OraclePrompt,
+  OpenQuestionResult,
+} from '@domain/tables/snapshots';
+import type { FollowInput } from '@application/tables/table-service';
+import type { ContentLibrary } from '@application/tables/content-library.port';
 import type {
   TableService,
   TableRollInput,
@@ -20,16 +24,6 @@ import { createApplicationError } from '@application/shared/application-error';
 export interface PromptRequest {
   readonly tableId: string;
   readonly dice: TableRollInput;
-}
-export interface OraclePrompt {
-  readonly packId: string;
-  readonly classification: ContentClassification;
-  readonly attempts: readonly Resolution<TableResult>[];
-}
-export interface OpenQuestionResult {
-  readonly question: string;
-  readonly prompts: readonly OraclePrompt[];
-  readonly interpretation: string;
 }
 const invalid = (message: string) =>
   applicationFailure(createApplicationError('VALIDATION_ERROR', message));

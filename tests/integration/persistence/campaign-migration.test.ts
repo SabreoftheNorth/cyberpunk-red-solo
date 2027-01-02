@@ -77,21 +77,24 @@ function createFixture() {
 }
 
 describe('Campaign database migration', () => {
-  it('declares database version eleven', () => {
-    expect(DATABASE_VERSION).toBe(11);
+  it('declares database version twelve', () => {
+    expect(DATABASE_VERSION).toBe(12);
   });
 
   it('creates all required tables in a fresh database', async () => {
     const database = await openCurrentDatabase();
 
-    expect(database.verno).toBe(11);
+    expect(database.verno).toBe(12);
 
     expect(database.tables.map((table) => table.name).sort()).toEqual([
+      'beatCharts',
       'campaignEvents',
       'campaigns',
       'chapters',
       'contentPacks',
       'metadata',
+      'missionDrafts',
+      'missionPreparations',
       'missions',
       'objectives',
       'participants',
@@ -110,7 +113,7 @@ describe('Campaign database migration', () => {
 
     const database = await openCurrentDatabase();
 
-    expect(database.verno).toBe(11);
+    expect(database.verno).toBe(12);
     expect(await database.campaigns.count()).toBe(0);
   });
 
@@ -218,7 +221,7 @@ describe('Campaign database migration', () => {
 
     expect(await reopened.campaigns.get(campaign.id)).toEqual(campaign);
 
-    expect(reopened.verno).toBe(11);
+    expect(reopened.verno).toBe(12);
   });
 
   it('supports querying campaigns by indexed status', async () => {

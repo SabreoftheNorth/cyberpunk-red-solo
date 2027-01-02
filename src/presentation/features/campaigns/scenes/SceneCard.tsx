@@ -1,3 +1,4 @@
+import { MissionLinks } from '../../builder/MissionLinks';
 import { SCENE_STATUSES, canTransitionScene } from '@domain/narrative/scenes';
 
 import type { Scene, SceneStatus } from '@domain/narrative/scenes';
@@ -41,6 +42,12 @@ export function SceneCard({
       }
     >
       <div className="workspace-stack">
+        {scene.missionId && (
+          <MissionLinks
+            campaignId={scene.campaignId}
+            missionId={scene.missionId}
+          />
+        )}
         <div className="campaign-card__metadata">
           <Badge>Position {scene.position}</Badge>
           <span className="workspace-muted">Revision {scene.revision}</span>

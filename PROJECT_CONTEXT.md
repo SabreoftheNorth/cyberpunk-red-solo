@@ -260,6 +260,11 @@ Do not hardcode individual sourcebook tables into UI components.
 
 ### 6.6 Mission Builder
 
+The [Phase 4 specification](docs/phase-4/PHASE_4_1.md) governs §§6.6–6.7.
+The player authors and interprets all narrative outcomes. AI-driven
+story generation is excluded. Standalone preparation can be copied
+explicitly into a campaign. Mission-local references remain local.
+
 Assist players in preparing or discovering missions.
 
 Support:
@@ -274,8 +279,9 @@ Support:
 - Complications.
 - Narrative notes.
 
-Verify sourcebook-specific mission generation procedures before
-implementation.
+The [rules register](RULES_REFERENCE.md#84-mission-builder) records verified
+procedures. Builder Notes supports mission-local NPC, faction and location
+references. They are copied with new IDs and reviewed at acceptance.
 
 Generated mission drafts must remain editable before acceptance.
 
@@ -1239,13 +1245,12 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3 accepted
+## Current handoff · 2027-01-02 · Phase 4 formally accepted
 
-The owner formally accepted Phase 3 with “Weak Kingsley”, including
-the four-item 3.6 follow-up and application-wide visual recovery.
-Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
-records verification, limitations and deferred work. IndexedDB v11
-preserves v10 data. Keep the private library and design archive outside Git.
-
-The owner authorized one local Phase 3 checkpoint. Stop here.
-No push, release, additional commit or Phase 4 work is authorized.
+The owner confirmed “Weak Kingsley” for [Phase 4](docs/phase-4/PHASE_4_6.md),
+including Mission Builder, Beat Charts, Standalone Play and workspace integration.
+Phases 0–4 are accepted. The verified baseline is 0.1.0-dev.0, IndexedDB
+v12 and 2,585 passing tests across 113 files. Preserve the documented
+limitations, private library and design archive. AI storytelling stays
+excluded. The owner authorized the local Phase 4 checkpoint only.
+No push or Phase 5 work is authorized.

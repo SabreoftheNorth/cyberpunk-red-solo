@@ -1,3 +1,4 @@
+import { MissionLinks } from '../../builder/MissionLinks';
 import {
   MISSION_STATUSES,
   canTransitionMission,
@@ -44,6 +45,11 @@ export function MissionCard({
       }
     >
       <div className="workspace-stack">
+        <MissionLinks
+          details
+          campaignId={mission.campaignId}
+          missionId={mission.id}
+        />
         <div className="campaign-card__metadata">
           <Badge>Position {mission.position}</Badge>
           <Badge>{mission.category}</Badge>

@@ -4,7 +4,11 @@ import { APP_INFO } from '@presentation/app/app-info';
 
 export function AppBrand() {
   return (
-    <Link to="/" className="shell-brand" aria-label="Solo Companion home">
+    <Link
+      to="/welcome"
+      className="shell-brand"
+      aria-label="Solo Companion home"
+    >
       <span className="shell-brand__mark" aria-hidden="true">
         <svg viewBox="0 0 48 46">
           <path

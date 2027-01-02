@@ -1,3 +1,7 @@
+import {
+  standaloneRoute,
+  isPlayTool,
+} from '../../features/gameplay/play-route';
 import type { Campaign } from '@domain/campaign';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -8,8 +12,45 @@ import { createQuery } from '@application/queries/query';
 import { useWorkspaceStore } from '@presentation/stores/workspace-store';
 
 export function ContextStrip() {
-  const { selectedCampaign, loading, selectionError } = useCampaignWorkspace();
-  if (!selectedCampaign || loading || selectionError) return null;
+  const { selectedCampaign, campaigns, loading, selectionError } =
+    useCampaignWorkspace();
+  const { pathname, search } = useLocation();
+  if (loading || selectionError || pathname === '/welcome') return null;
+  const preparing = new URLSearchParams(search).get('campaign');
+  if (
+    pathname === '/builder' &&
+    preparing &&
+    preparing !== selectedCampaign?.id
+  )
+    return (
+      <div className="context-strip">
+        <Link to="/welcome">Welcome</Link>
+        <span>
+          Preparing ·{' '}
+          {campaigns.find((c) => c.id === preparing)?.name ??
+            'Campaign unavailable'}
+        </span>
+        <span>Gameplay · {selectedCampaign?.name ?? 'Standalone'}</span>
+        <Link to="/">Overview</Link>
+      </div>
+    );
+  if (
+    standaloneRoute(pathname, search) ||
+    (!selectedCampaign && isPlayTool(pathname))
+  ) {
+    return (
+      <div className="context-strip play-strip">
+        <Radio size={17} />
+        <Link to="/welcome">Standalone play</Link>
+        {selectedCampaign && (
+          <Link to="/" title={selectedCampaign.name}>
+            Resume · {selectedCampaign.name}
+          </Link>
+        )}
+      </div>
+    );
+  }
+  if (!selectedCampaign) return null;
   return (
     <SelectedContext
       key={selectedCampaign.id}
@@ -105,6 +146,9 @@ function SelectedContext({ selectedCampaign }: { selectedCampaign: Campaign }) {
       )}
       <SlidersHorizontal size={16} />
       <Link to="/campaigns">Manage</Link>
+      <Link className="welcome-link" to="/welcome">
+        Standalone play
+      </Link>
     </div>
   );
 }

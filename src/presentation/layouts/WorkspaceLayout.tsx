@@ -1,3 +1,8 @@
+import {
+  PlayRoute,
+  gameplayPath,
+  standaloneRoute,
+} from '../features/gameplay/play-route';
 import { useEffect } from 'react';
 
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -17,6 +22,7 @@ import { classNames } from '@presentation/utils/class-names';
 export function WorkspaceLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const standalone = standaloneRoute(location.pathname, location.search);
   const art = useWorkspaceStore((s) => s.artwork);
   const high = useWorkspaceStore((s) => s.highContrast);
   useEffect(() => {
@@ -36,12 +42,12 @@ export function WorkspaceLayout() {
       ];
       if (path) {
         e.preventDefault();
-        navigate(path);
+        navigate(gameplayPath(path, standalone));
       }
     }
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
-  }, [navigate]);
+  }, [navigate, standalone]);
 
   const collapsed = useWorkspaceStore((state) => state.sidebarCollapsed);
 
@@ -104,7 +110,17 @@ export function WorkspaceLayout() {
       <ContextStrip />
 
       <main id="workspace-main" className="shell-main" tabIndex={-1}>
-        <Outlet />
+        <PlayRoute.Provider
+          value={{
+            standalone,
+            setStandalone: (value) =>
+              navigate(gameplayPath(location.pathname, value), {
+                replace: true,
+              }),
+          }}
+        >
+          <Outlet />
+        </PlayRoute.Provider>
       </main>
 
       <SystemStatusBar />

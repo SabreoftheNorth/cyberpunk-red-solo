@@ -1,3 +1,4 @@
+import { PrepareResult } from '../builder/PrepareResult';
 import { useState } from 'react';
 import type { Disposition } from '@application/gameplay/roll-history';
 import { kindLabels, outcome } from './history-display';
@@ -18,11 +19,19 @@ interface EditorProps {
 }
 export function Interpretation(props: EditorProps) {
   const { record } = props;
+  const { preparationServices } = useApplication();
   const { draft } = useTool('history');
   const reviewable = ['open', 'closed', 'table'].includes(record.kind);
   return (
     <>
       <TextEditor {...props} reviewable={reviewable} />
+      {reviewable &&
+        preparationServices &&
+        (!record.campaignId ||
+          props.workspace.selectedCampaign?.status !== 'archived') &&
+        props.workspace.campaignId === record.campaignId && (
+          <PrepareResult key={record.id} record={record} />
+        )}
       {reviewable && (
         <details
           open={
@@ -227,7 +236,15 @@ export function RollHistory({
       className={styled ? 'history-list' : ''}
       heading={inline ? 'Recent rolls' : 'Roll history'}
       headingIcon={styled ? <History size={17} /> : undefined}
-      actions={inline ? <a href="#/history">View history →</a> : undefined}
+      actions={
+        inline ? (
+          <a
+            href={workspace.standalone ? '#/history?standalone=1' : '#/history'}
+          >
+            View history →
+          </a>
+        ) : undefined
+      }
     >
       {!history ? (
         <p role="status">Loading history…</p>

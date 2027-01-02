@@ -23,7 +23,9 @@ const tools = [
   ],
 ] as const;
 
-export function OverviewScreen() {
+export function OverviewScreen({
+  welcome = false,
+}: { welcome?: boolean } = {}) {
   const workspace = useCampaignWorkspace();
   const campaign = workspace.selectedCampaign;
   const navigate = useNavigate();
@@ -46,7 +48,7 @@ export function OverviewScreen() {
           />
           <Button onClick={library}>Campaign manager</Button>
         </>
-      ) : campaign ? (
+      ) : campaign && !welcome ? (
         <div className="workspace-page">
           <NarrativeWorkspacePanel
             key={campaign.id}
@@ -73,7 +75,7 @@ export function OverviewScreen() {
             </div>
           </details>
         </div>
-      ) : params.has('sample') ? (
+      ) : !campaign && params.has('sample') ? (
         <SampleScene />
       ) : (
         <div className="workspace-page arrival">
@@ -88,16 +90,29 @@ export function OverviewScreen() {
             <div className="opening-copy">
               <span className="ui-eyebrow">Time of the Red / 2045</span>
               <h1>
-                {returning ? 'Welcome back' : 'Welcome to'} <br />
-                {returning ? 'to Night City' : 'Night City'}
+                {returning && !welcome ? 'Welcome back' : 'Welcome to'} <br />
+                {returning && !welcome ? 'to Night City' : 'Night City'}
               </h1>
               <p>
                 {returning
-                  ? 'Choose a campaign to return to your story, or play standalone.'
+                  ? campaign
+                    ? 'Resume ' +
+                      campaign.name +
+                      ' or play standalone without changing your campaign.'
+                    : 'Choose a campaign to return to your story, or play standalone.'
                   : 'Start a campaign of your own or step into a scene already in motion.'}
               </p>
               <div className="play-actions">
-                {returning && (
+                {campaign && (
+                  <Button
+                    variant="primary"
+                    onClick={() => navigate('/')}
+                    leadingIcon={<Play size={18} />}
+                  >
+                    Resume campaign
+                  </Button>
+                )}
+                {returning && !campaign && (
                   <Button
                     variant="primary"
                     onClick={library}
@@ -128,6 +143,15 @@ export function OverviewScreen() {
           <div className="play-rule">
             <h2 className="ui-eyebrow">Standalone play</h2>
             <span>No campaign required</span>
+            <Button size="sm" onClick={() => navigate('/builder')}>
+              Mission Builder
+            </Button>
+            <Button size="sm" onClick={() => navigate('/builder?beats=1')}>
+              Beat Charts
+            </Button>
+            <Button size="sm" onClick={() => navigate('/history?standalone=1')}>
+              Standalone History
+            </Button>
             {!returning && (
               <Button variant="ghost" size="sm" onClick={library}>
                 Campaign manager
@@ -136,7 +160,10 @@ export function OverviewScreen() {
           </div>
           <div className="play-tiles">
             {tools.map(([path, name, description, icon]) => (
-              <Link key={path} to={'/' + path}>
+              <Link
+                key={path}
+                to={'/' + path + (campaign || welcome ? '?standalone=1' : '')}
+              >
                 <img src={icon} alt="" />
                 <div>
                   <h2>{name}</h2>

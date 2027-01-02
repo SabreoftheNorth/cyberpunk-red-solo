@@ -1,3 +1,4 @@
+import { PlayRoute } from './play-route';
 import { createContext, useContext } from 'react';
 import { createStore, useStore } from 'zustand';
 import type { CampaignId } from '@domain/shared';
@@ -85,10 +86,12 @@ function useSession() {
   if (!store) throw Error('Gameplay session is missing.');
   const workspace = useCampaignWorkspace();
   const selected = workspace.selectedCampaign?.id ?? null;
-  const standalone = useStore(
+  const route = useContext(PlayRoute);
+  const sessionStandalone = useStore(
     store,
     (s) => selected !== null && s.standaloneFor === selected,
   );
+  const standalone = route?.standalone ?? sessionStandalone;
   const campaignId = standalone ? null : selected;
   const blocked =
     workspace.loading || workspace.busy
@@ -96,7 +99,7 @@ function useSession() {
       : workspace.selectionError
         ? 'Unable to load campaign selection. Retry before rolling.'
         : '';
-  return { store, campaignId, selected, standalone, blocked, workspace };
+  return { store, campaignId, selected, standalone, blocked, workspace, route };
 }
 
 export function useOracleTab() {
@@ -111,7 +114,7 @@ export function useOracleTab() {
 }
 
 export function useTool(tool: Tool) {
-  const { store, campaignId, selected, standalone, blocked, workspace } =
+  const { store, campaignId, selected, standalone, blocked, workspace, route } =
     useSession();
   // Each callback captures its original key, including after route unmount.
   const read = (s: Session) => s.tools.get(campaignId)?.[tool] ?? emptyTool;
@@ -142,7 +145,9 @@ export function useTool(tool: Tool) {
     canRetrySelection:
       !!workspace.selectionError && !workspace.loading && !workspace.busy,
     refreshSelection: workspace.refresh,
-    setStandalone: (value: boolean) =>
-      store.setState({ standaloneFor: value ? selected : null }),
+    setStandalone:
+      route?.setStandalone ??
+      ((value: boolean) =>
+        store.setState({ standaloneFor: value ? selected : null })),
   };
 }

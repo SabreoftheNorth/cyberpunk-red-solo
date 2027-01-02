@@ -50,6 +50,7 @@ export function RosterScreen() {
           <Button variant="primary" onClick={library}>
             Campaign library
           </Button>
+          <Button onClick={() => navigate('/builder')}>Mission Builder</Button>
           <Button onClick={() => navigate('/')}>Overview</Button>
           {error && (
             <Button onClick={() => void workspace.refresh()}>Retry</Button>

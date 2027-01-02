@@ -1,3 +1,18 @@
+import { DexiePreparationRepository } from '@infrastructure/persistence/repositories/dexie-preparation-repository';
+import {
+  DraftService,
+  ChartService,
+  acceptMission,
+  prepareGeneration,
+  availability,
+} from '@application/preparation';
+import type {
+  Acceptance,
+  GenerationRequest,
+  Scope,
+  TableChoice,
+} from '@application/preparation';
+import type { ExecutionContext } from '@application/shared/execution-context';
 import { PersistentContentPacks } from '@infrastructure/content/persistent-content-packs';
 import { TableLibrary } from '@infrastructure/content/table-library';
 import { OpenQuestionService } from '@application/oracle/open-question-service';
@@ -171,7 +186,8 @@ export function createDependencies(databaseName?: string) {
     clock,
     ids,
   );
-  return {
+  const dependencies = {
+    preparationStore: new DexiePreparationRepository(database),
     gameplay,
     tableLibrary,
     contentPersistence,
@@ -203,6 +219,16 @@ export function createDependencies(databaseName?: string) {
     executionContexts,
     eventFactory,
   };
+  const preparationServices = {
+    drafts: new DraftService(dependencies),
+    charts: new ChartService(dependencies),
+    availability: (choice: TableChoice) => availability(tableLibrary, choice),
+    generate: (scope: Scope, request: GenerationRequest) =>
+      prepareGeneration(dependencies, scope, request),
+    accept: (request: Acceptance, context: ExecutionContext) =>
+      acceptMission(dependencies, request, context),
+  };
+  return { ...dependencies, preparationServices };
 }
 
 export type ApplicationDependencies = ReturnType<typeof createDependencies>;

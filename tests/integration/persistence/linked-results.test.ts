@@ -130,7 +130,7 @@ it('opens populated v10 without rewriting campaigns, JSON, interpretations or v1
     legacy.close();
   }
   await app.database.open();
-  expect(app.database.verno).toBe(11);
+  expect(app.database.verno).toBe(12);
   ok(await app.contentPersistence.restore());
   expect(await app.database.campaigns.toArray()).toEqual([campaign]);
   expect(await app.database.contentPacks.toArray()).toEqual([stored]);

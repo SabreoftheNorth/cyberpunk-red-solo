@@ -25,9 +25,10 @@ to implement every listed feature immediately.
 ## 2. Current Status
 
 Current version: 0.1.0-dev.0
-Current phase: Phase 3
-Current milestone: Phase 3 · Formally accepted
+Current phase: Phase 4
+Current milestone: Phase 4.6 · Phase 4 accepted
 
+See the [Phase 4 coverage matrix and final checks](docs/phase-4/PHASE_4_6.md).
 See [application-wide recovery](docs/phase-3/RECOVERY.md) for the
 accepted visual recovery through F. The [3.6 report](docs/phase-3/PHASE_3_6.md)
 tracks the four authorized follow-up items and the manual checklist.
@@ -38,7 +39,7 @@ tracks the four authorized follow-up items and the manual checklist.
 | 1 | Campaign Management | Accepted |
 | 2 | Dice, Skill Checks and Closed Questions | Accepted |
 | 3 | Random Tables, Open Questions and Content Packs | Accepted |
-| 4 | Mission Builder and Beat Charts | Pending |
+| 4 | Mission Builder and Beat Charts | Accepted |
 | 5 | World Database | Pending |
 | 6 | Investigations, Social Challenges and Clocks | Pending |
 | 7 | Campaign Journal and Live Play Workspace | Pending |
@@ -333,7 +334,11 @@ Full World Database integration is deferred until Phase 5.
 
 Do not implement a duplicate NPC or location database in Phase 4.
 
-Any temporary reference strategy must be approved during planning.
+The owner approved mission-local names and notes with optional scene
+links, persistent standalone drafts copied by explicit action, one optional
+chart per mission and alternatives at each position. See the
+[approved sequence and acceptance criteria](docs/phase-4/PHASE_4_1.md).
+The owner authorized the [v12 migration](docs/phase-4/PHASE_4_4_B.md) at 4.4 B.
 
 ## 8. Phase 5 - World Database
 
@@ -1153,13 +1158,12 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3 accepted
+## Current handoff · 2027-01-02 · Phase 4 formally accepted
 
-The owner formally accepted Phase 3 with “Weak Kingsley”, including
-the four-item 3.6 follow-up and application-wide visual recovery.
-Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
-records verification, limitations and deferred work. IndexedDB v11
-preserves v10 data. Keep the private library and design archive outside Git.
-
-The owner authorized one local Phase 3 checkpoint. Stop here.
-No push, release, additional commit or Phase 4 work is authorized.
+The owner confirmed “Weak Kingsley” for [Phase 4](docs/phase-4/PHASE_4_6.md),
+including Mission Builder, Beat Charts, Standalone Play and workspace integration.
+Phases 0–4 are accepted. The verified baseline is 0.1.0-dev.0, IndexedDB
+v12 and 2,585 passing tests across 113 files. Preserve the documented
+limitations, private library and design archive. AI storytelling stays
+excluded. The owner authorized the local Phase 4 checkpoint only.
+No push or Phase 5 work is authorized.

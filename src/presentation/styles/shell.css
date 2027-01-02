@@ -440,3 +440,17 @@
 .pack-summary small {
   color: var(--color-text-secondary);
 }
+.context-strip .welcome-link,
+.context-strip.play-strip a:first-of-type {
+  color: var(--color-success);
+}
+.play-strip a:last-child:not(:first-of-type) {
+  margin-left: auto;
+  max-width: 55vw;
+}
+@media (max-width: 680px) {
+  .context-strip .welcome-link,
+  .play-strip a:first-of-type {
+    max-width: none;
+  }
+}

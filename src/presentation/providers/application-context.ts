@@ -1,3 +1,15 @@
+import type {
+  DraftService,
+  ChartService,
+  acceptMission,
+  prepareGeneration,
+  availability,
+  Scope,
+  Acceptance,
+  GenerationRequest,
+} from '@application/preparation';
+import type { ExecutionContext } from '@application/shared/execution-context';
+import type { IdGeneratorPort } from '@application/ports/id-generator.port';
 import { createContext } from 'react';
 import type { NarrativeWorkspaceService } from '@application/campaign/workspace/narrative-workspace';
 
@@ -18,6 +30,22 @@ import type { ContentPersistence } from '@application/tables/content-persistence
 import type { TableService } from '@application/tables/table-service';
 import type { OpenQuestionService } from '@application/oracle/open-question-service';
 export interface PresentationDependencies {
+  readonly ids?: IdGeneratorPort;
+  readonly preparationServices?: {
+    drafts: DraftService;
+    charts: ChartService;
+    accept: (
+      request: Acceptance,
+      context: ExecutionContext,
+    ) => ReturnType<typeof acceptMission>;
+    generate: (
+      scope: Scope,
+      request: GenerationRequest,
+    ) => ReturnType<typeof prepareGeneration>;
+    availability: (
+      choice: Parameters<typeof availability>[1],
+    ) => ReturnType<typeof availability>;
+  };
   readonly tableLibrary?: ContentLibrary;
   readonly contentPersistence?: ContentPersistence;
   readonly tableService?: TableService;

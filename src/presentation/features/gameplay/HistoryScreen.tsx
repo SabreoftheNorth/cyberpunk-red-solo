@@ -33,7 +33,10 @@ function Resume({ record }: { record: RollRecord }) {
       onClick={() => {
         update({ latest: record, error: '', message: '' });
         if (record.kind === 'open') setOpen(true);
-        navigate(record.kind === 'open' ? '/oracle' : '/tables');
+        navigate(
+          (record.kind === 'open' ? '/oracle' : '/tables') +
+            (campaignId ? '' : '?standalone=1'),
+        );
       }}
     >
       Continue follow-up

@@ -43,11 +43,14 @@ describe('Database lifecycle', () => {
     await database.open();
 
     expect(database.tables.map((table) => table.name).sort()).toEqual([
+      'beatCharts',
       'campaignEvents',
       'campaigns',
       'chapters',
       'contentPacks',
       'metadata',
+      'missionDrafts',
+      'missionPreparations',
       'missions',
       'objectives',
       'participants',

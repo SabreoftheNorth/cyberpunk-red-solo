@@ -67,7 +67,7 @@ async function openCurrent() {
 }
 
 describe('Scene database migration', () => {
-  it('upgrades version six to version eleven', async () => {
+  it('upgrades version six to version twelve', async () => {
     const legacy = await openLegacy();
 
     expect(legacy.verno).toBe(6);
@@ -76,7 +76,7 @@ describe('Scene database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(11);
+    expect(current.verno).toBe(12);
     expect(await current.scenes.count()).toBe(0);
   });
 

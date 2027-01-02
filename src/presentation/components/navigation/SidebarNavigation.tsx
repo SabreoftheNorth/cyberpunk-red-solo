@@ -1,3 +1,7 @@
+import {
+  gameplayPath,
+  standaloneRoute,
+} from '../../features/gameplay/play-route';
 import { Clock3, Dices, Eye, House, Layers, Ellipsis } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { MODULES } from '@presentation/routes/module-registry';
@@ -24,7 +28,10 @@ export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
       <NavLink
         key={path}
         end={path !== '/campaigns'}
-        to={path}
+        to={gameplayPath(
+          path,
+          standaloneRoute(location.pathname, location.search),
+        )}
         title={name}
         aria-label={name}
         className="shell-nav-link"

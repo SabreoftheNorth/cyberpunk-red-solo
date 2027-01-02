@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { RosterScreen } from '@presentation/features/campaigns/RosterScreen';
 import { HistoryScreen } from '@presentation/features/gameplay/HistoryScreen';
 import { Route, Routes } from 'react-router-dom';
@@ -23,11 +24,21 @@ import {
   OracleWorkspace,
   TableWorkspace,
 } from '@presentation/features/gameplay/TableWorkspace';
+const Builder = lazy(() => import('../features/builder/Builder'));
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<WorkspaceLayout />}>
+        <Route
+          path="/builder"
+          element={
+            <Suspense fallback={<p role="status">Opening Mission Builder…</p>}>
+              <Builder />
+            </Suspense>
+          }
+        />
         <Route index element={<OverviewScreen />} />
+        <Route path="/welcome" element={<OverviewScreen welcome />} />
         <Route path="/missions" element={<RosterScreen />} />
 
         <Route

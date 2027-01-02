@@ -405,55 +405,65 @@ selection procedure.
 
 ### 8.4 Mission Builder
 
-Target phase: Phase 4
+Phase 4.1 · Verified against the local editions in §2. Page pairs below
+give printed pages followed by one-based PDF positions. VERIFIED records
+source inspection only. See the [application specification](docs/phase-4/PHASE_4_1.md).
 
-| ID | Mechanic | Candidate Source | Status |
+| ID | Official procedure | Section and pages (print / PDF) | Status |
 | --- | --- | --- | --- |
-| MISSION-001 | Solo mission preparation | SPM | UNVERIFIED |
-| MISSION-002 | Random mission generation | SPM | UNVERIFIED |
-| MISSION-003 | Mission generation components | SPM | UNVERIFIED |
-| MISSION-004 | Applicable mission complications | SPM / CRB | UNVERIFIED |
-| MISSION-005 | Mission preparation guidance | SPM / CRB | UNVERIFIED |
+| MISSION-001 | Invent the job, use the builder or combine both. Carry unresolved threads into later missions as desired. | SPM Missions and Campaigns 27–30 / 28–31 | ACCEPTED |
+| MISSION-002 | Suggested order is employer, job, focus, payment and possible twist. Skip or disregard rolls freely. | SPM Mission Builder 28 / 29 | ACCEPTED |
+| MISSION-003 | People category 1d10 and applicable detail, Mission Types 1d100. Clarify who, what, when, where and why with relevant prompts. Optional item category 1d6 and applicable detail. | SPM People of Night City 50–51 / 51–52, Generating Missions and Plots 72–73 / 73–74, Mission Builder/Tracker 102 / 103 | ACCEPTED |
+| MISSION-004 | Optional Plot Twist 1d100 near completion or earlier if appropriate. The player decides whether and how it applies. | SPM Mission Builder 28 / 29, Plot Twists 75–76 / 76–77 | ACCEPTED |
+| MISSION-005 | Payment guidance per person is 500eb Easy, 1,000eb Typical, 2,000eb Dangerous. SPM also permits non-cash terms. | CRB Pay for Job 381 / 382, SPM Mission Builder 28 / 29 | ACCEPTED |
 
-Verification considerations:
+OFFICIAL_OPTIONAL includes using the generator in place of known details,
+extra lookups, twists and alternate payment. Category selection determines
+the applicable detail table. Both people and mission items use 2d10 for
+Street/Combat Zone detail and 1d10 for the other three categories.
+These are unmodified lookups. No success threshold or automatic payout
+applies. The tracker groups employer, summary, focus and specifics, twist,
+payment and notes. Its fields do not impose mandatory generation steps.
 
-- Required mission generation steps.
-- Optional generation steps.
-- Required tables and dependencies.
-- Generated mission components.
-- Player-authored alternatives.
-- Narrative interpretation.
-- Whether generation order affects subsequent results.
-
-Do not impose a universal mission template unless it is explicitly
-identified as an application convention.
+[4.2](docs/phase-4/PHASE_4_2.md) implements the draft and payment guidance
+portions, including alternative terms and optional fields. The [4.4 A services](docs/phase-4/PHASE_4_4_A.md)
+coordinate generation and explicit acceptance. [4.4 B](docs/phase-4/PHASE_4_4_B.md)
+persists preparation and evidence using the existing campaign transaction.
+The Builder and [integration checks](docs/phase-4/PHASE_4_6.md) exercise these procedures. The owner formally accepted Phase 4.
 
 ### 8.5 Beat Charts
 
-Target phase: Phase 4
-
-| ID | Mechanic | Candidate Source | Status |
+| ID | Official procedure | Section and pages (print / PDF) | Status |
 | --- | --- | --- | --- |
-| BEAT-001 | Beat Chart structure | CRB / SPM | UNVERIFIED |
-| BEAT-002 | Beat classifications | CRB / SPM | UNVERIFIED |
-| BEAT-003 | Solo Beat generation | SPM | UNVERIFIED |
-| BEAT-004 | Beat sequence guidance | CRB / SPM | UNVERIFIED |
-| BEAT-005 | Applicable Beat progression | CRB / SPM | UNVERIFIED |
+| BEAT-001 | Open with one Hook, alternate middle Beats, end with a Climax followed by a Resolution. | CRB Beat Charts 395–397 / 396–398, SPM Beat Chart Tracker 103 / 104 | ACCEPTED |
+| BEAT-002 | Hook engages, Development advances information or relationships, Cliffhanger brings action, Climax settles the central conflict and Resolution covers consequences. | CRB A Few Good Beats 397–408 / 398–409 | ACCEPTED |
+| BEAT-003 | Use a known Hook or roll 1d10. Middle tables use 1d100 each. Climax and Resolution use separate 1d10 lookups if rolled. | SPM Beat Charts and Solo Play 28–29 / 29–30, Random Beat Chart 74–75 / 75–76 | ACCEPTED |
+| BEAT-004 | Solo first middle Beat uses odd d6 or heads for Cliffhanger, even or tails for Development. Then alternate at each Beat end until ready for the Climax. | SPM Beat Charts and Solo Play 28–29 / 29–30, CRB Beat Charts 395 / 396 | ACCEPTED |
+| BEAT-005 | Adapt to play. Reroll or choose a suitable result, use Oracle assistance, choose narrative endings or optionally look ahead. | SPM 28–30 / 29–31 including Future Beats, CRB Beat Chart flexibility 408 / 409 | ACCEPTED |
 
-Verification considerations:
+OFFICIAL Core pacing guidance favors a quieter middle opening after an
+active Hook and the reverse after a quieter Hook. Similarly contrast
+the final middle Beat with the Climax. Solo play supplies its own first
+middle decision above. Do not override that result with Core pacing advice.
+Hook rolls 8 and 9 use a Cliffhanger or Development respectively as the
+Hook (SPM 74 / 75, CRB 398 / 399). No extra middle position is consumed.
 
-- Official Beat terminology.
-- Required and optional Beat categories.
-- Beat generation procedures.
-- Applicable sequence constraints.
-- Narrative preparation guidance.
-- Differences between authored and solo-generated Beat Charts.
+OFFICIAL_OPTIONAL includes rolling the next Beat at the beginning of
+the current one and using a Solo Play Clock at Beat ends to signal the
+Climax when empty (SPM 25–26 / 26–27 and 29–30 / 30–31). Clock automation
+remains in 6C. Three cycles are usually sufficient and more are discouraged.
+The six middle spaces on the tracker illustrate that guidance.
 
-Distinguish official Beat Chart guidance from application-level
-mission and scene organization.
+APPLICATION_CONVENTION covers editable drafts, acceptance, local references,
+branch alternatives, status labels, scene links and progress tracking.
+Authored deviations remain player choices. No house rule is introduced.
 
-Branching, completion labels and editing workflows must not be
-presented as official mechanics unless verified.
+[4.3](docs/phase-4/PHASE_4_3.md) implements the pure structure, dice
+guidance, first-middle decision, Hook redirects and player-controlled
+progress. Phase 4.4 A checks private table identities and expressions and
+requires an explicit second lookup or authored Hook response. The chart workspace and
+[integration checks](docs/phase-4/PHASE_4_6.md) exercise these procedures.
+The owner formally accepted Phase 4.
 
 ### 8.6 World Database
 
@@ -1132,16 +1142,15 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3 accepted
+## Current handoff · 2027-01-02 · Phase 4 formally accepted
 
-The owner formally accepted Phase 3 with “Weak Kingsley”, including
-the four-item 3.6 follow-up and application-wide visual recovery.
-Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
-records verification, limitations and deferred work. IndexedDB v11
-preserves v10 data. Keep the private library and design archive outside Git.
-
-The owner authorized one local Phase 3 checkpoint. Stop here.
-No push, release, additional commit or Phase 4 work is authorized.
+The owner confirmed “Weak Kingsley” for [Phase 4](docs/phase-4/PHASE_4_6.md),
+including Mission Builder, Beat Charts, Standalone Play and workspace integration.
+Phases 0–4 are accepted. The verified baseline is 0.1.0-dev.0, IndexedDB
+v12 and 2,585 passing tests across 113 files. Preserve the documented
+limitations, private library and design archive. AI storytelling stays
+excluded. The owner authorized the local Phase 4 checkpoint only.
+No push or Phase 5 work is authorized.
 
 ### Phase 3.5 D · Single Player Mode
 

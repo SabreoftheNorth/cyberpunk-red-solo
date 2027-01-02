@@ -1,3 +1,8 @@
+import { registerVersion12 } from '../migrations/version-12';
+import type { StoredDraft } from '../schemas/preparation.schema';
+import type { MissionPreparation } from '@application/preparation';
+import type { MissionDraftId } from '@domain/narrative/mission-builder';
+import type { BeatChart, BeatChartId } from '@domain/narrative/beat-charts';
 import { registerVersion11 } from '../migrations/version-11';
 import Dexie from 'dexie';
 import { registerVersion10 } from '../migrations/version-10';
@@ -38,6 +43,12 @@ import { registerVersion7 } from '../migrations/version-7';
 import { DATABASE_NAME } from './database-config';
 
 export class SoloDatabase extends Dexie {
+  declare missionDrafts: Table<StoredDraft, MissionDraftId>;
+  declare missionPreparations: Table<
+    MissionPreparation,
+    MissionPreparation['id']
+  >;
+  declare beatCharts: Table<BeatChart, BeatChartId>;
   declare contentPacks: Table<StoredContentPack, string>;
   declare rollHistory: Table<RollRecord, RollId>;
   declare metadata: Table<MetadataRecord, string>;
@@ -67,5 +78,6 @@ export class SoloDatabase extends Dexie {
     registerVersion9(this);
     registerVersion10(this);
     registerVersion11(this);
+    registerVersion12(this);
   }
 }

@@ -67,7 +67,7 @@ describe('Chapter database migration', () => {
 
     const current = await openCurrent();
 
-    expect(current.verno).toBe(11);
+    expect(current.verno).toBe(12);
     expect(await current.chapters.count()).toBe(0);
   });
 

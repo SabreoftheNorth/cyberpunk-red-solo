@@ -2,9 +2,12 @@
 
 ## 1. Current Development Handoff
 
-Last updated 2027-01-01 · 0.1.0-dev.0 · IndexedDB v11
+Last updated 2027-01-02 · 0.1.0-dev.0 · IndexedDB v12
 
-**Phase 3 · Formally accepted.**
+**Phase 4.6 · Formally accepted by the owner.**
+See the [final report and manual checklist](docs/phase-4/PHASE_4_6.md).
+See the [approved plan and checkpoints](docs/phase-4/PHASE_4_1.md).
+
 The owner accepted F and the application-wide visual recovery.
 Review the [completion report and manual checklist](docs/phase-3/PHASE_3_6.md)
 and [recovery roadmap](docs/phase-3/RECOVERY.md). Preserve the
@@ -173,11 +176,16 @@ Database name:
 
     cyberpunk-red-solo
 
-Database schema version 11 contains metadata, campaignEvents, campaigns,
+Database schema version 12 contains metadata, campaignEvents, campaigns,
 participants, chapters, missions, objectives, scenes, sessions,
-rollHistory and contentPacks. Campaign selection, narrative workspaces,
+rollHistory, contentPacks, missionDrafts, missionPreparations and beatCharts.
+See the [migration record](docs/phase-4/PHASE_4_4_B.md). Open Mission Builder
+from Missions or Standalone play on Welcome. The brand returns to Welcome
+without changing the selected campaign. Notes includes optional mission-local
+references. Access Beat Charts from the brief or
+the Builder library’s Mission Beat Charts list. Campaign selection, narrative workspaces,
 automatic and manual checks, Closed and Open Questions, random tables,
-history and persistent imports are implemented. The v11 upgrade leaves
+history and persistent imports are implemented. The v12 upgrade leaves
 existing rows unchanged. New catalog snapshots retain pack metadata and
 resolution steps. See [linked pack instructions](docs/phase-3/CONTENT_PACKS.md)
 for the optional private companion. Close older builds before upgrading.
@@ -660,13 +668,12 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3 accepted
+## Current handoff · 2027-01-02 · Phase 4 formally accepted
 
-The owner formally accepted Phase 3 with “Weak Kingsley”, including
-the four-item 3.6 follow-up and application-wide visual recovery.
-Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
-records verification, limitations and deferred work. IndexedDB v11
-preserves v10 data. Keep the private library and design archive outside Git.
-
-The owner authorized one local Phase 3 checkpoint. Stop here.
-No push, release, additional commit or Phase 4 work is authorized.
+The owner confirmed “Weak Kingsley” for [Phase 4](docs/phase-4/PHASE_4_6.md),
+including Mission Builder, Beat Charts, Standalone Play and workspace integration.
+Phases 0–4 are accepted. The verified baseline is 0.1.0-dev.0, IndexedDB
+v12 and 2,585 passing tests across 113 files. Preserve the documented
+limitations, private library and design archive. AI storytelling stays
+excluded. The owner authorized the local Phase 4 checkpoint only.
+No push or Phase 5 work is authorized.

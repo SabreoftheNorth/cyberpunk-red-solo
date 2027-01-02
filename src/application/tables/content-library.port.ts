@@ -1,7 +1,8 @@
 import type { TableDefinition } from '@domain/tables/index';
 import type { ApplicationResult } from '@application/shared/application-result';
 
-export type ContentClassification = 'official' | 'custom' | 'homebrew';
+import type { ContentClassification } from '@domain/tables/snapshots';
+export type { ContentClassification } from '@domain/tables/snapshots';
 export interface LibraryTable {
   readonly packTitle: string;
   readonly packVersion: number;

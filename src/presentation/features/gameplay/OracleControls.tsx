@@ -16,7 +16,7 @@ export function OracleTabs() {
         Closed Questions
       </Button>
       <a
-        href="#/dice"
+        href={dice.standalone ? '#/dice?standalone=1' : '#/dice'}
         onClick={(event) => {
           if (
             !event.ctrlKey &&

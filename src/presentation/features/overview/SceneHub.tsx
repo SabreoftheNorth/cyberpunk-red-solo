@@ -1,3 +1,4 @@
+import { MissionLinks } from '../builder/MissionLinks';
 import { lastStep } from '@application/tables/resolution';
 import { rosterPath, sectionNames } from '../campaigns/rosters';
 import { useState } from 'react';
@@ -308,6 +309,13 @@ export function SceneHub({
         />
         <RecentRolls />
       </div>
+      {mission ? (
+        <MissionLinks campaignId={campaign.id} missionId={mission.id} />
+      ) : (
+        <div className="mission-links">
+          <a href={'#/builder?campaign=' + campaign.id}>Mission Builder ↗</a>
+        </div>
+      )}
       {mission && (
         <details className="mission-facts">
           <summary>Mission briefing · {mission.status}</summary>

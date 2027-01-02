@@ -1,17 +1,6 @@
-import type { TableResult, ChosenEntry } from '@domain/tables/index';
+import type { PackSnapshot, Resolution, Step } from '@domain/tables/snapshots';
+export type { PackSnapshot, Resolution, Step } from '@domain/tables/snapshots';
 import type { LibraryTable } from './content-library.port';
-
-export type PackSnapshot = Pick<
-  LibraryTable,
-  'packId' | 'packTitle' | 'packVersion' | 'classification'
->;
-export type Step = TableResult | ChosenEntry;
-// Child steps share the root's immutable pack identity.
-export type Resolution<T extends Step = Step> = T & {
-  readonly pack?: PackSnapshot;
-  readonly steps?: readonly Step[];
-  readonly skipped?: true;
-};
 export function provenance({
   packId,
   packTitle,

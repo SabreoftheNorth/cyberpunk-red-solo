@@ -11,13 +11,13 @@
 | Branch | main |
 | Current Version | 0.1.0-dev.0 |
 | Target Version | v0.1.0 |
-| Current Phase | Phase 3 |
-| Current Milestone | Phase 3 complete |
-| Application Implementation | Phase 3 and visual recovery accepted |
-| Architecture Status | Modular monolith, IndexedDB v11 |
-| Latest Accepted Implementation | Phase 3 including the 3.6 follow-up |
+| Current Phase | Phase 4 |
+| Current Milestone | 4.6 · Phase 4 accepted |
+| Application Implementation | Phase 4 complete |
+| Architecture Status | Modular monolith, IndexedDB v12 |
+| Latest Accepted Implementation | Phase 4 including 4.6 |
 | Design Reference | Phase 3.5 A visually accepted |
-| Next Milestone | Await owner direction |
+| Next Milestone | Awaiting separate authorization |
 
 ## 2. Development Responsibilities
 
@@ -1423,16 +1423,15 @@ This entry supersedes earlier conflicting milestone statements.
 Existing architectural and rules constraints remain applicable.
 No additional Git commit is authorized.
 
-## Current handoff · 2027-01-01 · Phase 3 accepted
+## Current handoff · 2027-01-02 · Phase 4 formally accepted
 
-The owner formally accepted Phase 3 with “Weak Kingsley”, including
-the four-item 3.6 follow-up and application-wide visual recovery.
-Phases 0–3 are complete. The [completion report](docs/phase-3/PHASE_3_6.md)
-records verification, limitations and deferred work. IndexedDB v11
-preserves v10 data. Keep the private library and design archive outside Git.
-
-The owner authorized one local Phase 3 checkpoint. Stop here.
-No push, release, additional commit or Phase 4 work is authorized.
+The owner confirmed “Weak Kingsley” for [Phase 4](docs/phase-4/PHASE_4_6.md),
+including Mission Builder, Beat Charts, Standalone Play and workspace integration.
+Phases 0–4 are accepted. The verified baseline is 0.1.0-dev.0, IndexedDB
+v12 and 2,585 passing tests across 113 files. Preserve the documented
+limitations, private library and design archive. AI storytelling stays
+excluded. The owner authorized the local Phase 4 checkpoint only.
+No push or Phase 5 work is authorized.
 
 ### Phase 3.5 A · Visual acceptance
 
@@ -1594,3 +1593,168 @@ follow-up and the application-wide visual recovery. Accepted baseline
 ESLint, production build (599 ms) and Prettier passed. All limitations
 and deferrals remain recorded. The owner authorized the local checkpoint
 only. Phase 4 has not begun.
+
+### 2027-01-01 · Phase 4.1 requirements and rules verification
+
+The owner approved the [Phase 4 plan](docs/phase-4/PHASE_4_1.md),
+contracts, interaction model, conventions and checkpoint sequence.
+Verified MISSION-001–005 and BEAT-001–005 against the local books.
+The private pack checks passed for 112 tables and 5,257 totals in each
+dice mode. The focused inventory covered 17 tables and eight linked
+targets. All ten registry entries and specification links passed review.
+
+Full npm run verify passed TypeScript, ESLint, 2,475 tests in 108 files,
+production build (584 ms) and Prettier. The existing chunk warning remains.
+Only documentation changed. IndexedDB stays at v11. The v12 proposal
+requires explicit authorization before 4.4 B schema work. Await owner
+acceptance of 4.1 before beginning the Mission Builder domain.
+
+### 2027-01-01 · Phase 4.1 acceptance and 4.2 Mission Builder domain
+
+The owner accepted 4.1 with “Weak Kingsley”. [Phase 4.2](docs/phase-4/PHASE_4_2.md)
+adds revisioned drafts, optional job and payment details, objectives, local
+references and explicit suggestion review. Shared pure validators preserve
+the Phase 3 snapshot contracts. No campaign writes, UI changes, Beat Chart
+implementation or schema changes were made. IndexedDB remains v11.
+
+Targeted verification passed 97 tests in seven files. Full npm run verify
+passed 2,514 tests across 109 files including 39 new domain cases,
+TypeScript, ESLint, production build (613 ms) and Prettier. The existing
+713.18 kB JavaScript chunk warning remains. Owner acceptance of 4.2 is pending.
+
+### 2027-01-01 · Phase 4.2 acceptance and 4.3 Beat Chart domain
+
+The owner accepted 4.2 with “Weak Kingsley”. The [4.3 domain](docs/phase-4/PHASE_4_3.md)
+supports guided and authored placement, explicit Hook follow-ups, observed
+die or coin decisions, future positions, alternatives, scene links and
+independent progress. Three cycles are advisory. Original evidence and
+alternative outcomes remain available through selection changes.
+
+Final targeted checks passed 128 tests in eight files. Full npm run verify
+passed 2,545 tests across 110 files including 31 new domain cases,
+TypeScript, ESLint, production build (535 ms) and Prettier. Vite's existing
+chunk-size warning remains. IndexedDB is v11. No UI, clock automation,
+migration or 4.4 implementation. Stop for owner acceptance of 4.3.
+
+### 2027-01-02 · Phase 4.3 acceptance and 4.4 A application orchestration
+
+The owner accepted 4.3 with “Weak Kingsley”. [4.4 A](docs/phase-4/PHASE_4_4_A.md)
+adds scoped draft and chart services, private role checks, history-backed
+generation and review, repository contracts and explicit transactional
+mission acceptance. Preparation storage runs only in tests. No production
+persistence or presentation change. IndexedDB remains v11.
+
+- Targeted verification passed 137 tests across 8 files.
+- An isolated local check saved 68 results using the two private packs,
+  covering nine primary roles and comparing all eight flat and linked
+  detail paths. Repository fixtures are synthetic.
+- npm run verify passed TypeScript, ESLint, 2,555 tests across 111 files,
+  production build (790 ms) and Prettier. The existing 713.18 kB JavaScript
+  chunk warning remains. Git whitespace validation passed.
+- Awaiting owner acceptance and separate explicit authorization for the
+  additive IndexedDB v12 migration at 4.4 B.
+
+### 2027-01-02 · Phase 4.4 A acceptance and 4.4 B production persistence
+
+The owner accepted 4.4 A with “Weak Kingsley” and explicitly authorized the
+additive v12 migration. [4.4 B migration record and checklist](docs/phase-4/PHASE_4_4_B.md)
+cover missionDrafts, missionPreparations, beatCharts, validated Dexie
+repositories, composition and atomic campaign events. No legacy backfill,
+player database access, rule changes or presentation work.
+
+- Targeted run passed 426 tests across 32 files. Isolated Brave reload
+  and receipt replay passed with the production services.
+- The first full run timed out on the existing shell linked-lookup test.
+  It passed in 790 ms alone. The full rerun with CPU affinity limited to
+  six CPUs passed without changing isolation, timeouts or assertions.
+- Full npm run verify passed TypeScript, ESLint, 2,571 tests across 112
+  files, production build (680 ms) and Prettier. Git whitespace passed.
+  The existing chunk warning remains at 746.20 kB (212.98 kB gzip).
+- Awaiting owner acceptance before 4.5 A. Browser coverage remains limited
+  to Brave for this checkpoint. No Git staging, commit or push.
+
+### 2027-01-02 · Phase 4.4 B acceptance and 4.5 A Mission Builder
+
+The owner accepted production persistence and the v12 migration with
+“Weak Kingsley”. [4.5 A](docs/phase-4/PHASE_4_5_A.md) adds the scoped
+draft library, brief workspace, generation, explicit use and acceptance
+review. No schema changes or Beat Chart screens.
+
+- Targeted run passed 71 tests across 4 files. Full npm run verify with
+  six CPUs passed TypeScript, ESLint, 2,576 tests across 113 files,
+  production build (725 ms) and Prettier. Git whitespace passed.
+- Builder loads separately (23.21 kB JS). The main JS chunk warning
+  remains at 749.36 kB, 214.29 kB gzip.
+- Temporary-profile Brave verified missing content, a private official
+  1d100 lookup, Keep, draft use, reload, artwork off, keyboard navigation,
+  narrow width and acceptance. Local production captures at both desktop
+  sizes are excluded from Git. Owner visual and functional review pending.
+
+### 2027-01-02 · Phase 4.5 A acceptance and 4.5 B Beat Chart workspace
+
+The owner confirmed “Weak Kingsley” and all manual checks for 4.5 A.
+[4.5 B](docs/phase-4/PHASE_4_5_B.md) adds the persistent sequence and
+detail workspace to Builder using the existing application and domain
+contracts. No schema or rule change. A regression exposed overlapping
+brief edits. The editor now merges against the latest state and a test
+checks three field updates before rendering.
+
+- Targeted verification passed 67 tests in 4 files. Full npm run verify
+  with six CPUs passed TypeScript, ESLint, 2,581 tests in 113 files,
+  production build (627 ms) and Prettier. Git whitespace passed.
+- Temporary-profile Brave exercised a private Hook redirect, a second
+  generated option, authored content, coin input, progression, notes,
+  reload, skip/reopen, narrow width and keyboard focus. Local captures
+  remain excluded from Git. The main chunk warning persists (749.79 kB).
+- IndexedDB v12. Awaiting owner visual and functional acceptance before
+  4.5 C. No staging, commit or push.
+
+### 2027-01-02 · Phase 4.5 B acceptance and 4.5 C workspace integration
+
+The owner accepted 4.5 B visually and functionally with “Weak Kingsley”
+and confirmed all manual tests. [4.5 C](docs/phase-4/PHASE_4_5_C.md)
+restores Welcome access while retaining campaign selection, scopes
+standalone navigation, links preparation and current Beats from Overview
+and rosters, and adds reviewed inspiration from Oracle, tables and History.
+Existing services and IndexedDB v12 remain unchanged.
+
+Targeted verification passed 117 tests in 7 files. Full npm run verify
+passed 2,584 tests in 113 files, TypeScript, ESLint, the production build
+(711 ms) and formatting. The main chunk warning remains (759.26 kB).
+A temporary Brave profile exercised creation, scene selection, mission
+preparation, current Beat access, standalone table inspiration, Alt+5,
+reload and campaign resumption. Captures at 1366×768, 1920×1080 and
+390×844 remain local. Awaiting owner review before 4.6.
+
+### 2027-01-02 · Phase 4.5 C acceptance and 4.6 final review
+
+The owner confirmed “Weak Kingsley” and all manual checks for 4.5 C,
+including Welcome, Standalone Play and campaign resumption.
+[4.6](docs/phase-4/PHASE_4_6.md) reconciles the approved plan and rules.
+The existing mission-local reference contract lacked Builder input and
+review. Notes now supports NPC, faction and location names and notes.
+Review shows edits, removals and chart transfer. A regression test checks
+copy identity, original preservation and explicit application. No new
+schema, rule, dependency or world entity was introduced.
+
+170 targeted tests passed across seven files. One initial full run reached
+the Oracle question before the input appeared. The keyboard test now uses
+user-event selection and waits for the enabled field. The final full
+verification passed TypeScript, ESLint, 2,585 tests across 113 files,
+production build (504 ms) and Prettier. Main bundle warning retained.
+
+Temporary Brave profiles covered authored, private-library and hybrid
+preparation, scoped inspiration, progressive charts, reloads, conflicting
+tabs, failed writes and recovery. The 4e7ff7f production build populated
+an isolated v11 database. All eleven existing stores retained their
+contents after the v12 upgrade. No player profile was used. Full evidence,
+limitations and owner checks are in the report. Formal acceptance is
+pending. Phase 5 has not started.
+
+### 2027-01-02 · Formal Phase 4 acceptance
+
+The owner confirmed “Weak Kingsley” for Mission Builder, Beat Charts,
+Standalone Play and final workspace integration, including 4.6.
+The [final verification and limitations](docs/phase-4/PHASE_4_6.md)
+stand unchanged. The owner authorized staging and committing the accepted
+implementation and documentation locally. No remote push or Phase 5 work.
